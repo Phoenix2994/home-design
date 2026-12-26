@@ -18,7 +18,10 @@ pubblica('due');p=await apri();check('1 riaperta dopo la modifica',await version
 await p.evaluate(()=>{window.requestAnimationFrame=()=>0});await wait(3000);
 pubblica('tre');await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange'))).catch(()=>{});
 for(let i=0;i<40&&await versione(p)!=='tre';i++)await wait(500);check('2 tornando in primo piano si ricarica',await versione(p)==='tre',await versione(p));
-await wait(3000);srv.closeAllConnections();srv.close();await p.close();
-p=await b.newPage();await p.goto(url).catch(()=>{});check('3 senza rete si apre',await versione(p)==='tre',await versione(p));
+await wait(3000);await p.evaluate(()=>{window.requestAnimationFrame=()=>0;window.daSalvare=true});await wait(3000);
+pubblica('quattro');await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await wait(15000);
+check('salvataggio 4: con modifiche non salvate non si ricarica',await versione(p)==='tre',await versione(p));
+srv.closeAllConnections();srv.close();await p.close();
+p=await b.newPage();await p.goto(url).catch(()=>{});check('3 senza rete si apre',await versione(p)==='quattro',await versione(p));
 check('nessun errore in pagina',!errors.length,errors.join('; '));
 console.log(`${n-fail}/${n} passati`);await b.close();fs.rmSync(tmp,{recursive:true});process.exit(fail?1:0);

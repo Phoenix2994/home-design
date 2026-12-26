@@ -286,7 +286,7 @@ const _lib=segna(furniture);
 
 dietroParete(furniture,_lib,EST);
 // Zona pranzo (dalla foto: misure dei mobili stimate)
-const table=piece('tavolo',3.75,4.95);
+const table=piece('tavolo',3.97,4.95);
 {const top=new THREE.Shape();const a=.52,b=.85;top.absarc(0,b-a,a,0,Math.PI);top.absarc(0,-(b-a),a,Math.PI,Math.PI*2);
  const t=new THREE.Mesh(new THREE.ExtrudeGeometry(top,{depth:.035,bevelEnabled:false,curveSegments:32}),red);t.rotation.x=Math.PI/2;t.position.y=.78;t.castShadow=t.receiveShadow=true;table.add(t);
  const pts=top.getSpacedPoints(160),pos=[],idx=[];pts.forEach((p,i)=>{const f=1.035+.025*Math.sin(i*.8),drop=.55+.025*Math.sin(i*.5);pos.push(p.x,.775,p.y, p.x*f,drop,p.y*f);if(i<pts.length-1){const k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2)}});
@@ -305,7 +305,7 @@ function chair(x,z,ry){const g=piece('sedia',x,z,ry);
   g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(edge,false,'catmullrom',.1),96,.028,10),vell));
   g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(edge.map(p=>new THREE.Vector3(p.x*1.09,p.y-.012,(p.z-.02)*1.09+.02)),false,'catmullrom',.1),96,.008,6),vell));
   for(const [a,b] of [[1,1],[1,-1],[-1,1],[-1,-1]]){const l=cyl(.013,.01,.36,black,a*.19,.18,b*.155,g,10);l.rotation.set(-b*.1,0,a*.1);cyl(.016,.016,.012,black,a*.208,.006,b*.173,g,10)}}
-chair(3.75,3.98,0);chair(3.75,5.92,Math.PI);chair(3.08,4.95,Math.PI/2);chair(4.42,4.95,-Math.PI/2);
+chair(3.97,3.98,0);chair(3.97,5.92,Math.PI);chair(3.30,4.95,Math.PI/2);chair(4.64,4.95,-Math.PI/2);
 const _spec=segna(furniture);
 // Specchio sulla parete E-F (riflette davvero)
 {const z=6.205,x=3.97;   // cornice 181 x 100 cm (83 da F, 84 da E, da 121 a 221): intaglio dorato a volute e conchiglie
@@ -367,7 +367,7 @@ const _vet=segna(furniture);
 dietroParete(furniture,_vet,EST);
 // Parete laterale F-G, dalle foto: carrellino (88 x 70) verso l'angolo, poi bottiglia con rami e giara con rametti rossi.
 // Guardando la parete la sinistra è z positivo.
-{const g=piece('carrello',2.53,5.66);const legno=M('#8a4517',{roughness:.22}),scuro=M('#5c2b0e',{roughness:.35}),gomma=M('#151311',{roughness:.7});
+{const g=piece('carrello',2.53,5.26);const legno=M('#8a4517',{roughness:.22}),scuro=M('#5c2b0e',{roughness:.35}),gomma=M('#151311',{roughness:.7});
  const b=(dx,dy,dz,m,x,y,z)=>box(dx,dy,dz,m,x,y,z,g),c=(rt,rb,h,m,x,y,z,n=16)=>cyl(rt,rb,h,m,x,y,z,g,n);
  const add=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o};
  const ball=(R,m,x,y,z,sx=1,sy=1,sz=1)=>{const o=add(new THREE.SphereGeometry(R,14,10),m,x,y,z);o.scale.set(sx,sy,sz);return o};
@@ -403,13 +403,13 @@ dietroParete(furniture,_vet,EST);
  {const bz=M('#7ba7a0',{metalness:.45,roughness:.65}),x=.15,z=-.28;ball(.035,bz,x,Y+.13,z,.8,.9,1.8);for(const dx of [-.017,.017])for(const dz of [-.045,.045])c(.006,.008,.12,bz,x+dx,Y+.06,z+dz,8);
   const tubo=(pts,R)=>add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p))),16,R,8),bz,0,0,0);tubo([[x,Y+.14,z+.05],[x,Y+.20,z+.08],[x,Y+.235,z+.07]],.017);ball(.018,bz,x,Y+.232,z+.095,.8,.9,1.9);for(const d of [-.012,.012])add(new THREE.ConeGeometry(.007,.035,6),bz,x+d,Y+.265,z+.072);tubo([[x,Y+.15,z-.06],[x,Y+.18,z-.085],[x,Y+.17,z-.11]],.007)}}
 // Bottiglia grande color ardesia con rami contorti
-{const g=piece('bottiglia con rami',2.40,4.93);
+{const g=piece('bottiglia con rami',2.40,4.53);
  const v=document.createElement('canvas');v.width=256;v.height=256;const k=v.getContext('2d');k.fillStyle='#3d464b';k.fillRect(0,0,256,256);let q=41;const r=()=>(q=(q*16807)%2147483647)/2147483647;
  for(let i=0;i<700;i++){k.fillStyle=['#7f8f9688','#a9752f55','#1d232688','#b9c3c444'][i%4];k.beginPath();k.arc(r()*256,r()*256,1+r()*7,0,7);k.fill()}const t=new THREE.CanvasTexture(v);t.colorSpace=THREE.SRGBColorSpace;
  const m=new THREE.Mesh(new THREE.LatheGeometry([[0,0],[.085,0],[.092,.02],[.092,.50],[.078,.56],[.04,.62],[.034,.76],[.044,.77],[.044,.80],[.03,.80]].map(p=>new THREE.Vector2(...p)),32),M('#ffffff',{map:t,roughness:.35,metalness:.3}));m.castShadow=true;g.add(m);
  const ramo=M('#4a2a1a',{roughness:.8});for(let i=0;i<16;i++){const dx=(r()-.5)*.20,dz=(r()-.5)*.22,h=.42+r()*.33,f=r()*6;const pts=[];for(let j=0;j<=7;j++){const u=j/7;pts.push(new THREE.Vector3(dx*u+Math.sin(u*11+f)*.016*u,.70+u*h,dz*u+Math.cos(u*13+f)*.016*u))}g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,.0036,5),ramo))}}
 // Giara tonda di terracotta con rami attorcigliati e rametti rossi che ricadono
-{const g=piece('giara',2.47,4.40);let q=53;const r=()=>(q=(q*16807)%2147483647)/2147483647;
+{const g=piece('giara',2.47,4.00);let q=53;const r=()=>(q=(q*16807)%2147483647)/2147483647;
  const v=document.createElement('canvas');v.width=256;v.height=256;const k=v.getContext('2d');k.fillStyle='#a63f1c';k.fillRect(0,0,256,256);for(let i=0;i<500;i++){k.fillStyle=['#d9682c55','#5a1e1055','#c4502299'][i%3];k.beginPath();k.arc(r()*256,r()*256,2+r()*10,0,7);k.fill()}const t=new THREE.CanvasTexture(v);t.colorSpace=THREE.SRGBColorSpace;
  const m=new THREE.Mesh(new THREE.LatheGeometry([[0,0],[.10,0],[.16,.05],[.185,.13],[.165,.22],[.11,.28],[.065,.30],[.075,.33],[.05,.33]].map(p=>new THREE.Vector2(...p)),32),M('#ffffff',{map:t,roughness:.75}));m.castShadow=true;g.add(m);
  const tubo=(pts,R,mat)=>g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p))),28,R,5),mat));
@@ -658,7 +658,9 @@ function applica(s){for(const o of movable.filter(o=>o.userData.spec))togliOgget
   for(const o of movable){o.position.copy(o.userData.casa);o.rotation.y=o.userData.giro;mostrare(o,true)}
   for(const p of s?.pezzi||[]){const o=p.spec?crea(p.spec,p.id):movable.find(m=>m.userData.id===p.id);if(!o)continue;o.position.set(p.x,0,p.z);o.rotation.y=p.r;mostrare(o,!p.n)}
   setColore(s?.colore||0);curtains.visible=s?.tende??true;$('tende').classList.toggle('on',curtains.visible);scegli(null)}
-const ricorda=()=>scrivi('.ora',stato());
+// gli spostamenti restano solo con "Salva": alla riapertura torna l'ultima disposizione salvata o scelta
+const ricorda=()=>{window.daSalvare=true};
+const fissa=nome=>{scrivi('.scelta',nome);window.daSalvare=false};
 function elenco(scelta=''){const d=leggi('.salvate',{});$('disp').replaceChildren(new Option('Disposizioni salvate',''),...Object.keys(d).map(n=>new Option(n,n)));$('disp').value=scelta;$('togli').disabled=!scelta}
 moveB.onclick=()=>{moving=!moving;moveB.classList.toggle('on',moving);$('edit').style.display=moving?'flex':'none';suggerisci(moving?HINTS.move:HINTS[view])};
 $('rot').onclick=()=>{if(sel){sel.rotation.y+=Math.PI/4;ricorda()}};
@@ -672,9 +674,9 @@ $('dObj').onclose=()=>{if($('dObj').returnValue!=='ok')return;const num=(id,a,b)
   const g=crea({nome:$('oNome').value.trim()||'Oggetto',forma:$('oForma').value,w:num('oW',1,400),d:num('oD',1,400),h:num('oH',1,300),y:num('oY',0,290),colore:$('oC').value});
   furniture.visible=true;$('furn').classList.add('on');scegli(g);ricorda()};
 $('salva').onclick=()=>{$('nNome').value=$('disp').value||'Disposizione '+(Object.keys(leggi('.salvate',{})).length+1);$('dNome').returnValue='';$('dNome').showModal()};
-$('dNome').onclose=()=>{const n=$('nNome').value.trim();if($('dNome').returnValue!=='ok'||!n)return;const d=leggi('.salvate',{});d[n]=stato();scrivi('.salvate',d);elenco(n)};
-$('disp').onchange=()=>{const n=$('disp').value,d=leggi('.salvate',{});if(n&&d[n]){applica(d[n]);ricorda()}$('togli').disabled=!n};
-$('togli').onclick=()=>{const d=leggi('.salvate',{});delete d[$('disp').value];scrivi('.salvate',d);elenco()};
+$('dNome').onclose=()=>{const n=$('nNome').value.trim();if($('dNome').returnValue!=='ok'||!n)return;const d=leggi('.salvate',{});d[n]=stato();scrivi('.salvate',d);fissa(n);elenco(n)};
+$('disp').onchange=()=>{const n=$('disp').value,d=leggi('.salvate',{});if(n&&d[n]){applica(d[n]);fissa(n)}$('togli').disabled=!n};
+$('togli').onclick=()=>{const d=leggi('.salvate',{});delete d[$('disp').value];scrivi('.salvate',d);if(leggi('.scelta','')===$('disp').value)scrivi('.scelta','');elenco()};
 for(const id of ['colore','tende'])$(id).addEventListener('click',ricorda);
 
 // Sedersi: si tocca una sedia, oppure "Siediti" passa da una sedia all'altra. Le frecce fanno rialzare.
@@ -690,7 +692,8 @@ function sediaVicina(x,y){for(const d of [0,8,14])for(let i=0;i<(d?8:1);i++){con
 el.addEventListener('pointerup',e=>{if(!tocco||multi||moving||!furniture.visible||Math.hypot(e.clientX-tocco[0],e.clientY-tocco[1])>12)return;
   const o=sediaVicina(e.clientX,e.clientY);if(o)siedi(o)});
 
-const clock=new THREE.Clock();applicaImp();setView('alto');applica(leggi('.ora',null));elenco();document.getElementById('msg').remove();
+const clock=new THREE.Clock();applicaImp();setView('alto');try{localStorage.removeItem(CHIAVE+'.ora')}catch{}
+{const n=leggi('.scelta',''),d=leggi('.salvate',{})[n];applica(d||null);elenco(d?n:'');window.daSalvare=false}document.getElementById('msg').remove();
 renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);
   if(view==='alto'){ceil.visible=false;orbit.update()}
   else{ceil.visible=true;const f=(keys.w||keys.arrowup||0)-(keys.s||keys.arrowdown||0)+joy.y,s=(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0)+joy.x;

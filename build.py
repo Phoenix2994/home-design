@@ -9,7 +9,7 @@ for f in ['controls/OrbitControls.js','objects/Reflector.js','geometries/Rounded
 head='<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1d2025"><link rel="apple-touch-icon" href="icon-192.png">'
 # riaprendo o tornando nell'app si cerca la versione nuova; quando arriva, la pagina si ricarica da sola
 sw="""<script>if('serviceWorker' in navigator){const s=navigator.serviceWorker,c=!!s.controller;
-s.addEventListener('controllerchange',()=>{if(c)location.reload()});
+s.addEventListener('controllerchange',()=>{if(c&&!window.daSalvare)location.reload()});
 s.register('sw.js',{updateViaCache:'none'});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')s.getRegistration().then(r=>r&&r.update())})}</script>"""
 s=open(here+'/3d/index.html').read()
