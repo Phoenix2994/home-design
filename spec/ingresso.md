@@ -9,3 +9,4 @@ Stessa scena del salotto, oltre la porta. Misure in cm; A in alto a sinistra (po
 6. Presa Schuko sul muro del salotto a 11 da A, h 29. Interruttori h 100 a 9 dallo stipite del salotto e a 7 da quello del corridoio; due singoli sopra il citofono, il destro a 10 dal portone, 1 tra loro.
 7. Termosifone largo 27, da 18 a 105, a 8 dallo stipite della cucina.
 5. "Arredi" nasconde anche i mobili dell'ingresso.
+8. I quattro quadri (tre dell’ingresso e quello del salotto) mostrano la foto vera, senza nomi né autori.
