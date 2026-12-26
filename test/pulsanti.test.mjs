@@ -13,7 +13,7 @@ await view('dentro');
 const inAlto=await pg.evaluate(()=>[...document.querySelectorAll('button')].filter(b=>b.checkVisibility()&&b.getBoundingClientRect().bottom<90).map(b=>b.id));
 check('1 in alto solo nome e impostazioni',inAlto.join()==='vista,gear',inAlto.join());
 const v=await box('#vista'),g=await box('#gear');check('1 nome al centro, ingranaggio a destra',!!v&&!!g&&Math.abs(v.cx-195)<3&&g.r>370);
-await click('#vista');const scelte=await pg.$$eval('#pannello button',l=>l.filter(b=>b.checkVisibility()).map(b=>b.textContent.trim()));
+await click('#vista');const scelte=await pg.$$eval('#pannello button',l=>l.filter(b=>b.checkVisibility()).map(b=>b.getAttribute('aria-label')));
 check('2 solo tre scelte',scelte.join()==='Panoramica,Cammina,Seduto',scelte.join());
 await click('[data-v=alto]');check('2 scelta la vista si chiude',!await visibile('#pannello'));check('3 nome aggiornato',(await testo('#vista'))==='Panoramica');
 await click('#vista');await click('#siedi');check('3 Seduto',(await testo('#vista'))==='Seduto');
@@ -35,4 +35,7 @@ await click('#fatto');check('8 Fatto conferma',!await visibile('#fatto'));
 await view('dentro');await click('#gear');check('9 l’ingranaggio apre',await visibile('#dImp'));
 await click('#gear');check('9 e richiude',!await visibile('#dImp'));
 await click('#gear');await pg.touchscreen.tap(195,740);await wait(400);check('9 un tocco sulla stanza chiude',!await visibile('#dImp'));
+const conScritte=await pg.evaluate(()=>[...document.querySelectorAll('#top button,#pannello button,#lato button,#nonsalvato button,#info button,#edit button,#fatto')]
+  .filter(b=>b.id!=='vista'&&!b.closest('#colore')&&!b.classList.contains('interruttore')&&!(b.querySelector('svg')&&!b.textContent.trim()&&b.getAttribute('aria-label'))).map(b=>b.id||b.dataset.v||b.textContent));
+check('10 solo icone sui pulsanti',!conScritte.length,conScritte.join());
 await done();
