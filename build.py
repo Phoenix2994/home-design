@@ -7,7 +7,11 @@ shutil.copyfile(three+'/build/three.module.js',out+'/vendor/three.module.js')
 for f in ['controls/OrbitControls.js','objects/Reflector.js','geometries/RoundedBoxGeometry.js']:
     os.makedirs(os.path.dirname(out+'/vendor/addons/'+f),exist_ok=True); shutil.copyfile(three+'/examples/jsm/'+f,out+'/vendor/addons/'+f)
 head='<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1d2025"><link rel="apple-touch-icon" href="icon-192.png">'
-sw="<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>"
+# riaprendo o tornando nell'app si cerca la versione nuova; quando arriva, la pagina si ricarica da sola
+sw="""<script>if('serviceWorker' in navigator){const s=navigator.serviceWorker,c=!!s.controller;
+s.addEventListener('controllerchange',()=>{if(c)location.reload()});
+s.register('sw.js',{updateViaCache:'none'});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')s.getRegistration().then(r=>r&&r.update())})}</script>"""
 s=open(here+'/3d/index.html').read()
 cdn='https://cdn.jsdelivr.net/npm/three@0.160.0/'
 s=s.replace(cdn+'build/three.module.js','./vendor/three.module.js').replace(cdn+'examples/jsm/','./vendor/addons/')
@@ -28,9 +32,9 @@ files=sorted(os.path.relpath(os.path.join(r,f),out) for r,_,fs in os.walk(out) f
 ver=hashlib.sha1(b''.join(open(out+'/'+f,'rb').read() for f in files)).hexdigest()[:10]
 open(out+'/sw.js','w').write(f'''// Copia sul telefono per aprire l'app anche senza rete; con la rete prende sempre la versione nuova.
 const C='casa-{ver}', F={json.dumps(['./']+files)};
-addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>skipWaiting())));
+addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{{cache:'reload'}})))).then(()=>skipWaiting())));
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==C).map(n=>caches.delete(n)))).then(()=>clients.claim())));
-addEventListener('fetch',e=>{{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request).then(r=>{{if(r.ok&&!r.redirected){{const k=r.clone();caches.open(C).then(c=>c.put(e.request,k))}}return r}}).catch(()=>caches.match(e.request,{{ignoreSearch:true}})))}});
+addEventListener('fetch',e=>{{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request,{{cache:'no-cache'}}).then(r=>{{if(r.ok&&!r.redirected){{const k=r.clone();caches.open(C).then(c=>c.put(e.request,k))}}return r}}).catch(()=>caches.match(e.request,{{ignoreSearch:true}})))}});
 ''')
 shutil.make_archive(here+'/casa-app','zip',out)
 print('ok',ver,len(files))

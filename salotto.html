@@ -669,6 +669,9 @@ renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);
   renderer.render(scene,camera);});
 window.__setView=setView;
 </script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
+<script>if('serviceWorker' in navigator){const s=navigator.serviceWorker,c=!!s.controller;
+s.addEventListener('controllerchange',()=>{if(c)location.reload()});
+s.register('sw.js',{updateViaCache:'none'});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')s.getRegistration().then(r=>r&&r.update())})}</script>
 </body>
 </html>
