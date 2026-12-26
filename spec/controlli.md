@@ -12,5 +12,11 @@
 7. Mentre un pollice sta sul joystick, l'altro dito può girare la vista.
 8. Da seduti, spingere il joystick fa alzare.
 
+## Joystick destro (sguardo)
+10. Un secondo cerchio uguale in basso a destra gira lo sguardo: destra = guardi a destra, su = guardi in alto. Dall'alto non c'è.
+11. Spinto poco gira piano, a fondo gira veloce; lasciato si ferma. Su e giù hanno un limite.
+12. I due joystick funzionano insieme. Da seduti il destro fa guardare senza alzarsi.
+13. Trascinare sulla scena segue i giochi: dito a destra guardi a destra, dito in su guardi in alto.
+
 ## Colori
 9. Muri, soffitto e muretto sono bianchi come la porta. La parete lunga resta del suo colore (e il pulsante "Parete" la cambia).

@@ -3,7 +3,7 @@ import {apri,wait} from './comune.mjs';
 const {pg,check,view,scan,done}=await apri();
 const cdp=await pg.createCDPSession();
 const touch=async(type,...pts)=>{await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:pts.map(([x,y,id])=>({x,y,id}))});await wait(120)};
-const cam=()=>pg.evaluate(()=>{const c=__t.camera,d=c.getWorldDirection(new __t.THREE.Vector3());return{x:c.position.x,z:c.position.z,fov:c.fov,dx:d.x,dz:d.z,f:__t.renderer.info.render.frame,seduto:!!__t.seduto}});
+const cam=()=>pg.evaluate(()=>{const c=__t.camera,d=c.getWorldDirection(new __t.THREE.Vector3());return{y:d.y,x:c.position.x,z:c.position.z,fov:c.fov,dx:d.x,dz:d.z,f:__t.renderer.info.render.frame,seduto:!!__t.seduto}});
 const visibile=s=>pg.evaluate(s=>{const e=document.querySelector(s);return !!e&&e.offsetParent!==null},s);
 async function pinch(da,a){const x=200,y=380;await touch('touchStart',[x-da,y,1]);await touch('touchStart',[x-da,y,1],[x+da,y,2]);
   for(let i=1;i<=4;i++){const d=da+(a-da)*i/4;await touch('touchMove',[x-d,y,1],[x+d,y,2])}
@@ -43,6 +43,29 @@ if(st){
   check('8 il joystick fa alzare',!(await cam()).seduto);
 }
 
+const dx_=await pg.$eval('body',()=>{const e=document.querySelector('#look');if(!e||!e.offsetParent)return null;const r=e.getBoundingClientRect(),s=document.querySelector('#stick').getBoundingClientRect();
+  return{x:r.x+r.width/2,y:r.y+r.height/2,uguale:r.width===s.width&&Math.abs(r.y-s.y)<1}});
+await view('dentro');check('10 secondo cerchio a destra',!!dx_&&dx_.x>195&&dx_.uguale,JSON.stringify(dx_));
+await view('alto');check("10 dall'alto non c'è",!await visibile('#look'));
+if(dx_){
+  const gira=async(x,y,t=1200)=>{await view('dentro');const a=await cam();await touch('touchStart',[dx_.x,dx_.y,1]);await touch('touchMove',[dx_.x+x,dx_.y+y,1]);await wait(t);await touch('touchEnd');const b=await cam();
+    const ang=Math.atan2(a.dx*b.dz-a.dz*b.dx,a.dx*b.dx+a.dz*b.dz);return{destra:ang,su:b.y-a.y,passo:Math.hypot(b.x-a.x,b.z-a.z),per:Math.abs(ang)/Math.max(1,b.f-a.f),y:b.y}};
+  const d=await gira(50,0,600),sn=await gira(-50,0,600),su=await gira(0,-50,400),giu=await gira(0,50,400);
+  check('10 destra guarda a destra',d.destra>.1&&Math.abs(d.su)<.05&&d.passo<.001,JSON.stringify(d));check('10 sinistra',sn.destra<-.1,JSON.stringify(sn));
+  check('10 su guarda in alto',su.su>.05,JSON.stringify(su));check('10 giù guarda in basso',giu.su<-.05,JSON.stringify(giu));
+  const piano=await gira(18,0),forte=await gira(60,0);check('11 spinto poco gira piano',piano.per>0&&piano.per<forte.per*.6,piano.per+' / '+forte.per);
+  let a=await cam();await wait(800);let b=await cam();check('11 lasciato si ferma',Math.hypot(b.dx-a.dx,b.dz-a.dz)<.001);
+  check('11 limite in alto',(await gira(0,-60,6000)).y<.9);
+  await view('dentro');a=await cam();await touch('touchStart',[st.x,st.y,1]);await touch('touchMove',[st.x,st.y-40,1]);
+  await touch('touchStart',[st.x,st.y-40,1],[dx_.x,dx_.y,2]);await touch('touchMove',[st.x,st.y-40,1],[dx_.x+45,dx_.y,2]);await wait(600);b=await cam();
+  check('12 i due insieme',Math.hypot(b.x-a.x,b.z-a.z)>.05&&Math.hypot(b.dx-a.dx,b.dz-a.dz)>.1&&Math.abs(b.fov-a.fov)<1);await touch('touchEnd');
+  await view('alto');await pg.click('#siedi');await wait(900);a=await cam();await touch('touchStart',[dx_.x,dx_.y,1]);await touch('touchMove',[dx_.x+45,dx_.y,1]);await wait(700);await touch('touchEnd');b=await cam();
+  check('12 da seduti guardi senza alzarti',b.seduto&&Math.hypot(b.dx-a.dx,b.dz-a.dz)>.1);
+}
+const trascina=async(x,y)=>{await view('dentro');const a=await cam();await touch('touchStart',[230,350,1]);for(let i=1;i<=4;i++)await touch('touchMove',[230+x*i/4,350+y*i/4,1]);await touch('touchEnd');await wait(500);const b=await cam();
+  return{destra:Math.atan2(a.dx*b.dz-a.dz*b.dx,a.dx*b.dx+a.dz*b.dz),su:b.y-a.y}};
+let g=await trascina(80,0);check('13 trascinare a destra guarda a destra',g.destra>.1,JSON.stringify(g));
+g=await trascina(0,-80);check('13 trascinare in su guarda in alto',g.su>.1,JSON.stringify(g));
 }
 // 9: colore vero sullo schermo
 const colore=async(filtro)=>{const pts=(await scan()).filter(filtro);if(pts.length<30)return null;const img=await pg.screenshot({encoding:'base64'});

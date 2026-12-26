@@ -13,8 +13,9 @@
   button{background:#2c3038;color:#eee;border:1px solid #4a505c;border-radius:18px;padding:8px 13px;font:inherit}
   button.on{background:#e9c46a;color:#222;border-color:#e9c46a}
   #hint{background:#0009;border-radius:10px;padding:6px 10px;text-align:center;max-width:92vw;font-size:12.5px}
-  #stick{display:none;position:relative;align-self:flex-start;margin-left:14px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(20,20,20,.28);touch-action:none;user-select:none}
-  #knob{position:absolute;left:33px;top:33px;width:50px;height:50px;border-radius:50%;background:rgba(40,44,52,.45);border:2px solid rgba(255,255,255,.7);pointer-events:none}
+  #sticks{display:none;justify-content:space-between;align-self:stretch;margin:0 14px;pointer-events:none}
+  .leva{pointer-events:auto;position:relative;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(20,20,20,.28);touch-action:none;user-select:none}
+  .pomello{position:absolute;left:33px;top:33px;width:50px;height:50px;border-radius:50%;background:rgba(40,44,52,.45);border:2px solid rgba(255,255,255,.7);pointer-events:none}
   #bottom{pointer-events:none}#bottom>*{pointer-events:auto}
   #msg{position:fixed;top:45%;width:100%;text-align:center}
   #edit{display:none;flex-direction:column;gap:6px;align-items:center}
@@ -42,7 +43,7 @@
   <button id="furn" class="on">Arredi</button>
 </div>
 <div class="bar" id="bottom">
-  <div id="stick"><div id="knob"></div></div>
+  <div id="sticks"><div id="stick" class="leva"><div id="knob" class="pomello"></div></div><div id="look" class="leva"><div class="pomello"></div></div></div>
   <div id="edit">
     <b id="quale">Tocca un mobile</b>
     <div class="riga"><button id="rot">Ruota 45°</button><button id="nascondi">Nascondi</button><button id="elimina">Elimina</button></div>
@@ -561,13 +562,24 @@ const lacquer=M('#1b1b1d',{roughness:.35});
 const orbit=new OrbitControls(camera,renderer.domElement);orbit.enableDamping=true;orbit.maxDistance=18;orbit.minDistance=1;
 let view='alto',yaw=0,pitch=0,moving=false,sel=null;const eye=new THREE.Vector3();
 const hint=document.getElementById('hint'),stick=document.getElementById('stick'),knob=document.getElementById('knob'),moveB=document.getElementById('move');
-const HINTS={alto:'Trascina per ruotare, due dita per zoomare. Le pareti davanti spariscono da sole.',divano:'Il divano contro la parete lunga. Trascina per guardarti intorno.',finestre:'La parete delle finestre.',tv:'La vista da seduti verso la TV.',pranzo:'La zona pranzo vista come nella tua foto. Trascina per guardarti intorno.',dentro:'Altezza occhi 1,65 m. Trascina per guardare, joystick per camminare, due dita per lo zoom.',move:'Trascina un mobile sul pavimento.'};
+const HINTS={alto:'Trascina per ruotare, due dita per zoomare. Le pareti davanti spariscono da sole.',divano:'Il divano contro la parete lunga. Trascina per guardarti intorno.',finestre:'La parete delle finestre.',tv:'La vista da seduti verso la TV.',pranzo:'La zona pranzo vista come nella tua foto. Trascina per guardarti intorno.',dentro:'Altezza occhi 1,65 m. Leva sinistra per camminare, destra per guardare, due dita per lo zoom.',move:'Trascina un mobile sul pavimento.'};
 let tSugg=0;function suggerisci(t){hint.textContent=t;hint.style.visibility='';clearTimeout(tSugg);tSugg=setTimeout(()=>hint.style.visibility='hidden',5000)}
 // joystick: vettore tra -1 e 1 (destra, avanti)
 const joy={x:0,y:0,id:null};
-function molla(){joy.x=joy.y=0;joy.id=null;const k=document.getElementById('knob');k.style.transform=''}
+// vettore tra -1 e 1 (destra, avanti) letto da un cerchio con pomello
+function leva(id,v){const base=document.getElementById(id),pomello=base.firstElementChild,R=42;
+  v.molla=()=>{v.x=v.y=0;v.id=null;pomello.style.transform=''};
+  function spingi(e){const r=base.getBoundingClientRect();let x=e.clientX-r.x-r.width/2,y=e.clientY-r.y-r.height/2;const l=Math.hypot(x,y);if(l>R){x*=R/l;y*=R/l}
+    pomello.style.transform=`translate(${x}px,${y}px)`;const m=Math.hypot(x,y)/R,k=m<.15?0:(m-.15)/.85/m;v.x=x/R*k;v.y=-y/R*k}
+  base.addEventListener('pointerdown',e=>{if(v.id!==null)return;v.id=e.pointerId;base.setPointerCapture(e.pointerId);spingi(e)});
+  base.addEventListener('pointermove',e=>{if(e.pointerId===v.id)spingi(e)});
+  for(const t of ['pointerup','pointercancel','lostpointercapture'])base.addEventListener(t,e=>{if(e.pointerId===v.id)v.molla()});
+  return v}
+const molla=()=>joy.molla(),vista=leva('look',{x:0,y:0,id:null});
+leva('stick',joy);
+function guarda(destra,su){yaw-=destra;pitch=Math.max(-1,Math.min(1,pitch+su))}
 function setView(v){view=v;if(typeof seduto!=='undefined'){seduto=null;document.getElementById('siedi').classList.remove('on')}document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
-  orbit.enabled=v==='alto';stick.style.display=v==='alto'?'none':'block';molla();suggerisci(moving?HINTS.move:HINTS[v]);
+  orbit.enabled=v==='alto';document.getElementById('sticks').style.display=v==='alto'?'none':'flex';molla();vista.molla();suggerisci(moving?HINTS.move:HINTS[v]);
   muretto.visible=v!=='alto';
   if(v==='alto'){const narrow=innerWidth<innerHeight,d=narrow?1.55:1;camera.fov=50;camera.position.set(2.85-2.4*d,10*d,3.1+5.2*d);orbit.target.set(2.85,.4,3.1);}
   else{camera.fov=innerWidth<innerHeight?(v==='dentro'?112:96):(v==='dentro'?86:72);if(v==='finestre'){eye.set(3.5,1.55,1.89);yaw=Math.PI/2;pitch=0;if(innerWidth<innerHeight)camera.fov=100}else if(v==='tv'){eye.set(1.45,1.15,.85);yaw=Math.PI-.03;pitch=-.1;if(innerWidth<innerHeight)camera.fov=100}else if(v==='divano'){eye.set(2.55,2.25,3.6);yaw=.2;pitch=-.45;if(innerWidth<innerHeight)camera.fov=100}else if(v==='pranzo'){eye.set(3.6,1.75,2.35);yaw=Math.PI;pitch=-.14}else{eye.set(1.6,1.65,1.8);yaw=-Math.PI/2;pitch=-.08}}
@@ -593,16 +605,10 @@ el.addEventListener('pointermove',e=>{if(!dita.has(e.pointerId))return;dita.set(
   if(pizzico&&dita.size===2){zoom(Math.atan(pizzico.t*pizzico.d/Math.max(20,distanza()))*360/Math.PI);return}
   if(!last||last.id!==e.pointerId)return;
   if(drag){setRay(e);if(ray.ray.intersectPlane(plane,hit)){const x=hit.x+off.x,z=hit.z+off.z;if(inside(x,z))drag.position.set(x,0,z)}}
-  else if(view!=='alto'){yaw+=(e.clientX-last.x)*.004;pitch=Math.max(-1,Math.min(1,pitch+(e.clientY-last.y)*.004))}
+  else if(view!=='alto'){guarda((e.clientX-last.x)*.004,-(e.clientY-last.y)*.004)}
   last={id:e.pointerId,x:e.clientX,y:e.clientY};});
 for(const t of ['pointerup','pointercancel'])addEventListener(t,e=>{if(!dita.delete(e.pointerId))return;if(dita.size<2)pizzico=null;if(last&&last.id===e.pointerId)last=null;if(drag&&!last){drag=null;ricorda()}orbit.enabled=view==='alto'&&!drag});
 el.addEventListener('wheel',e=>{if(view!=='alto'){e.preventDefault();zoom(camera.fov+Math.sign(e.deltaY)*5)}},{passive:false});
-const R=42;
-function spingi(e){const r=stick.getBoundingClientRect();let x=e.clientX-r.x-r.width/2,y=e.clientY-r.y-r.height/2;const l=Math.hypot(x,y);if(l>R){x*=R/l;y*=R/l}
-  knob.style.transform=`translate(${x}px,${y}px)`;const m=Math.hypot(x,y)/R,k=m<.15?0:(m-.15)/.85/m;joy.x=x/R*k;joy.y=-y/R*k}
-stick.addEventListener('pointerdown',e=>{if(joy.id!==null)return;joy.id=e.pointerId;stick.setPointerCapture(e.pointerId);spingi(e)});
-stick.addEventListener('pointermove',e=>{if(e.pointerId===joy.id)spingi(e)});
-for(const t of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(t,e=>{if(e.pointerId===joy.id)molla()});
 function inside(x,z){let c=false;const p=[...ORDER].map(k=>P[k]);p.forEach((a,i)=>{const b=p[(i+1)%p.length];if((a[1]>z)!==(b[1]>z)&&x<a[0]+(z-a[1])*(b[0]-a[0])/(b[1]-a[1]))c=!c});return c;}
 const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=1);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
@@ -646,7 +652,7 @@ for(const id of ['colore','tende'])$(id).addEventListener('click',ricorda);
 // Sedersi: si tocca una sedia, oppure "Siediti" passa da una sedia all'altra. Le frecce fanno rialzare.
 let seduto=null, tocco=null;
 function siedi(o){setView('dentro');seduto=o;const r=o.rotation.y;eye.set(o.position.x-Math.sin(r)*.08,1.2,o.position.z-Math.cos(r)*.08);yaw=r+Math.PI;pitch=.06;camera.fov=innerWidth<innerHeight?84:66;camera.updateProjectionMatrix();
-  document.querySelector('[data-v=dentro]').classList.remove('on');document.getElementById('siedi').classList.add('on');suggerisci('Sei seduto sulla sedia. Trascina per guardarti intorno, il joystick per alzarti.')}
+  document.querySelector('[data-v=dentro]').classList.remove('on');document.getElementById('siedi').classList.add('on');suggerisci('Sei seduto sulla sedia. Trascina per guardarti intorno, la leva sinistra per alzarti.')}
 const sedie=()=>movable.filter(o=>o.userData.name==='sedia'&&o.visible&&furniture.visible);
 document.getElementById('siedi').onclick=()=>{const l=sedie();if(l.length)siedi(l[(l.indexOf(seduto)+1)%l.length])};
 el.addEventListener('pointerdown',e=>tocco=[e.clientX,e.clientY]);
@@ -662,6 +668,7 @@ renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);
   else{ceil.visible=true;const f=(keys.w||keys.arrowup||0)-(keys.s||keys.arrowdown||0)+joy.y,s=(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0)+joy.x;
     if(seduto&&(f||s)){const a=yaw,x=eye.x,z=eye.z,j={...joy};setView('dentro');Object.assign(joy,j);yaw=a;eye.set(x,1.65,z)}
     const fx=-Math.sin(yaw),fz=-Math.cos(yaw),x=eye.x+(fx*f-fz*s)*1.4*dt,z=eye.z+(fz*f+fx*s)*1.4*dt;if(inside(x,z)){eye.x=x;eye.z=z}
+    const m=Math.hypot(vista.x,vista.y);guarda(vista.x*m*2.6*dt,vista.y*m*1.8*dt);
     camera.position.copy(eye);camera.rotation.set(pitch,yaw,0,'YXZ');}
   for(const [o,f] of dietro) o.visible=!o.userData.nascosto&&!(view==='alto'&&f()&&(!o.userData.casa||o.position.distanceTo(o.userData.casa)<.3));
   alone.visible=moving&&!!sel&&sel.visible&&furniture.visible;if(alone.visible)alone.update();
