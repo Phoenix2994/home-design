@@ -35,6 +35,7 @@
   <button data-v="finestre">Finestre</button>
   <button data-v="pranzo">Zona pranzo</button>
   <button data-v="dentro">Cammina dentro</button>
+  <button id="siedi">Siediti</button>
   <button id="colore">Parete: attuale</button>
   <button id="tende" class="on">Tende</button>
   <button id="move">Modifica</button>
@@ -561,7 +562,7 @@ const orbit=new OrbitControls(camera,renderer.domElement);orbit.enableDamping=tr
 let view='alto',yaw=0,pitch=0,moving=false,sel=null;const eye=new THREE.Vector3();
 const hint=document.getElementById('hint'),pad=document.getElementById('pad'),moveB=document.getElementById('move');
 const HINTS={alto:'Trascina per ruotare, due dita per zoomare. Le pareti davanti spariscono da sole.',divano:'Il divano contro la parete lunga. Trascina per guardarti intorno.',finestre:'La parete delle finestre.',tv:'La vista da seduti verso la TV.',pranzo:'La zona pranzo vista come nella tua foto. Trascina per guardarti intorno.',dentro:'Altezza occhi 1,65 m. Trascina per guardare, frecce per camminare.',move:'Trascina un mobile sul pavimento.'};
-function setView(v){view=v;document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+function setView(v){view=v;if(typeof seduto!=='undefined'){seduto=null;document.getElementById('siedi').classList.remove('on')}document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   orbit.enabled=v==='alto';pad.style.display=v==='alto'?'none':'flex';document.getElementById('zoom').style.display=v==='alto'?'none':'flex';hint.textContent=moving?HINTS.move:HINTS[v];
   muretto.visible=v!=='alto';
   if(v==='alto'){const narrow=innerWidth<innerHeight,d=narrow?1.55:1;camera.fov=50;camera.position.set(2.85-2.4*d,10*d,3.1+5.2*d);orbit.target.set(2.85,.4,3.1);}
@@ -626,10 +627,21 @@ $('disp').onchange=()=>{const n=$('disp').value,d=leggi('.salvate',{});if(n&&d[n
 $('togli').onclick=()=>{const d=leggi('.salvate',{});delete d[$('disp').value];scrivi('.salvate',d);elenco()};
 for(const id of ['colore','tende'])$(id).addEventListener('click',ricorda);
 
+// Sedersi: si tocca una sedia, oppure "Siediti" passa da una sedia all'altra. Le frecce fanno rialzare.
+let seduto=null, tocco=null;
+function siedi(o){setView('dentro');seduto=o;const r=o.rotation.y;eye.set(o.position.x-Math.sin(r)*.08,1.17,o.position.z-Math.cos(r)*.08);yaw=r+Math.PI;pitch=-.2;
+  document.querySelector('[data-v=dentro]').classList.remove('on');document.getElementById('siedi').classList.add('on');hint.textContent='Sei seduto sulla sedia. Trascina per guardarti intorno, una freccia per alzarti.'}
+const sedie=()=>movable.filter(o=>o.userData.name==='sedia'&&o.visible&&furniture.visible);
+document.getElementById('siedi').onclick=()=>{const l=sedie();if(l.length)siedi(l[(l.indexOf(seduto)+1)%l.length])};
+el.addEventListener('pointerdown',e=>tocco=[e.clientX,e.clientY]);
+el.addEventListener('pointerup',e=>{if(!tocco||moving||Math.hypot(e.clientX-tocco[0],e.clientY-tocco[1])>8)return;setRay(e);
+  const h=ray.intersectObjects(movable.filter(m=>m.visible),true)[0];if(!h||!furniture.visible)return;let o=h.object;while(!movable.includes(o))o=o.parent;if(o.userData.name==='sedia')siedi(o)});
+
 const clock=new THREE.Clock();setView('alto');applica(leggi('.ora',null));elenco();document.getElementById('msg').remove();
 renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);
   if(view==='alto'){ceil.visible=false;orbit.update()}
   else{ceil.visible=true;const f=(keys.w||keys.arrowup||0)-(keys.s||keys.arrowdown||0),s=(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0);
+    if(seduto&&(f||s)){const a=yaw,x=eye.x,z=eye.z;setView('dentro');yaw=a;eye.set(x,1.65,z)}
     const fx=-Math.sin(yaw),fz=-Math.cos(yaw),x=eye.x+(fx*f-fz*s)*1.4*dt,z=eye.z+(fz*f+fx*s)*1.4*dt;if(inside(x,z)){eye.x=x;eye.z=z}
     camera.position.copy(eye);camera.rotation.set(pitch,yaw,0,'YXZ');}
   for(const [o,f] of dietro) o.visible=!o.userData.nascosto&&!(view==='alto'&&f()&&(!o.userData.casa||o.position.distanceTo(o.userData.casa)<.3));
