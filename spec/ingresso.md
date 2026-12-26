@@ -10,3 +10,4 @@ Stessa scena del salotto, oltre la porta. Misure in cm; A in alto a sinistra (po
 7. Termosifone largo 27, da 18 a 105, a 8 dallo stipite della cucina.
 5. "Arredi" nasconde anche i mobili dell'ingresso.
 8. I quattro quadri (tre dell’ingresso e quello del salotto) mostrano la foto vera, senza nomi né autori.
+9. Porte interne, stipiti, telai delle finestre e cassone sopra le finestre sono bianchi come le pareti.

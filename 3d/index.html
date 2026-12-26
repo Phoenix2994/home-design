@@ -143,6 +143,7 @@ const white=M('#e9e7e2'), teal=M('#3499ad'), wood=M('#5a2f1b',{roughness:.5}), c
   red=M('#b50f35'), velvet=M('#7b1f33',{roughness:1}), black=M('#161616',{roughness:.5}), frame=M('#f4f2ec'), glass=M('#bfe0f2',{transparent:true,opacity:.35,roughness:.1,emissive:'#9cc8e6',emissiveIntensity:.35});
 
 const muro=M('#a6a7a8',{emissive:'#c2c2c1'});
+const porta=muro.clone();   // porte e stipiti: bianchi come le pareti
 function box(w,h,d,mat,x,y,z,parent=scene){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;parent.add(m);return m;}
 function cyl(r1,r2,h,mat,x,y,z,parent=scene,seg=24){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;parent.add(m);return m;}
 
@@ -183,10 +184,10 @@ const _porta=segna(scene);
 // Parete L-B con porta (z da 1.39 a 2.64, alta 2.12)
 const BL=[[5.715,0],[5.715,3.64]];
 wall(BL[0],BL[1],0,H,muro,0,1.39);wall(BL[0],BL[1],2.12,H,muro,1.39,2.64);wall(BL[0],BL[1],0,H,muro,2.64,3.64);
-for(const z of [1.42,2.61]) box(.08,2.12,.07,frame,5.71,1.06,z);
-box(.08,.08,1.25,frame,5.71,2.08,2.015);
+for(const z of [1.42,2.61]) box(.08,2.12,.07,porta,5.71,1.06,z);
+box(.08,.08,1.25,porta,5.71,2.08,2.015);
 for(const [z,s] of [[1.46,1],[2.57,-1]]){const hinge=new THREE.Group();hinge.position.set(5.70,0,z);hinge.rotation.y=-s*1.4;scene.add(hinge);
-  box(.04,2.03,.55,frame,0,1.015,s*.277,hinge);{const v=document.createElement('canvas');v.width=128;v.height=16;const c=v.getContext('2d');for(let i=0;i<128;i+=8){const gr=c.createLinearGradient(i,0,i+8,0);gr.addColorStop(0,'#56636a');gr.addColorStop(.5,'#dfe8ea');gr.addColorStop(1,'#6b777d');c.fillStyle=gr;c.fillRect(i,0,8,16)}
+  box(.04,2.03,.55,porta,0,1.015,s*.277,hinge);{const v=document.createElement('canvas');v.width=128;v.height=16;const c=v.getContext('2d');for(let i=0;i<128;i+=8){const gr=c.createLinearGradient(i,0,i+8,0);gr.addColorStop(0,'#56636a');gr.addColorStop(.5,'#dfe8ea');gr.addColorStop(1,'#6b777d');c.fillStyle=gr;c.fillRect(i,0,8,16)}
     const t=new THREE.CanvasTexture(v);t.colorSpace=THREE.SRGBColorSpace;const rib=M('#ffffff',{map:t,roughness:.15,metalness:.2});
     for(const d of [-.022,.022]){const p=new THREE.Mesh(new THREE.PlaneGeometry(.34,1.62),rib);p.position.set(d,1.11,s*.277);p.rotation.y=d<0?-Math.PI/2:Math.PI/2;hinge.add(p)}}box(.06,.03,.1,gold,-.05,1.02,s*.48,hinge);}
 
@@ -196,18 +197,18 @@ const _fin=segna(scene);
 const N=-.16, SILL=.915, TOP=2.5, Z0=.14, Z1=3.64;
 wall([0,Z1],[0,Z0],TOP,H);
 wall([N,Z1],[N,Z0],0,SILL); wall([N,Z0],[0,Z0],0,SILL); wall([0,Z1],[N,Z1],0,SILL);
-box(.2,.04,Z1-Z0,frame,-.07,SILL,(Z0+Z1)/2);
+box(.2,.04,Z1-Z0,porta,-.07,SILL,(Z0+Z1)/2);
 // Termosifone: 140 cm, centrato sulla parete
 for(let i=0;i<20;i++) box(.09,.60,.05,M('#f1f1ec',{roughness:.4}),-.085,.47,(Z0+Z1)/2-.675+i*.07110);
 for(const y of [.21,.73]) box(.05,.05,1.40,M('#f1f1ec',{roughness:.4}),-.085,y,(Z0+Z1)/2);
 const ww=(Z1-Z0)/3;
 for(let n=0;n<3;n++){const za=Z0+n*ww;
   box(.03,TOP-SILL,ww,M('#cfe0ea',{emissive:'#9fb6c6'}),-.05,(TOP+SILL)/2,za+ww/2).castShadow=false;   // luce di giorno
-  for(const z of [za+.03,za+ww/2,za+ww-.03]) box(.07,TOP-SILL,.06,frame,-.03,(TOP+SILL)/2,z);
-  for(const y of [SILL+.05,TOP-.03]) box(.07,.07,ww,frame,-.03,y,za+ww/2);}
+  for(const z of [za+.03,za+ww/2,za+ww-.03]) box(.07,TOP-SILL,.06,porta,-.03,(TOP+SILL)/2,z);
+  for(const y of [SILL+.05,TOP-.03]) box(.07,.07,ww,porta,-.03,y,za+ww/2);}
 
 // Cassonetto sopra la finestra centrale e tende bianche (aperte circa 90 cm al centro, dalla foto)
-for(const s of [-1,1]) box(.05,H-TOP-.02,ww/2-.004,M('#b9bab6'),.005,(H+TOP)/2,(Z0+Z1)/2+s*ww/4);
+for(const s of [-1,1]) box(.05,H-TOP-.02,ww/2-.004,porta,.005,(H+TOP)/2,(Z0+Z1)/2+s*ww/4);
 const curtains=new THREE.Group();scene.add(curtains);curtainsRef=curtains;
 {const sheer=M('#f4f1ea',{transparent:true,opacity:.78,depthWrite:false,roughness:1,emissive:'#4a4842'});
  const c=(Z0+Z1)/2;
@@ -349,15 +350,15 @@ const ceil2=(()=>{const piano=(mat,y)=>{const m=new THREE.Mesh(new THREE.PlaneGe
  lato([X1,ZD],[X0,ZD],[X1-PORTE.corridoio[1],X1-PORTE.corridoio[0]],HP);
  lato([X0,ZD],[X0,ZA],[ZD-PORTE.salotto[1],ZD-PORTE.salotto[0]],HP);
  // spessore del muro nella porta del salotto
- for(const z of PORTE.salotto)box(X0-5.715,HP,.012,frame,(X0+5.715)/2,HP/2,z);
- box(X0-5.715,.012,1.25,frame,(X0+5.715)/2,HP,ZA+2.005);}
+ for(const z of PORTE.salotto)box(X0-5.715,HP,.012,porta,(X0+5.715)/2,HP/2,z);
+ box(X0-5.715,.012,1.25,porta,(X0+5.715)/2,HP,ZA+2.005);}
 {const est=()=>camera.position.x>X1,ovest=()=>camera.position.x<X0,nord=()=>camera.position.z<ZA,sud=()=>camera.position.z>ZD;
  const legno=M('#5a2f1b',{roughness:.45}),oro=M('#a8833a',{metalness:.6,roughness:.4}),bianco=M('#efece4',{roughness:.5}),grigio=M('#b9b2a8',{roughness:.95}),nero=M('#151517',{roughness:.5}),
   rosso=M('#7a2a1c',{roughness:.55}),cuoio=M('#a8632a',{roughness:.6}),bruno=M('#3b332c',{roughness:.6}),paglia=M('#c9a870',{roughness:.9}),noce=M('#35180d',{roughness:.3});
  const cosa=(k,dietroSe)=>{const da=furniture.children.length,g=new THREE.Group();g.userData.info=k;furniture.add(g);if(dietroSe)dietroParete(furniture,da,dietroSe);return g};
  const B=(g,w,h,d,m,x,y,z)=>box(w,h,d,m,x,y,z,g), C=(g,r1,r2,h,m,x,y,z)=>cyl(r1,r2,h,m,x,y,z,g,20);
  // porte: stipiti di 6 cm e ante
- const stipiti=(g,a,b,fisso,lungoX,alt=HP,m=frame)=>{const at=(u,y,w,h)=>lungoX?B(g,w,h,.05,m,u,y,fisso):B(g,.05,h,w,m,fisso,y,u);at(a+.03,alt/2,.06,alt);at(b-.03,alt/2,.06,alt);at((a+b)/2,alt-.03,b-a,.06)};
+ const stipiti=(g,a,b,fisso,lungoX,alt=HP,m=porta)=>{const at=(u,y,w,h)=>lungoX?B(g,w,h,.05,m,u,y,fisso):B(g,.05,h,w,m,fisso,y,u);at(a+.03,alt/2,.06,alt);at(b-.03,alt/2,.06,alt);at((a+b)/2,alt-.03,b-a,.06)};
  const buio=M('#2a2723',{roughness:1});
  {const g=new THREE.Group();scene.add(g);const da=scene.children.length-1;   // porta della cucina e del corridoio, aperte sul buio
   const [ca,cb]=PORTE.cucina,[ka,kb]=PORTE.corridoio;stipiti(g,ca,cb,X1,false);stipiti(g,ka,kb,ZD,true);
