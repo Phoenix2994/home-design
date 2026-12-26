@@ -604,8 +604,8 @@ const lacquer=M('#1b1b1d',{roughness:.35});
  bridge(.295,.40,conc);bridge(-.295,.20,lacquer);   // visto dal divano: cemento a sinistra, nero a destra, sporge 59 cm
  const scr=M('#05070a',{roughness:.12,metalness:.4});
  const _tv=segna(g);
- box(1.447,.83,.054,black, 0,.875,.03,g);box(1.425,.805,.006,scr, 0,.878,.001,g);
- box(.10,.07,.04,black, 0,.45,.05,g);box(.50,.012,.24,black, 0,.406,.03,g);
+ box(1.447,.83,.054,black, 0,.875,-.047,g);box(1.425,.805,.006,scr, 0,.878,-.076,g);   // il retro sta a 21 cm dal muro
+ box(.10,.07,.04,black, 0,.45,-.027,g);box(.50,.012,.24,black, 0,.406,-.047,g);
  g.children.slice(_tv).forEach(o=>o.userData.info='tv');
  dietroParete(g,_tv,()=>camera.position.z>3.64&&Math.abs(g.position.z-3.45)<.3);
  // decorazioni (dalle foto). Visto dal divano la sinistra è x positivo.

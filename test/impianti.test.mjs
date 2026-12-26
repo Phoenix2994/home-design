@@ -34,4 +34,6 @@ const lib=await pg.evaluate(()=>{const {THREE,scene}=__t;scene.updateMatrixWorld
 check('9 parte alta a 31',Math.abs(lib[0]-5.405)<.012,lib[0]);check('9 base a 45,5',Math.abs(lib[1]-5.26)<.012,lib[1]);
 const vet=await pg.evaluate(()=>{const {THREE,movable,scene}=__t;scene.updateMatrixWorld();const b=new THREE.Box3().setFromObject(movable.find(o=>o.userData.name==='vetrina'));return [b.min.z,b.max.z]});
 check('10 vetrina larga 124 a 56 e 50',Math.abs(vet[0]-4.48)<.012&&Math.abs(vet[1]-5.72)<.012,vet);
+const retro=await pg.evaluate(()=>{const {THREE,scene}=__t;scene.updateMatrixWorld();let z=0;scene.traverse(o=>{if(o.isMesh&&o.userData.info==='tv'&&o.geometry.parameters.width>1.4)z=Math.max(z,new THREE.Box3().setFromObject(o).max.z)});return z});
+check('11 TV a 21 dal muro',Math.abs(3.64-retro-.21)<.006,3.64-retro);
 await done();

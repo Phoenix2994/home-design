@@ -12,3 +12,4 @@ Misure in cm. "h" è l'altezza da terra del bordo basso della placca. Le placche
 8. Toccando una placca (o il suo segnale acceso) si apre la scheda con cos'è e dove sta.
 9. La libreria sporge 45,5 in basso e 31 nella parte alta.
 10. La libreria a vetrina della sala da pranzo è larga 124, a 56 dall'angolo a sinistra e 50 da quello a destra.
+11. Il retro della TV sta a 21 dal muro.
