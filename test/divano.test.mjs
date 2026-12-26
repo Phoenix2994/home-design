@@ -12,7 +12,7 @@ const stato=()=>pg.evaluate(P=>{const {THREE,movable,camera}=__t,g=movable.find(
 const tocca=async(v,n)=>{await view(v);const pts=(await scan()).filter(p=>p.name==='divano');
   const t=await pg.evaluate(([x,z])=>{const {THREE,movable,camera}=__t,g=movable.find(o=>o.userData.name==='divano');const v=g.localToWorld(new THREE.Vector3(x,.47,z)).project(camera);return{x:(v.x+1)/2*innerWidth,y:(1-v.y)/2*innerHeight}},POSTI[n]);
   const p=pts.reduce((a,b)=>Math.hypot(b.x-t.x,b.y-t.y)<Math.hypot(a.x-t.x,a.y-t.y)?b:a,pts[0]);
-  if(!p)return false;await pg.touchscreen.tap(p.x,p.y);await wait(800);return true};
+  if(!p)return false;await pg.touchscreen.tap(p.x,p.y);await wait(500);await pg.evaluate(()=>{const b=document.querySelector('#infoSiedi');if(b?.checkVisibility())b.click()});await wait(500);return true};
 for(const v of ['alto','divano'])for(let n=0;n<POSTI.length;n++){await tocca(v,n);const s=await stato();check(`8 ${v}: tocco sul posto ${n}`,s.divano&&s.i===n,JSON.stringify(s));
   if(s.divano)check(`9 posto ${n}: occhi a 1,10 m`,Math.abs(s.y-1.1)<.06,s.y)}
 await view('alto');const visti=[];for(let k=0;k<9;k++){await pg.$eval('#siedi',e=>e.click());await wait(500);const s=await stato();visti.push(s.divano?'d'+s.i:s.sedia?'s':'-')}
