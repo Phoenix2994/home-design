@@ -1,4 +1,4 @@
-# Sedersi sulle sedie
+# Sedersi su sedie e divano
 
 1. Un tocco su una parte visibile di una sedia fa sedere su quella sedia, in tutte le viste.
 2. Vale anche con un dito impreciso: tocco a pochi millimetri (12 px) dalla sedia, su qualcosa che non è un'altra sedia.
@@ -7,3 +7,7 @@
 5. In "Modifica" il tocco seleziona l'oggetto e non fa sedere.
 6. Il pulsante "Siediti" passa da una sedia all'altra; una freccia fa alzare.
 7. Da seduti si vede la stanza, non solo la tovaglia: il tavolo occupa meno di un terzo dello schermo.
+8. Un tocco sul divano fa sedere nel posto più vicino al punto toccato (due posti davanti alla TV, due sul lato lungo, uno sul puff).
+9. Da seduti sul divano gli occhi sono a circa 1,10 m e si guarda dalla parte opposta allo schienale.
+10. "Siediti" passa anche dai posti del divano, dopo le sedie.
+11. Il joystick sinistro fa alzare anche dal divano.

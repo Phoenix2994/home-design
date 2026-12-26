@@ -680,17 +680,26 @@ $('togli').onclick=()=>{const d=leggi('.salvate',{});delete d[$('disp').value];s
 for(const id of ['colore','tende'])$(id).addEventListener('click',ricorda);
 
 // Sedersi: si tocca una sedia, oppure "Siediti" passa da una sedia all'altra. Le frecce fanno rialzare.
-let seduto=null, tocco=null;
-function siedi(o){setView('dentro');seduto=o;const r=o.rotation.y;eye.set(o.position.x-Math.sin(r)*.08,1.2,o.position.z-Math.cos(r)*.08);yaw=r+Math.PI;pitch=.06;camera.fov=innerWidth<innerHeight?84:66;camera.updateProjectionMatrix();
-  document.querySelector('[data-v=dentro]').classList.remove('on');document.getElementById('siedi').classList.add('on');suggerisci('Sei seduto sulla sedia. Trascina per guardarti intorno, la leva sinistra per alzarti.')}
-const sedie=()=>movable.filter(o=>o.userData.name==='sedia'&&o.visible&&furniture.visible);
-document.getElementById('siedi').onclick=()=>{const l=sedie();if(l.length)siedi(l[(l.indexOf(seduto)+1)%l.length])};
+let seduto=null, posto=0, tocco=null;
+// posti del divano nelle sue coordinate: [x, z, direzione x, direzione z] (due verso la TV, due sul lato lungo, il puff)
+const POSTI_DIVANO=[[0,.63,0,1],[.72,.63,0,1],[-.8,.61,1,0],[-.8,1.31,1,0],[-.9,1.96,1,0]];
+const nelMondo=(o,x,z)=>o.localToWorld(new THREE.Vector3(x,0,z));
+function siedi(o,i=0){setView('dentro');seduto=o;posto=i;o.updateMatrixWorld();const divano=o.userData.name==='divano';
+  const [x,z,dx,dz]=divano?POSTI_DIVANO[i]:[0,0,0,1],qui=nelMondo(o,x,z),avanti=nelMondo(o,x+dx,z+dz).sub(qui).normalize(),dietroDi=divano?.1:.08;
+  eye.set(qui.x-avanti.x*dietroDi,divano?1.1:1.2,qui.z-avanti.z*dietroDi);yaw=Math.atan2(-avanti.x,-avanti.z);pitch=divano?-.1:.06;camera.fov=innerWidth<innerHeight?84:66;camera.updateProjectionMatrix();
+  document.querySelector('[data-v=dentro]').classList.remove('on');document.getElementById('siedi').classList.add('on');suggerisci('Sei seduto '+(divano?'sul divano':'sulla sedia')+'. Trascina per guardarti intorno, la leva sinistra per alzarti.')}
+// dove ci si può sedere: prima le sedie, poi i posti del divano
+const posti=()=>{if(!furniture.visible)return [];const vivi=n=>movable.filter(o=>o.userData.name===n&&o.visible);
+  return [...vivi('sedia').map(o=>({o,i:0})),...vivi('divano').flatMap(o=>POSTI_DIVANO.map((_,i)=>({o,i})))]};
+document.getElementById('siedi').onclick=()=>{const l=posti();if(!l.length)return;const p=l[(l.findIndex(p=>p.o===seduto&&p.i===posto)+1)%l.length];siedi(p.o,p.i)};
 el.addEventListener('pointerdown',e=>tocco=[e.clientX,e.clientY]);
-// il dito non è preciso: se sotto il tocco non c'è una sedia, si cerca in un cerchio di 8 e poi 14 px
-function sediaVicina(x,y){for(const d of [0,8,14])for(let i=0;i<(d?8:1);i++){const a=i*Math.PI/4;setRay({clientX:x+d*Math.cos(a),clientY:y+d*Math.sin(a)});
-  const h=ray.intersectObjects(movable.filter(m=>m.visible),true)[0];if(!h)continue;let o=h.object;while(!movable.includes(o))o=o.parent;if(o.userData.name==='sedia')return o}}
+// il dito non è preciso: se sotto il tocco non c'è un posto, si cerca in un cerchio di 8 e poi 14 px
+function postoVicino(px,py){for(const d of [0,8,14])for(let k=0;k<(d?8:1);k++){const a=k*Math.PI/4;setRay({clientX:px+d*Math.cos(a),clientY:py+d*Math.sin(a)});
+  const h=ray.intersectObjects(movable.filter(m=>m.visible),true)[0];if(!h)continue;let o=h.object;while(!movable.includes(o))o=o.parent;
+  if(o.userData.name==='sedia')return {o,i:0};
+  if(o.userData.name==='divano'){o.updateMatrixWorld();const dist=POSTI_DIVANO.map(([x,z])=>{const v=nelMondo(o,x,z);return Math.hypot(v.x-h.point.x,v.z-h.point.z)});return {o,i:dist.indexOf(Math.min(...dist))}}}}
 el.addEventListener('pointerup',e=>{if(!tocco||multi||moving||!furniture.visible||Math.hypot(e.clientX-tocco[0],e.clientY-tocco[1])>12)return;
-  const o=sediaVicina(e.clientX,e.clientY);if(o)siedi(o)});
+  const p=postoVicino(e.clientX,e.clientY);if(p)siedi(p.o,p.i)});
 
 const clock=new THREE.Clock();applicaImp();setView('alto');try{localStorage.removeItem(CHIAVE+'.ora')}catch{}
 {const n=leggi('.scelta',''),d=leggi('.salvate',{})[n];applica(d||null);elenco(d?n:'');window.daSalvare=false}document.getElementById('msg').remove();

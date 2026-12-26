@@ -14,7 +14,7 @@ for(const v of ['alto','pranzo','dentro','finestre']){
     const near=pts.filter(p=>p.s<0&&l.some(q=>Math.hypot(p.x-q.x,p.y-q.y)<=12)&&!pts.some(q=>q.s>=0&&q.s!==s&&Math.hypot(p.x-q.x,p.y-q.y)<=18));
     if(near.length){await view(v);await tap(near[near.length>>1]);check(`2 ${v}: tocco accanto alla sedia ${s}`,await state()===s,'su '+near[near.length>>1].name+', seduto='+await state())}
   }
-  const far=pts.filter(p=>p.name==='tavolo'||p.name==='Divano'||p.s<0&&!pts.some(q=>q.s>=0&&Math.hypot(p.x-q.x,p.y-q.y)<40)).filter(p=>!pts.some(q=>q.s>=0&&Math.hypot(p.x-q.x,p.y-q.y)<30));
+  const far=pts.filter(p=>p.name==='tavolo'||p.name==='Divano'||p.s<0&&!pts.some(q=>(q.s>=0||q.name==='divano')&&Math.hypot(p.x-q.x,p.y-q.y)<40)).filter(p=>!pts.some(q=>q.s>=0&&Math.hypot(p.x-q.x,p.y-q.y)<30));
   if(far.length){await view(v);await tap(mid(far));check(`3 ${v}: tocco lontano`,await state()===-1)}
 }
 await view('pranzo');{const l=(await scan()).filter(p=>p.s>=0),p=mid(l.filter(p=>p.s===l[0].s));
