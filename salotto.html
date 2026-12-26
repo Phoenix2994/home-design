@@ -629,13 +629,16 @@ for(const id of ['colore','tende'])$(id).addEventListener('click',ricorda);
 
 // Sedersi: si tocca una sedia, oppure "Siediti" passa da una sedia all'altra. Le frecce fanno rialzare.
 let seduto=null, tocco=null;
-function siedi(o){setView('dentro');seduto=o;const r=o.rotation.y;eye.set(o.position.x-Math.sin(r)*.08,1.17,o.position.z-Math.cos(r)*.08);yaw=r+Math.PI;pitch=-.2;
+function siedi(o){setView('dentro');seduto=o;const r=o.rotation.y;eye.set(o.position.x-Math.sin(r)*.08,1.2,o.position.z-Math.cos(r)*.08);yaw=r+Math.PI;pitch=-.04;camera.fov=innerWidth<innerHeight?84:66;camera.updateProjectionMatrix();
   document.querySelector('[data-v=dentro]').classList.remove('on');document.getElementById('siedi').classList.add('on');hint.textContent='Sei seduto sulla sedia. Trascina per guardarti intorno, una freccia per alzarti.'}
 const sedie=()=>movable.filter(o=>o.userData.name==='sedia'&&o.visible&&furniture.visible);
 document.getElementById('siedi').onclick=()=>{const l=sedie();if(l.length)siedi(l[(l.indexOf(seduto)+1)%l.length])};
 el.addEventListener('pointerdown',e=>tocco=[e.clientX,e.clientY]);
-el.addEventListener('pointerup',e=>{if(!tocco||moving||Math.hypot(e.clientX-tocco[0],e.clientY-tocco[1])>8)return;setRay(e);
-  const h=ray.intersectObjects(movable.filter(m=>m.visible),true)[0];if(!h||!furniture.visible)return;let o=h.object;while(!movable.includes(o))o=o.parent;if(o.userData.name==='sedia')siedi(o)});
+// il dito non è preciso: se sotto il tocco non c'è una sedia, si cerca in un cerchio di 8 e poi 14 px
+function sediaVicina(x,y){for(const d of [0,8,14])for(let i=0;i<(d?8:1);i++){const a=i*Math.PI/4;setRay({clientX:x+d*Math.cos(a),clientY:y+d*Math.sin(a)});
+  const h=ray.intersectObjects(movable.filter(m=>m.visible),true)[0];if(!h)continue;let o=h.object;while(!movable.includes(o))o=o.parent;if(o.userData.name==='sedia')return o}}
+el.addEventListener('pointerup',e=>{if(!tocco||moving||!furniture.visible||Math.hypot(e.clientX-tocco[0],e.clientY-tocco[1])>12)return;
+  const o=sediaVicina(e.clientX,e.clientY);if(o)siedi(o)});
 
 const clock=new THREE.Clock();setView('alto');applica(leggi('.ora',null));elenco();document.getElementById('msg').remove();
 renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);
