@@ -407,7 +407,7 @@ etichetta(furniture,_spec,'specchio');dietroParete(furniture,_spec,SUD);
  const l=new THREE.PointLight('#ffd9a0',1.5,4,1.5);l.position.y=1.9;g.add(l);}
 const _vet=segna(furniture);
 // Libreria a vetrina antica in noce sulla parete D-E, con il veliero (dalla foto)
-{const g=piece('vetrina',5.49,5.0);
+{const vet=piece('vetrina',5.49,5.1),g=new THREE.Group();g.scale.z=1.24/1.18;vet.add(g);   // larga 124, a 56 dall'angolo a sinistra e 50 da quello a destra
  const grain=(base,dark)=>{const v=document.createElement('canvas');v.width=v.height=256;const c=v.getContext('2d');c.fillStyle=base;c.fillRect(0,0,256,256);let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
    for(let i=0;i<120;i++){c.strokeStyle=r()<.6?dark+'55':'#e0a05033';c.lineWidth=1+r()*4;const y=r()*256;c.beginPath();c.moveTo(0,y);c.bezierCurveTo(80,y+r()*30-15,170,y+r()*30-15,256,y+r()*16-8);c.stroke()}
    const t=new THREE.CanvasTexture(v);t.colorSpace=THREE.SRGBColorSpace;return M('#ffffff',{map:t,roughness:.3})};
@@ -807,7 +807,7 @@ const INFO={
   quadro:['Quadro',{'Soggetto':'paesaggio con albero e case','Misure':STIMA}],
   tavolo:['Tavolo da pranzo',{'Forma':'ovale, con tovaglia rossa','Misure':STIMA}],
   sedia:['Poltroncina',{'Rivestimento':'velluto rosso, gambe nere','Seduta':'profonda 44 cm, alta 43 cm','Schienale':'33 cm'}],
-  vetrina:['Libreria a vetrina',{'Legno':'noce, con il veliero','Misure':STIMA}],
+  vetrina:['Libreria a vetrina',{'Legno':'noce, con il veliero','Larghezza':'124 cm','Dove':'a 56 cm dall’angolo a sinistra, 50 a destra'}],
   carrello:['Carrellino in legno',{'Misure':'lungo 88 cm, alto 70 cm'}],
   'bottiglia con rami':['Bottiglia con rami',{'Misure':STIMA}],
   giara:['Giara in terracotta',{'Misure':STIMA}],

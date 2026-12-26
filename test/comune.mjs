@@ -2,7 +2,8 @@
 import fs from 'fs'; import http from 'http'; import path from 'path'; import {createRequire} from 'module'; import {fileURLToPath} from 'url';
 const mods=path.resolve(process.argv[2]), puppeteer=createRequire(mods+'/x.js')('puppeteer-core');
 const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const hook="window.__setView=setView;window.__t={THREE,scene,camera,renderer,movable,setView,get seduto(){return seduto}};";
+// nei test il 3D si disegna piccolo e senza ombre: il disegno via software è la parte lenta, i tocchi non cambiano
+const hook="renderer.setPixelRatio(.25);renderer.shadowMap.enabled=false;window.__setView=setView;window.__t={THREE,scene,camera,renderer,movable,setView,get seduto(){return seduto}};";
 export const wait=t=>new Promise(r=>setTimeout(r,t));
 export async function apri(){
   const page=fs.readFileSync(root+'/3d/index.html','utf8').replaceAll('https://cdn.jsdelivr.net/npm/three@0.160.0/','/three/').replace('window.__setView=setView;',hook);
