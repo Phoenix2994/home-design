@@ -39,7 +39,7 @@ if(st){
   await view('dentro');a=await cam();await touch('touchStart',[st.x,st.y,1]);await touch('touchMove',[st.x,st.y-40,1]);
   await touch('touchStart',[st.x,st.y-40,1],[250,350,2]);for(let i=1;i<=4;i++)await touch('touchMove',[st.x,st.y-40,1],[250+i*25,350,2]);
   b=await cam();check('7 cammini e giri insieme',Math.hypot(b.dx-a.dx,b.dz-a.dz)>.2&&Math.hypot(b.x-a.x,b.z-a.z)>.05&&Math.abs(b.fov-a.fov)<1);await touch('touchEnd');
-  await view('alto');await pg.click('#siedi');await wait(900);await touch('touchStart',[st.x,st.y,1]);await touch('touchMove',[st.x,st.y-40,1]);await wait(900);await touch('touchEnd');
+  await view('alto');await pg.$eval('#siedi',e=>e.click());await wait(900);await touch('touchStart',[st.x,st.y,1]);await touch('touchMove',[st.x,st.y-40,1]);await wait(900);await touch('touchEnd');
   check('8 il joystick fa alzare',!(await cam()).seduto);
 }
 
@@ -59,7 +59,7 @@ if(dx_){
   await view('dentro');a=await cam();await touch('touchStart',[st.x,st.y,1]);await touch('touchMove',[st.x,st.y-40,1]);
   await touch('touchStart',[st.x,st.y-40,1],[dx_.x,dx_.y,2]);await touch('touchMove',[st.x,st.y-40,1],[dx_.x+45,dx_.y,2]);await wait(600);b=await cam();
   check('12 i due insieme',Math.hypot(b.x-a.x,b.z-a.z)>.05&&Math.hypot(b.dx-a.dx,b.dz-a.dz)>.1&&Math.abs(b.fov-a.fov)<1);await touch('touchEnd');
-  await view('alto');await pg.click('#siedi');await wait(900);a=await cam();await touch('touchStart',[dx_.x,dx_.y,1]);await touch('touchMove',[dx_.x+45,dx_.y,1]);await wait(700);await touch('touchEnd');b=await cam();
+  await view('alto');await pg.$eval('#siedi',e=>e.click());await wait(900);a=await cam();await touch('touchStart',[dx_.x,dx_.y,1]);await touch('touchMove',[dx_.x+45,dx_.y,1]);await wait(700);await touch('touchEnd');b=await cam();
   check('12 da seduti guardi senza alzarti',b.seduto&&Math.hypot(b.dx-a.dx,b.dz-a.dz)>.1);
 }
 const trascina=async(x,y)=>{await view('dentro');const a=await cam();await touch('touchStart',[230,350,1]);for(let i=1;i<=4;i++)await touch('touchMove',[230+x*i/4,350+y*i/4,1]);await touch('touchEnd');await wait(500);const b=await cam();

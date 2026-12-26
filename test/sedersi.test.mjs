@@ -19,7 +19,7 @@ for(const v of ['alto','pranzo','dentro','finestre']){
 }
 await view('pranzo');{const l=(await scan()).filter(p=>p.s>=0),p=mid(l.filter(p=>p.s===l[0].s));
   await pg.touchscreen.touchStart(p.x,p.y);await pg.touchscreen.touchMove(p.x+60,p.y);await pg.touchscreen.touchEnd();await wait(500);check('4 trascinare non fa sedere',await state()===-1);
-  await view('pranzo');await pg.click('#move');await tap(p);check('5 in Modifica non ci si siede',await state()===-1);await pg.click('#move')}
+  await view('pranzo');await tap(p);await view('pranzo');await pg.touchscreen.tap(p.x,p.y);await wait(500);await pg.$eval('#infoSposta',e=>e.click());await wait(300);await tap(p);check('5 mentre sposti non ci si siede',await pg.evaluate(()=>!document.querySelector('#info').checkVisibility()));await pg.$eval('#fatto',e=>e.click())}
 const seen=[];await view('alto');for(let i=0;i<4;i++){await pg.$eval('#siedi',e=>e.click());await wait(900);seen.push(await state());
   const pts=await scan(),t=pts.filter(p=>p.name==='tavolo').length/pts.length;check(`7 sedia ${seen[i]}: tavolo sotto un terzo di schermo`,t<.33,(t*100|0)+'%')}
 check('6 il pulsante gira le 4 sedie',new Set(seen).size===4,seen+'');

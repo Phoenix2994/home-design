@@ -22,11 +22,11 @@ p=await trova('tv');await pg.touchscreen.touchStart(p.x,p.y);await pg.touchscree
 p=await trova('sedia');await tocca(p);check('4 Siediti qui',await pg.$eval('#infoSiedi',e=>e.checkVisibility()).catch(()=>false));
 await pg.$eval('#infoSiedi',e=>e.click()).catch(()=>{});await wait(700);check('4 ci si siede',await pg.evaluate(()=>!!__t.seduto));
 p=await trova('tv');await tocca(p);check('4 sulla TV niente Siediti',!!await scheda()&&!await pg.$eval('#infoSiedi',e=>e.checkVisibility()));
-await chiudi();await view('alto');await pg.$eval('#move',e=>e.click());
+await chiudi();await view('alto');
 const vede=k=>pg.evaluate(k=>{let n=0;__t.scene.traverse(o=>{if(o.userData.info===k||o.userData.name===k){let v=true;for(let p=o;p;p=p.parent)if(!p.visible)v=false;if(v)n++}});return n>0},k);
 const premi=async s=>{await pg.$eval(s,e=>e.click()).catch(()=>{});await wait(500)};
 for(const k of ['tavolo','tv','lampadario']){p=await trova(k);await chiudi();await tocca(p);
-  check('5 in Modifica '+k+' ha Nascondi',await pg.$eval('#infoNascondi',e=>e.checkVisibility()).catch(()=>false));
+  check('5 '+k+' ha Nascondi',await pg.$eval('#infoNascondi',e=>e.checkVisibility()).catch(()=>false));
   await premi('#infoNascondi');check('5 '+k+' nascosto',!await vede(k));await premi('#mostra');check('5 '+k+' riappare',await vede(k))}
 p=await trova('tv');await tocca(p);await premi('#infoNascondi');await premi('#salvacome');await premi('#dNome [data-chiudi=ok]');
 await pg.reload();await pg.waitForFunction('window.__t',{timeout:60000});await wait(1000);check('5 Salva ricorda la TV nascosta',!await vede('tv'));
