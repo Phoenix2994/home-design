@@ -403,6 +403,17 @@ const ceil2=(()=>{const piano=(mat,y)=>{const m=new THREE.Mesh(new THREE.PlaneGe
  {const g=cosa('albero-gatto'),x=X1-.27,z=ZD-.74;B(g,.45,.03,.45,grigio,x,.015,z);C(g,.04,.04,1.1,paglia,x-.06,.57,z-.06);C(g,.035,.035,.55,paglia,x+.08,.3,z+.1);
   C(g,.15,.15,.04,grigio,x-.06,1.14,z-.06);C(g,.16,.16,.03,grigio,x-.06,1.18,z-.06);C(g,.18,.18,.035,grigio,x+.02,.82,z+.02);C(g,.13,.13,.28,grigio,x+.08,.52,z+.1);B(g,.3,.035,.3,grigio,x-.08,.42,z-.1)}
  {const g=cosa('termosifone-ingresso',est),z=ZA+2.23;for(let i=0;i<5;i++)B(g,.09,.87,.045,bianco,X1-.075,.615,z+.0225+i*.05625);for(const y of [.24,.99])B(g,.05,.05,.27,bianco,X1-.075,y,z+.135)}}
+// Cassette di derivazione (coperchi avvitati) e suoneria, in alto: posizioni stimate dalle foto
+{const vite=M('#8d8a84',{metalness:.6}),E=PORTE.portone[0],H1=PORTE.cucina[1],nord=()=>camera.position.z<ZA,est=()=>camera.position.x>X1,ovest=()=>camera.position.x<X0;
+ // centro (x,z), ry = verso in cui guarda, y = centro, larghezza, altezza
+ const nuovo=(k,x,y,z,ry,dietroSe)=>{const da=scene.children.length,g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;g.userData.info=k;scene.add(g);dietroParete(scene,da,dietroSe);return g};
+ const coperchio=(n,x,y,z,ry,w,h,dietroSe)=>{const g=nuovo('cassetta-'+n,x,y,z,ry,dietroSe);box(w,h,.008,frame,0,0,.004,g);
+   for(const u of w>.3?[-1,0,1]:[-1,1])for(const v of [-1,1])box(.008,.008,.002,vite,u*(w/2-.016),v*(h/2-.016),.009,g).castShadow=false};
+ coperchio(1,E-.21,2.76,ZA,0,.20,.14,nord);coperchio(2,E-.22,2.515,ZA,0,.28,.17,nord);coperchio(3,E+.225,2.42,ZA,0,.19,.18,nord);
+ coperchio(4,X1,2.74,ZA+.13,-Math.PI/2,.22,.13,est);coperchio(5,X1,2.485,H1+.325,-Math.PI/2,.12,.19,est);coperchio(6,X1,2.48,H1+.64,-Math.PI/2,.37,.10,est);
+ coperchio(7,X0,2.63,PORTE.salotto[1]-.07,Math.PI/2,.16,.12,ovest);
+ const g=nuovo('suoneria',E-.27,2.665,ZA,0,nord);box(.12,.11,.045,frame,0,0,.0225,g);for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++)if(i*i+j*j<=10)box(.006,.006,.002,black,i*.011,j*.011,.046,g).castShadow=false;}
+
 // Prese e interruttori (misure reali): placche 12 x 8, h = bordo basso. spec/impianti.md
 const impianti=[],segnali=[];
 {const placca=M('#f4f4f0',{roughness:.35}),tasto=M('#e6e6e1',{roughness:.3}),foro=M('#151515'),segnoTasto=M('#9a9a96');
@@ -902,6 +913,8 @@ const INFO={
   'specchio-ingresso':['Specchio',{'Cornice':'dorata intagliata','Misure':'80 × 103 cm'}],'albero-gatto':['Albero del gatto',{'Misure':STIMA}],cuccia:['Cuccia su colonnina',{'Misure':STIMA}],
   'termosifone-ingresso':['Termosifone',{'Misure':'largo 27 cm, da 18 a 105 cm da terra','Dove':'a 8 cm dallo stipite della porta della cucina'}],portone:['Portone d’ingresso',{'Legno':'due ante scure','Larghezza':'circa 120 cm con gli stipiti'}],citofono:['Videocitofono',{'Marca':'Comelit Genius'}],
   'quadro-nave':['Quadro',{'Soggetto':'navi in battaglia','Misure':'80 × 60 cm'}],'quadro-giardino':['Quadro',{'Soggetto':'uomini a un tavolo sotto gli alberi','Misure':'74 × 58 cm'}],'quadro-citta':['Quadro',{'Soggetto':'case sull’acqua, cielo giallo','Misure':'70 × 60 cm'}],
+  ...Object.fromEntries([1,2,3,4,5,6,7].map(n=>['cassetta-'+n,['Cassetta di derivazione',{'Cosa':'coperchio avvitato nel muro, dentro passano i cavi (forse in una arriva la fibra)','Posizione':'stimata dalle foto'}]])),
+  suoneria:['Suoneria',{'Cosa':'probabilmente quella del citofono','Posizione':'stimata dalle foto'}],
   'imp-ing-presa':['Presa tedesca',{'Ingressi':'uno (Schuko), accanto un tappo','Dove':'muro del salotto, a 11 cm dall’angolo dei bauli','Da terra':'29 cm'}],
   'imp-ing-citofono-sx':['Interruttore',{'Dove':'sopra il citofono, quello a sinistra','Da terra':'circa 150 cm'}],
   'imp-ing-citofono-dx':['Interruttore',{'Dove':'sopra il citofono, a 10 cm dal portone','Da terra':'circa 150 cm'}],

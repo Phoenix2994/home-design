@@ -24,4 +24,5 @@ const foto=await pg.evaluate(()=>{const out={};__t.scene.traverse(o=>{const k=o.
 for(const k of ["quadro","quadro-nave","quadro-giardino","quadro-citta"])check("8 foto vera "+k,foto[k]>300,foto[k]);
 const misura=k=>pg.evaluate(k=>{let r=null;__t.scene.traverse(o=>{if(o.userData.foto===k&&o.geometry){o.geometry.computeBoundingBox();const b=o.geometry.boundingBox;r=[b.max.x-b.min.x,b.max.y-b.min.y]}});return r},k);
 for(const [k,w,h] of [['quadro',.75,.93],['quadro-nave',.8,.6],['quadro-giardino',.74,.58],['quadro-citta',.7,.6],['specchio',.8,1.03]]){const m=await misura(k);check('10-11 misure '+k,!!m&&vicino(m[0],w)&&vicino(m[1],h),JSON.stringify(m))}
+for(const k of ['cassetta-1','cassetta-2','cassetta-3','cassetta-4','cassetta-5','cassetta-6','cassetta-7','suoneria']){const q=await box(k);check('12 c’è '+k,!!q&&q.y[0]>2.2&&q.y[1]<3,JSON.stringify(q))}
 await done();
