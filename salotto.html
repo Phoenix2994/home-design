@@ -81,12 +81,14 @@
   <div class="voce"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11V8a2 2 0 012-2h10a2 2 0 012 2v3M3 11h3v3h12v-3h3v7H3zM5 18v2M19 18v2"/></svg>Arredi</span><button id="furn" class="interruttore on" aria-label="Arredi"></button></div>
   <div class="riga azioni"><button id="aggiungi">Aggiungi oggetto</button><button id="apriDisp">Disposizioni</button><button id="mostra">Mostra nascosti</button></div>
   <div id="disposizioni" hidden>
-    <div class="riga"><select id="disp"><option value="">Disposizioni salvate</option></select><button id="togli">Cancella</button></div>
-    <div class="riga azioni"><button id="salvacome">Salva con nome</button><button id="originale">Come in origine</button></div>
+    <div class="riga"><select id="disp"><option value="">Disposizioni salvate</option></select><button id="togli"></button></div>
+    <div class="riga azioni"><button id="salvacome">Salva con nome</button><button id="originale">Reset</button></div>
   </div>
 </div>
 <div id="lato">
   <div><button id="stanza" class="vetro tondo" aria-label="Stanza"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18c2 0 2-1.5 1.2-2.5s0-2.5 1.5-2.5H18c2 0 3-1 3-3 0-5-4-10-9-10z"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="10" r="1"/></svg></button><small>Stanza</small></div>
+  <div><button id="vediPrese" class="vetro tondo" aria-label="Prese" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 9h.01M12 12h.01M12 15h.01"/></svg></button><small>Prese</small></div>
+  <div><button id="vediInterruttori" class="vetro tondo" aria-label="Interruttori" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 8h6v8H9zM9 12h6"/></svg></button><small>Interruttori</small></div>
 </div>
 <div id="bottom">
   <div id="hint"></div>
@@ -322,7 +324,40 @@ const _lib=segna(furniture);const etichetta=(p,da,k)=>p.children.slice(da).forEa
  art(.33,.23,1.135,3.34,(k,W,H)=>{k.fillStyle='#2c140e';k.fillRect(0,0,W,H);k.strokeStyle='#8c6a3a';k.lineWidth=3;k.strokeRect(10,10,W-20,H-20);k.fillStyle='#b9b08f';k.fillRect(W*.2,H*.14,W*.6,H*.56);k.strokeStyle='#2c2a22';k.lineWidth=2;for(let y=H*.17;y<H*.68;y+=6){k.beginPath();k.moveTo(W*.21,y);k.lineTo(W*.79,y);k.stroke()}k.fillStyle='#2c140e';for(const y of [.3,.5])k.fillRect(W*.2,H*y,W*.6,7);k.fillStyle='#d9c48a';for(let i=0;i<4;i++){k.beginPath();k.arc(W*(.29+i*.14),H*.85,11,0,7);k.fill()}},.046);
 }
 
+{const g=furniture.children[_lib],MURO=5.715;
+ const fascia=k=>{const f=new THREE.Group();f.position.x=MURO*(1-k);f.scale.x=k;return f},base=fascia(.455/.48),alta=fascia(.31/.371);
+ for(const o of [...g.children])if(o.position.y<1)base.add(o);else if(o.position.y>1.404)alta.add(o);
+ g.add(base,alta);}
 etichetta(furniture,_lib,'libreria');dietroParete(furniture,_lib,EST);
+// Prese e interruttori (misure reali): placche 12 x 8, h = bordo basso. spec/impianti.md
+const impianti=[],segnali=[];
+{const placca=M('#f4f4f0',{roughness:.35}),tasto=M('#e6e6e1',{roughness:.3}),foro=M('#151515'),segnoTasto=M('#9a9a96');
+ const segnale=col=>{const v=document.createElement('canvas');v.width=v.height=128;const c=v.getContext('2d');c.fillStyle=col+'44';c.beginPath();c.arc(64,64,60,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=14;c.stroke();c.strokeStyle=col;c.lineWidth=8;c.stroke();
+   const t=new THREE.CanvasTexture(v);t.colorSpace=THREE.SRGBColorSpace;return new THREE.SpriteMaterial({map:t,depthTest:false,depthWrite:false,transparent:true})};
+ const mat={presa:segnale('#ff7a00'),interruttore:segnale('#00a8ff')};
+ // x, z = centro della placca sul muro; ry = verso in cui guarda; moduli da sinistra a destra di chi guarda
+ const metti=(k,tipo,x,z,ry,h,moduli,dietroSe)=>{const g=new THREE.Group();g.position.set(x,h+.04,z);g.rotation.y=ry;g.userData.info=k;g.userData.impianto=tipo;scene.add(g);
+   box(.12,.08,.01,placca,0,0,.005,g);
+   moduli.forEach((q,i)=>{const u=(i-1)*.0235,m=(w,hh,mt,dx,dy)=>box(w,hh,.002,mt,u+dx,dy,.0125,g).castShadow=false;
+     if(q==='su-giu'){for(const d of [-1,1]){m(.022,.021,tasto,0,d*.0113);m(.008,.004,segnoTasto,0,d*.0113)}return}
+     m(.022,.044,tasto,0,0);
+     if(q==='presa')for(const dy of [-.011,0,.011])m(.0055,.0055,foro,0,dy);
+     if(q==='rete')m(.012,.011,foro,0,0);
+     if(q==='antenna'){m(.011,.011,segnoTasto,0,0);m(.004,.004,foro,0,0)}});
+   const sp=new THREE.Sprite(mat[tipo]);sp.scale.set(.24,.24,1);sp.position.set(0,0,.03);sp.renderOrder=999;sp.visible=false;sp.userData.segna=tipo;g.add(sp);segnali.push(sp);impianti.push([g,dietroSe]);return g};
+ const L=0,D=-Math.PI/2,S=Math.PI,E=Math.PI/2,tappo='tappo',p3=[tappo,'presa',tappo],t3=['tasto','tasto','tasto'];
+ const nord=()=>camera.position.z<0,fin=()=>camera.position.z<.14,sud=()=>camera.position.z>6.22,pranzo=()=>camera.position.x<2.24,est=()=>camera.position.x>5.715,tv=()=>camera.position.z>3.64;
+ metti('imp-divano','presa',2.795,0,L,.29,['presa',tappo,'presa'],nord);
+ metti('imp-lunga','interruttore',3.255,0,L,1,t3,nord);
+ metti('imp-finestra','presa',.41,.14,L,.29,p3,fin);
+ metti('imp-bottiglia','interruttore',2.24,3.94,E,1,t3,pranzo);
+ metti('imp-specchio','presa',2.47,6.22,S,.29,p3,sud);
+ metti('imp-pranzo','presa',5.715,4.18,D,.29,p3,est);
+ metti('imp-tapparelle','interruttore',.39,3.64,S,1,[tappo,'su-giu',tappo],tv);
+ metti('imp-tv-prese','presa',.39,3.64,S,.39,['presa','presa','presa'],tv);
+ metti('imp-tv-dati','presa',.55,3.64,S,.39,['antenna',tappo,'rete'],tv);}
+const accesi={presa:false,interruttore:false};
+
 // Zona pranzo (dalla foto: misure dei mobili stimate)
 const table=piece('tavolo',3.97,4.95);
 {const top=new THREE.Shape();const a=.52,b=.85;top.absarc(0,b-a,a,0,Math.PI);top.absarc(0,-(b-a),a,Math.PI,Math.PI*2);
@@ -460,8 +495,6 @@ etichetta(furniture,_split,'split');dietroParete(furniture,_vet,EST);
    g.add(new THREE.Mesh(new THREE.TubeGeometry(c,16,.0022,4),stelo));
    for(let j=0;j<16;j++){const p=c.getPoint(.25+.75*j/15);o.position.set(p.x+(r()-.5)*.03,Math.max(.01,p.y+(r()-.5)*.03),p.z+(r()-.5)*.03);o.rotation.set(r()*6,r()*6,0);o.scale.setScalar(.6+r()*.8);o.updateMatrix();const w=j%2;inst[w].setMatrixAt(cnt[w]++,o.matrix)}}
  inst.forEach(x=>{x.castShadow=true;g.add(x)});}
-// Interruttore sopra la giara
-box(.012,.085,.12,M('#f4f3ee'),2.247,1.12,4.42,furniture);for(const d of [-.032,0,.032])box(.008,.055,.028,M('#e6e5df'),2.255,1.12,4.42+d,furniture);
 // Angolo sulla parete verde fra divano e libreria (dalle foto, misure stimate)
 {const g=piece('tavolino vetro',3.66,.30);
  const chromo=M('#cfd2d4',{metalness:.85,roughness:.2}),ottone=M('#b8923c',{metalness:.8,roughness:.3}),vetroT=M('#bfe6e6',{transparent:true,opacity:.28,roughness:.05,metalness:.3,depthWrite:false});
@@ -500,7 +533,7 @@ box(.012,.085,.12,M('#f4f3ee'),2.247,1.12,4.42,furniture);for(const d of [-.032,
  const conc=M('#ead9c8',{roughness:.45});sfera(.055,conc,.18,.84,-.08,1.9,.9,1);for(const [x,y,a] of [[.05,.87,1.1],[.07,.82,1.9],[.30,.83,-1.7],[.29,.88,-1.1]]){const o=new THREE.Mesh(new THREE.ConeGeometry(.014,.10,6),conc);o.position.set(x,y,-.08);o.rotation.z=a;g.add(o)}
  cyl(.055,.043,.11,oro,.20,.84,.07,g);for(let i=0;i<40;i++){const a=r()*6.28,q=r()*.09;tubo([[.20,.89,.07],[.20+Math.cos(a)*q*.5,.95,.07+Math.sin(a)*q*.5],[.20+Math.cos(a)*q,.95+r()*.09,.07+Math.sin(a)*q]],.003,erba)}}
 const _quadro=segna(furniture);
-// Quadro (paesaggio con albero e case) e interruttore
+// Quadro (paesaggio con albero e case)
 {const g=new THREE.Group();furniture.add(g);const v=document.createElement('canvas');v.width=340;v.height=480;const k=v.getContext('2d');let s=21;const r=()=>(s=(s*16807)%2147483647)/2147483647;
  k.fillStyle='#cfd5d3';k.fillRect(0,0,340,480);k.fillStyle='#b5a48c';k.fillRect(0,340,340,140);k.lineCap='round';
  const tratto=(n,x0,x1,y0,y1,cols,len,ang,w)=>{for(let i=0;i<n;i++){const x=x0+r()*(x1-x0),y=y0+r()*(y1-y0),a=ang+(r()-.5)*1.1,l=len*(.5+r());k.strokeStyle=cols[(r()*cols.length)|0];k.lineWidth=w*(.5+r());k.beginPath();k.moveTo(x,y);k.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);k.stroke()}};
@@ -509,8 +542,7 @@ const _quadro=segna(furniture);
  tratto(150,0,340,300,470,['#8a7360','#c2b097','#6f7480','#9a8a58','#a5685a'],50,0,7);tratto(3,110,190,20,50,['#4a3528'],30,.1,8);
  const t=new THREE.CanvasTexture(v);t.colorSpace=THREE.SRGBColorSpace;
  const X=4.47,Y=1.78,fz=.015;box(.70,.92,.02,M('#8a6a30',{metalness:.4,roughness:.4}),X,Y,fz,g);box(.66,.88,.01,M('#6f7468',{roughness:.5}),X,Y,fz+.014,g);box(.57,.79,.008,M('#b08a3c',{metalness:.5}),X,Y,fz+.02,g);box(.555,.775,.008,M('#d8cbb6',{roughness:1}),X,Y,fz+.023,g);
- const p=new THREE.Mesh(new THREE.PlaneGeometry(.45,.67),M('#ffffff',{map:t,roughness:.3}));p.position.set(X,Y,fz+.029);g.add(p);
- box(.12,.085,.012,M('#f4f3ee'),3.86,1.12,.008,g);for(const d of [-.022,.022])box(.035,.055,.008,M('#e6e5df'),3.86+d,1.12,.016,g);}
+ const p=new THREE.Mesh(new THREE.PlaneGeometry(.45,.67),M('#ffffff',{map:t,roughness:.3}));p.position.set(X,Y,fz+.029);g.add(p);}
 
 etichetta(furniture,_quadro,'quadro');dietroParete(furniture,_quadro,NORD);
 // Tavolino ovale in vetro (118 x 79) tra divano e TV, con gambe di vetro curvo e profili cromati; pianta, piattino, telecomando. Pouf accanto.
@@ -756,6 +788,8 @@ function postoVicino(px,py){for(const d of [0,8,14])for(let k=0;k<(d?8:1);k++){c
   if(o.userData.name==='sedia')return {o,i:0};
   if(o.userData.name==='divano'){o.updateMatrixWorld();const dist=POSTI_DIVANO.map(([x,z])=>{const v=nelMondo(o,x,z);return Math.hypot(v.x-h.point.x,v.z-h.point.z)});return {o,i:dist.indexOf(Math.min(...dist))}}}}
 el.addEventListener('pointerup',e=>{if(!tocco||multi||moving||Math.hypot(e.clientX-tocco[0],e.clientY-tocco[1])>12)return;
+  setRay(e);const acceso=ray.intersectObjects(segnali.filter(s=>s.visible))[0];
+  if(acceso){const o=acceso.object.parent;apriScheda(o.userData.info,o);return}
   const t=toccato(e.clientX,e.clientY);
   // su una sedia o sul divano, o appena accanto (anche sul tavolo), vale il posto; altrimenti l'oggetto toccato
   const p=!t||t.k==='sedia'||t.k==='divano'||t.k==='tavolo'?postoVicino(e.clientX,e.clientY):null;
@@ -769,7 +803,7 @@ const INFO={
   divano:['Divano letto angolare',{'Modello':'Venere, Mondo Convenienza','Misure':'290 × 226 cm, alto 99 cm'}],
   split:['Condizionatore',{'Modello':'Mitsubishi Electric MSZ-GE35VA','Potenza':'3,5 kW freddo, 4 kW caldo','Misure':'79,8 × 29,5 × 23,2 cm'}],
   specchio:['Specchio',{'Cornice':'dorata intagliata','Misure':'181 × 100 cm','Da terra':'da 121 a 221 cm'}],
-  libreria:['Libreria su misura',{'Profondità':'48 cm, fino al soffitto','Porta':'alta 212 cm'}],
+  libreria:['Libreria su misura',{'Profondità':'45,5 cm in basso, 31 cm sopra, fino al soffitto','Porta':'alta 212 cm'}],
   lampadario:['Lampadario',{'Misure':STIMA}],
   quadro:['Quadro',{'Soggetto':'paesaggio con albero e case','Misure':STIMA}],
   tavolo:['Tavolo da pranzo',{'Forma':'ovale, con tovaglia rossa','Misure':STIMA}],
@@ -781,7 +815,16 @@ const INFO={
   'tavolino vetro':['Tavolino in vetro',{'Misure':'46 × 46 cm, alto 42 cm'}],
   vetrinetta:['Tavolino vetrinetta',{'Contenuto':'conchiglie','Misure':'73,5 × 51 cm, alto 78 cm'}],
   'tavolino ovale':['Tavolino ovale in vetro',{'Misure':'118 × 79 cm'}],
-  pouf:['Pouf',{'Misure':'diametro 33 cm, alto 34 cm'}]};
+  pouf:['Pouf',{'Misure':'diametro 33 cm, alto 34 cm'}],
+  'imp-divano':['Presa doppia',{'Ingressi':'due a tre fori, centro vuoto','Dove':'dietro il divano, a 220 cm dalla rientranza','Da terra':'29 cm'}],
+  'imp-lunga':['Interruttori',{'Tasti':'tre','Dove':'parete lunga, a 240 cm dal muro dietro la libreria','Da terra':'100 cm'}],
+  'imp-finestra':['Presa',{'Ingressi':'uno a tre fori','Dove':'a sinistra del divano, a 47 cm dal muro delle finestre','Da terra':'29 cm'}],
+  'imp-bottiglia':['Interruttori',{'Tasti':'tre','Dove':'a 24 cm dall’angolo col mobile TV','Da terra':'100 cm'}],
+  'imp-specchio':['Presa',{'Ingressi':'uno a tre fori','Dove':'parete dello specchio, a 17 cm dall’angolo','Da terra':'29 cm'}],
+  'imp-pranzo':['Presa',{'Ingressi':'uno a tre fori','Dove':'a sinistra della vetrina, a 20 cm dall’angolo','Da terra':'29 cm'}],
+  'imp-tapparelle':['Comando tapparelle',{'Tasti':'su e giù','Dove':'a destra della TV, a 33 cm dal muro delle finestre','Da terra':'100 cm'}],
+  'imp-tv-prese':['Prese della TV',{'Ingressi':'tre a tre fori','Dove':'a destra della TV','Da terra':'39 cm'}],
+  'imp-tv-dati':['Ethernet e antenna',{'Ingressi':'rete (forse non alimentata) e antenna','Dove':'a destra della TV','Da terra':'39 cm'}]};
 const scheda=document.getElementById('info');let daSedere=null;
 const chiudiScheda=()=>{scheda.hidden=true;if(!moving)sel=null;foglio()};
 let inScheda=null;
@@ -789,9 +832,10 @@ function apriScheda(k,o,seduta){inScheda={k,o};apriStanza(false);const s=o?.user
   const [nome,righe]=INFO[k]||[k,s?{'Misure':`${Math.round(s.w*100)} × ${Math.round(s.d*100)} cm, alto ${Math.round(s.h*100)} cm`}:{}];
   $('infoNome').textContent=nome;const dl=$('infoRighe');dl.replaceChildren();
   for(const [a,b] of Object.entries(righe)){const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=a;d.textContent=b;dl.append(t,d)}
-  daSedere=seduta||null;$('infoSiedi').hidden=!daSedere;$('infoSposta').hidden=$('infoRuota').hidden=!mobile;$('infoElimina').hidden=!s;
+  daSedere=seduta||null;$('infoSiedi').hidden=!daSedere;$('infoSposta').hidden=$('infoRuota').hidden=!mobile;$('infoElimina').hidden=!s;$('infoNascondi').hidden=k.startsWith('imp-');
   scegli(mobile?o:null);scheda.hidden=false;foglio()}
 $('infoChiudi').onclick=chiudiScheda;
+for(const [id,tipo] of [['vediPrese','presa'],['vediInterruttori','interruttore']])$(id).onclick=()=>{const si=accesi[tipo]=!accesi[tipo];$(id).classList.toggle('on',si);$(id).setAttribute('aria-pressed',si);for(const s of segnali)if(s.userData.segna===tipo)s.visible=si};
 $('infoNascondi').onclick=()=>{const {k,o}=inScheda;if(movable.includes(o))mostrare(o,false);else nascondiFisso(k,true);ricorda();chiudiScheda()};
 $('infoElimina').onclick=()=>{togliOggetto(inScheda.o);ricorda();chiudiScheda()};
 $('infoSposta').onclick=()=>sposta(inScheda.o);
@@ -819,9 +863,9 @@ const ICONE={'[data-v=alto]':['Panoramica','<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-
 '#mostra':['Mostra nascosti','<path d="M2 12s4-6.5 10-6.5S22 12 22 12s-4 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/>'],
 '#togli':['Cancella disposizione','<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/>'],
 '#salvacome':['Salva con nome','<path d="M5 3h11l3 3v15H5zM12 10v7M8.5 13.5h7"/>'],
-'#originale':['Come in origine','<path d="M4 12a8 8 0 102.5-5.8M4 4v5h5"/>'],
+'#originale':['Reset','<path d="M4 12a8 8 0 102.5-5.8M4 4v5h5"/>'],
 '#fatto':['Fatto','<path d="M5 12.5l4.5 4.5L19 7"/>']};
-for(const [sel,[nome,d]] of Object.entries(ICONE)){const b=document.querySelector(sel),x=b.matches('.chiudi');b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`+(x?'':`<span>${b.textContent.trim()||nome}</span>`);if(x)b.setAttribute('aria-label',nome)}}
+for(const [sel,[nome,d]] of Object.entries(ICONE)){const b=document.querySelector(sel),x=b.matches('.chiudi,#togli');b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`+(x?'':`<span>${b.textContent.trim()||nome}</span>`);if(x)b.setAttribute('aria-label',nome)}}
 
 const clock=new THREE.Clock();applicaImp();setView('alto');try{localStorage.removeItem(CHIAVE+'.ora')}catch{}
 {const n=leggi('.scelta',''),d=leggi('.salvate',{})[n];applica(d||null);elenco(d?n:'');sospeso(false)}document.getElementById('msg').remove();
@@ -833,6 +877,7 @@ renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);
     const m=Math.hypot(vista.x,vista.y);guarda(vista.x*m*1.3*imp.sguardo*dt,vista.y*m*.9*imp.sguardo*(imp.inverti?-1:1)*dt);
     camera.position.copy(eye);camera.rotation.set(pitch,yaw,0,'YXZ');}
   for(const [o,f] of dietro) o.visible=!o.userData.nascosto&&!(view==='alto'&&f()&&(!o.userData.casa||o.position.distanceTo(o.userData.casa)<.3));
+  for(const [o,f] of impianti)o.children.forEach(c=>{if(!c.isSprite)c.visible=!(view==='alto'&&f())});
   alone.visible=(moving||!scheda.hidden)&&!!sel&&sel.visible&&furniture.visible;if(alone.visible)alone.update();
   renderer.render(scene,camera);});
 window.__setView=setView;

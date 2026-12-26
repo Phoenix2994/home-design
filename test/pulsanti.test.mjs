@@ -19,7 +19,7 @@ await click('[data-v=alto]');check('2 scelta la vista si chiude',!await visibile
 await click('#vista');await click('#siedi');check('3 Seduto',(await testo('#vista'))==='Seduto');
 await view('dentro');
 const lato=await pg.$$eval('#lato button',l=>l.filter(b=>b.checkVisibility()).map(b=>b.id));
-check('4 a destra solo Stanza, niente Modifica',lato.join()==='stanza'&&!await pg.$('#move'),lato.join());
+check('4 a destra Stanza, Prese, Interruttori',lato.join()==='stanza,vediPrese,vediInterruttori'&&!await pg.$('#move'),lato.join());
 const tot=Math.floor(390/6)*Math.floor(760/6);await wait(5500);const libero=(await scan()).length/tot;check('5 stanza libera per tre quarti',libero>.75,libero);
 check('6 foglio chiuso',!await visibile('#edit'));await click('#stanza');const f=await box('#edit');check('6 foglio in basso',!!f&&f.b>755&&f.w>380,JSON.stringify(f));
 for(const s of ['#colore button','#tende','#furn','#aggiungi','#apriDisp','#mostra'])check('6 nel foglio '+s,await visibile(s));
@@ -36,6 +36,8 @@ await view('dentro');await click('#gear');check('9 l’ingranaggio apre',await v
 await click('#gear');check('9 e richiude',!await visibile('#dImp'));
 await click('#gear');await pg.touchscreen.tap(195,740);await wait(400);check('9 un tocco sulla stanza chiude',!await visibile('#dImp'));
 const senza=await pg.evaluate(()=>[...document.querySelectorAll('#pannello button,#nonsalvato button,#info button,#edit button,#fatto,#lato>div,#edit .voce>span')]
-  .filter(b=>!b.matches('.chiudi,.interruttore')&&!b.closest('#colore')&&!(b.querySelector('svg')&&b.textContent.trim())).map(b=>b.id||b.dataset.v||b.getAttribute('aria-label')||b.outerHTML.slice(0,40)));
+  .filter(b=>!b.matches('.chiudi,.interruttore,#togli')&&!b.closest('#colore')&&!(b.querySelector('svg')&&b.textContent.trim())).map(b=>b.id||b.dataset.v||b.getAttribute('aria-label')||b.outerHTML.slice(0,40)));
 check('10 icona e scritta',!senza.length,senza.join());
+check('10 cestino senza scritta',await pg.evaluate(()=>{const b=document.querySelector('#togli');return !b.textContent.trim()&&!!b.querySelector('svg')&&!!b.getAttribute('aria-label')}));
+check('11 Reset',(await testo('#originale'))==='Reset');
 await done();
