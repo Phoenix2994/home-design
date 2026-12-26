@@ -9,3 +9,6 @@
 7. Console, robot, quadri e giacche si spostano (i quadri scorrono sul muro).
 8. Termosifone largo 45 da 18 a 106; Roborock S5 Max con la base; presa e tasto a 63 dalla porta a vetri h 100; presa a 16,5 dallo spigolo h 30; interruttore a 12 dal muro della camera h 100. Lampada e prese del telefono stimate dalle foto.
 9. Il soffitto è a 3 m. Sopra la porta a vetri il muro sporge di 6,5 cm da 2,57 m. In alto ci sono cinque coperchi: due ai lati dello scalino, uno tra studio e bagno, uno tra bagno e sgabuzzino, uno accanto alla porta della camera.
+10. La stampa del dottore è appesa più in alto del quadro dei pescatori (centro circa 25 cm sopra, stimato dalla foto).
+11. La placca sopra la console ha una presa europea, un posto libero e un interruttore.
+12. Sul soffitto ci sono due lampade da tre cubi: una nel tratto tra ingresso e bagno, una nel tratto verso la camera.

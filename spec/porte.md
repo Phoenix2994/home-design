@@ -5,3 +5,6 @@
 3. Dietro le porte delle stanze non ancora disegnate, a porta aperta si vede buio e non si entra.
 4. Una porta chiusa del salotto o del corridoio non si attraversa.
 5. Alla riapertura dell'app le porte tornano come al punto 2.
+6. Maniglie e serrature sono argento opaco (portone escluso), su tutte e due le facce. La porta della cucina è a vetro rigato, a un'anta.
+7. Lati come nelle foto, guardando la porta dal corridoio: studio e bagno maniglia a sinistra, sgabuzzino a sinistra, camera a destra; nella porta a vetri del corridoio solo l'anta ovest ha la maniglia.
+8. I vetri rigati di salotto, corridoio e cucina sono trasparenti: si vede attraverso.

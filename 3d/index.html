@@ -147,7 +147,17 @@ const porta=muro.clone();
 // porte: ogni anta gira sul suo cardine; i vani bui si vedono solo a porta aperta. spec/porte.md
 const porte={},anta=(k,o,c,a,ap=false)=>{o.userData.info=k;o.rotation.y=ap?a:c;(porte[k]??={aperta:ap,ante:[],vani:[]}).ante.push([o,c,a])};
 const vano=(k,x,z,ry,w,h)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,.9),new THREE.MeshBasicMaterial({color:'#24211d',side:THREE.BackSide}));m.position.set(x-Math.sin(ry)*.47,h/2+.002,z-Math.cos(ry)*.47);m.rotation.y=ry;m.visible=false;scene.add(m);porte[k].vani.push(m);return m};
-window.__porte3d=porte;   // porte e stipiti: bianchi come le pareti
+window.__porte3d=porte;
+const rigato=(()=>{const v=document.createElement('canvas');v.width=256;v.height=8;const c=v.getContext('2d');for(let i=0;i<256;i+=32){const gr=c.createLinearGradient(i,0,i+32,0);gr.addColorStop(0,'rgba(190,205,208,.22)');gr.addColorStop(.5,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(170,188,192,.22)');c.fillStyle=gr;c.fillRect(i,0,32,8)}
+  const t=new THREE.CanvasTexture(v);t.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,side:THREE.DoubleSide})})();
+// anta a vetri nel piano yz: telaio bianco da u0 a u1 (lungo z) e vetro al centro
+const antaVetro=(g,u0,u1,alt,m=.1,basso=.3,sopra=.11)=>{const s=Math.sign(u1-u0),l=Math.abs(u1-u0),c=(u0+u1)/2;
+  for(const z of [u0+s*m/2,u1-s*m/2])box(.035,alt,m,porta,0,alt/2,z,g);box(.035,basso,l-2*m,porta,0,basso/2,c,g);box(.035,sopra,l-2*m,porta,0,alt-sopra/2,c,g);
+  const p=new THREE.Mesh(new THREE.PlaneGeometry(l-2*m,alt-basso-sopra),rigato);p.position.set(0,(alt+basso-sopra)/2,c);p.rotation.y=Math.PI/2;p.userData.vetro=true;g.add(p)};
+// maniglie e serrature di casa: argento opaco (solo il portone è diverso)
+const maniglia=M('#c3c6ca',{metalness:.2,roughness:.6,emissive:'#34363a'});
+// su un'anta che sta nel piano yz: leva verso il cardine e serratura, sulle due facce
+const maniglie=(g,z,verso)=>{for(const d of [-1,1])for(const [w,h,l,x,y,dz] of [[.012,.05,.05,.026,1.02,0],[.03,.016,.016,.04,1.02,0],[.016,.018,.11,.058,1.02,-verso*.047],[.012,.045,.03,.026,.92,0]])box(w,h,l,maniglia,d*x,y,z+dz,g).userData.maniglia=true};   // porte e stipiti: bianchi come le pareti
 function box(w,h,d,mat,x,y,z,parent=scene){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;parent.add(m);return m;}
 function cyl(r1,r2,h,mat,x,y,z,parent=scene,seg=24){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;parent.add(m);return m;}
 
@@ -191,9 +201,7 @@ wall(BL[0],BL[1],0,H,muro,0,1.39);wall(BL[0],BL[1],2.12,H,muro,1.39,2.64);wall(B
 for(const z of [1.42,2.61]) box(.08,2.12,.07,porta,5.71,1.06,z);
 box(.08,.08,1.25,porta,5.71,2.08,2.015);
 for(const [z,s] of [[1.46,1],[2.57,-1]]){const hinge=new THREE.Group();hinge.position.set(5.70,0,z);anta('porta-salotto',hinge,0,-s*1.4,true);scene.add(hinge);
-  box(.04,2.03,.55,porta,0,1.015,s*.277,hinge);{const v=document.createElement('canvas');v.width=128;v.height=16;const c=v.getContext('2d');for(let i=0;i<128;i+=8){const gr=c.createLinearGradient(i,0,i+8,0);gr.addColorStop(0,'#56636a');gr.addColorStop(.5,'#dfe8ea');gr.addColorStop(1,'#6b777d');c.fillStyle=gr;c.fillRect(i,0,8,16)}
-    const t=new THREE.CanvasTexture(v);t.colorSpace=THREE.SRGBColorSpace;const rib=M('#ffffff',{map:t,roughness:.15,metalness:.2});
-    for(const d of [-.022,.022]){const p=new THREE.Mesh(new THREE.PlaneGeometry(.34,1.62),rib);p.position.set(d,1.11,s*.277);p.rotation.y=d<0?-Math.PI/2:Math.PI/2;hinge.add(p)}}box(.06,.03,.1,gold,-.05,1.02,s*.48,hinge);}
+  antaVetro(hinge,s*.002,s*.552,2.03);maniglie(hinge,s*.48,s);}
 
 dietroParete(scene,_porta,EST);
 const _fin=segna(scene);
@@ -383,8 +391,9 @@ const ceil2=(()=>{const piano=(mat,y)=>{const m=new THREE.Mesh(new THREE.PlaneGe
  {const g=new THREE.Group();scene.add(g);const da=scene.children.length-1;   // porta della cucina e del corridoio, aperte sul buio
   const [ca,cb]=PORTE.cucina,[ka,kb]=PORTE.corridoio;stipiti(g,ca,cb,X1,false);stipiti(g,ka,kb,ZD,true);
   {const p=new THREE.Group(),l=cb-ca-.12;p.position.set(X1+.01,0,ca+.06);scene.add(p);anta('porta-cucina',p,0,1.5);
-   B(p,.025,HP-.06,l,porta,0,(HP-.06)/2,l/2);B(p,.012,1.7,l-.2,porta,-.016,1.08,l/2);B(p,.05,.016,.11,M('#a9abae',{metalness:.8,roughness:.35}),-.045,1.02,l-.1);
-   vano('porta-cucina',X1,(ca+cb)/2,-Math.PI/2,cb-ca-.12,HP-.06)}
+   antaVetro(p,0,l,HP-.06,.1,.25,.11);
+   maniglie(p,l-.05,1);
+   const q=vano('porta-cucina',X1,(ca+cb)/2,-Math.PI/2,cb-ca-.12,HP-.06);q.material.color.set('#cfc7b8');q.userData.sempre=true}
   stipiti(g,...PORTE.salotto,X0,false);dietroParete(scene,da,()=>camera.position.x>X1||camera.position.z>ZD);}
  {const [a,b]=PORTE.portone,g=cosa('portone',nord),m=(a+b)/2,w=b-a-.12;stipiti(g,a,b,ZA,true,2.3,M('#8a4a20',{roughness:.4}));
   const da=g.children.length;B(g,w,2.24,.04,legno,m,1.12,ZA);B(g,.015,2.24,.05,nero,m-w*.12,1.12,ZA+.004);
@@ -431,29 +440,27 @@ const ceil2=(()=>{const piano=(mat,y)=>{const m=new THREE.Mesh(new THREE.PlaneGe
  lato(P_[8],P_[9]);lato(P_[9],P_[0]);
  const g=new THREE.Group();scene.add(g);
  const B=(o,w,h,d,m,x,y,z)=>box(w,h,d,m,x,y,z,o),C=(o,r1,r2,h,m,x,y,z,n=20)=>cyl(r1,r2,h,m,x,y,z,o,n);
- const metallo=M('#a9abae',{metalness:.8,roughness:.35});
+ const metallo=maniglia;
  // porta chiusa: nel gruppo u corre lungo il muro (0 = centro), z positivo entra nel corridoio
  const chiusa=(k,x,z,ry,w,mano,dietroSe)=>{const da=scene.children.length,p=new THREE.Group();p.position.set(x,0,z);p.rotation.y=ry;p.userData.porta=k;scene.add(p);
    for(const s of [-1,1])B(p,.06,HP,.04,porta,s*(w/2-.03),HP/2,.012);B(p,w,.06,.04,porta,0,HP-.03,.012);
    // l'anta ha il cardine dalla parte opposta alla maniglia e si apre verso la stanza
    const l=w-.12,a=new THREE.Group(),c=mano*l/2;a.position.x=-mano*l/2;p.add(a);B(a,l,HP-.06,.02,porta,c,(HP-.06)/2,0);
    for(const s of [-1,1])B(a,.025,1.7,.012,porta,c+s*(l/2-.09),1.08,.016);for(const y of [.23,1.93])B(a,l-.155,.025,.012,porta,c,y,.016);
-   const u=c+mano*(l/2-.05);B(a,.035,.035,.035,metallo,u,1.02,.028);B(a,.11,.016,.016,metallo,u-mano*.045,1.02,.05);B(a,.02,.03,.012,metallo,u,.92,.018);
+   const u=c+mano*(l/2-.05);for(const d of [-1,1])for(const [bw,bh,bd,x,y,z] of [[.05,.05,.012,0,1.02,.016],[.016,.016,.03,0,1.02,.03],[.11,.018,.016,-mano*.047,1.02,.048],[.03,.045,.012,0,.92,.016]])B(a,bw,bh,bd,metallo,u+x,y,d*z).userData.maniglia=true;
    anta('porta-'+k,a,0,mano*1.5);dietroParete(scene,da,dietroSe);const n=scene.children.length;vano('porta-'+k,x,z,ry,l,HP-.06);dietroParete(scene,n,dietroSe)};
  const E=()=>camera.position.x>CX,O=()=>camera.position.x<XN,N=()=>camera.position.z<z0,S=()=>camera.position.z>z1;
- chiusa('studio',CX,z0+2.0275,-Math.PI/2,.935,1,E);
+ chiusa('studio',CX,z0+2.0275,-Math.PI/2,.935,-1,E);
  chiusa('bagno',CX,z0+3.195,-Math.PI/2,.84,-1,E);
  chiusa('sgabuzzino',X0+1.095,z1,Math.PI,.63,-1,S);
- chiusa('camera',XN,z1-.715,Math.PI/2,.93,-1,O);
+ chiusa('camera',XN,z1-.715,Math.PI/2,.93,1,O);
  // porta a vetri verso l'ingresso: passaggio nel muro, stipiti e due ante rigate aperte
  for(const x of [ka,kb])B(g,.012,HP,.12,porta,x,HP/2,ZD+.06);
  B(g,kb-ka,.012,.12,porta,(ka+kb)/2,HP,ZD+.06);B(g,kb-ka,.004,.13,M('#c9bea6'),(ka+kb)/2,0,ZD+.06);
  for(const x of [ka+.03,kb-.03])B(g,.06,HP,.04,porta,x,HP/2,z0+.012);B(g,kb-ka,.06,.04,porta,(ka+kb)/2,HP-.03,z0+.012);
- const vetro=M('#dfe8e8',{transparent:true,opacity:.35,roughness:.1,depthWrite:false});
  for(const [x,c,a] of [[ka+.06,Math.PI/2,-.04],[kb-.06,-Math.PI/2,.14]]){const p=new THREE.Group();p.position.set(x,0,z0+.03);anta('porta-vetri',p,c,a,true);g.add(p);
-   for(const z of [.04,.52])B(p,.035,2.05,.08,porta,0,1.025,z);B(p,.035,.22,.56,porta,0,.11,.28);B(p,.035,.09,.56,porta,0,2.005,.28);
-   B(p,.008,1.74,.40,vetro,0,1.09,.28).castShadow=false;for(let i=0;i<9;i++)B(p,.012,1.74,.006,vetro,0,1.09,.10+i*.045).castShadow=false;
-   B(p,.07,.016,.016,metallo,0,1.02,.47)}
+   antaVetro(p,0,.56,2.05,.08,.22,.09);
+   if(c>0)maniglie(p,.49,1)}
  // prese del telefono in basso nell'angolo vicino alla porta a vetri
  {const da=scene.children.length,t=new THREE.Group();t.position.set(CX,.2,z0+.2);t.userData.info='telefono';scene.add(t);
   B(t,.045,.09,.13,M('#f1efe8'),-.022,0,-.05);const tonda=C(t,.038,.038,.025,M('#d9cfb4'),-.012,0,.075);tonda.rotation.z=Math.PI/2;dietroParete(scene,da,E)}
@@ -480,14 +487,15 @@ const ceil2=(()=>{const piano=(mat,y)=>{const m=new THREE.Mesh(new THREE.PlaneGe
  const quadro=(k,w,h,x,y,z,ry,dietroSe)=>{const o=cosa(k,dietroSe),q=quadroVero(k,w,h);q.position.set(x,y,z);q.rotation.y=ry;o.add(q)};
  quadro('quadro-fiori',.69,.58,CX,1.68,z0+1.025,-Math.PI/2,E);
  quadro('quadro-pescatori',.86,.655,X0,1.62,z0+.98,Math.PI/2,()=>camera.position.x<X0);
- quadro('stampa-dottore',.38,.48,X0,1.65,z0+1.93,Math.PI/2,()=>camera.position.x<X0);
+ quadro('stampa-dottore',.38,.48,X0,1.88,z0+1.93,Math.PI/2,()=>camera.position.x<X0);
  quadro('quadro-frutta',.70,.54,X0+.40,1.55,z1,Math.PI,S);
  {const o=cosa('robot'),x=X0+.43,z=z1-.27;C(o,.175,.175,.0815,bianco,x,.0558,z,32);C(o,.05,.05,.02,bianco,x,.106,z);C(o,.035,.035,.004,nero,x,.118,z);B(o,.151,.098,.13,bianco,x,.049,z1-.065)}
  {const o=cosa('giacche',S),x=X0-.98,z=z1-.02;B(o,.72,.07,.03,M('#6b4a2a'),x,1.78,z);
   for(const [u,c,h] of [[-.23,'#76232a',.85],[0,'#1f2944',.95],[.23,'#8a8781',.90]]){const m=M(c,{roughness:.95}),q=C(o,.06,.15,h,m,x+u,1.76-h/2,z-.09,10);q.scale.z=.5;C(o,.012,.012,.07,metallo,x+u,1.77,z-.05,8).rotation.x=Math.PI/2}}
  {const o=cosa('termosifone-corridoio',S);for(let i=0;i<8;i++)B(o,.045,.88,.10,bianco,XN+.3225+i*.0579,.62,z1-.085);for(const y of [.23,1.01])B(o,.41,.05,.06,bianco,XN+.525,y,z1-.085)}
- {const o=cosa('lampada-corridoio',()=>true),buio=M('#8f8b83');
-  for(const [dx,dz,h] of [[-.065,-.065,.17],[.065,-.04,.13],[-.045,.065,.12],[.08,.085,.15]]){const x=X0+.74+dx,z=z0+1.75+dz;B(o,.115,h,.115,bianco,x,H-h/2,z);B(o,.085,.004,.085,buio,x,H-h-.002,z);C(o,.025,.025,.006,M('#fff6dd',{emissive:'#ffe2a8',emissiveIntensity:.9}),x,H-h-.005,z)}}
+ // due lampade uguali, tre cubi ciascuna: nel tratto ingresso-bagno e in quello verso la camera
+ for(const [cx,cz] of [[X0+.74,z0+1.75],[X0-1.75,zr+.635]]){const o=cosa('lampada-corridoio',()=>true),buio=M('#8f8b83');
+   for(const [dx,dz,h] of [[-.062,-.06,.16],[.062,-.02,.13],[-.045,.065,.12]]){const x=cx+dx,z=cz+dz;B(o,.115,h,.115,bianco,x,H-h/2,z);B(o,.085,.004,.085,buio,x,H-h-.002,z);C(o,.025,.025,.006,M('#fff6dd',{emissive:'#ffe2a8',emissiveIntensity:.9}),x,H-h-.005,z)}}
  // scalino sopra la porta a vetri: da 2,57 m il muro sporge di 6,5 cm
  {const da=scene.children.length,q=new THREE.Group();q.userData.info='scalino';scene.add(q);box(CX-X0,H-2.57,.065,muro,(X0+CX)/2,(H+2.57)/2,z0+.0325,q);dietroParete(scene,da,N)}
  for(const o of [...scene.children.slice(s0),...furniture.children.slice(f0)])o.userData.stanza='corridoio';
@@ -542,7 +550,7 @@ const impianti=[],segnali=[];
  metti('imp-ing-salotto','interruttore',X0,ZA+1.23,E,1,[tappo,'tasto',tappo],inSalotto);
 
  metti('imp-ing-corridoio','interruttore',X1-1.36,ZD,S,1,[tappo,'tasto',tappo],()=>camera.position.z>ZD);
- metti('imp-cor-console','presa',CX,z0+.69,D,1,['schuko','tasto',tappo],()=>camera.position.x>CX);
+ metti('imp-cor-console','presa',CX,z0+.69,D,1,['presa',tappo,'tasto'],()=>camera.position.x>CX);
  metti('imp-cor-robot','presa',X0+.225,z1,S,.30,[tappo,'presa',tappo],()=>camera.position.z>z1);
  metti('imp-cor-camera','interruttore',XN+.18,zr,L,1,[tappo,'tasto',tappo],()=>camera.position.z<zr);}
 const accesi={presa:false,interruttore:false};
@@ -1024,12 +1032,12 @@ const INFO={
   'quadro-fiori':['Quadro',{'Autore':'Tommasi','Soggetto':'fiori rosa in un vaso','Misure':'69 × 58 cm'}],'quadro-pescatori':['Quadro',{'Soggetto':'pescatori e barche','Misure':'86 × 65,5 cm'}],
   'stampa-dottore':['Stampa',{'Soggetto':'dottore della peste','Misure':'38 × 48 cm'}],'quadro-frutta':['Quadro',{'Soggetto':'natura morta con frutta','Misure':'70 × 54 cm'}],
   giacche:['Appendiabiti con le giacche',{'Misure':STIMA}],'termosifone-corridoio':['Termosifone',{'Misure':'largo circa 45 cm, da 18 a 106 cm da terra'}],
-  'lampada-corridoio':['Lampada a soffitto',{'Forma':'quattro cubi bianchi'}],telefono:['Prese del telefono',{'Dove':'in basso, accanto alla porta a vetri'}],
-  'imp-cor-console':['Presa e interruttore',{'Ingressi':'uno (Schuko) e un tasto','Dove':'sopra la console, a 63 cm dalla porta a vetri','Da terra':'100 cm'}],
+  'lampada-corridoio':['Lampada a soffitto',{'Forma':'tre cubi bianchi','Posizione':'stimata dalle foto'}],telefono:['Prese del telefono',{'Dove':'in basso, accanto alla porta a vetri'}],
+  'imp-cor-console':['Presa e interruttore',{'Ingressi':'una presa europea, un posto libero, un interruttore','Dove':'sopra la console, a 63 cm dalla porta a vetri','Da terra':'100 cm'}],
   'imp-cor-robot':['Presa',{'Ingressi':'uno','Dove':'sopra il robot, a 16,5 cm dallo spigolo','Da terra':'30 cm'}],
   'imp-cor-camera':['Interruttore',{'Dove':'a 12 cm dal muro della porta della camera','Da terra':'100 cm'}],
   'porta-salotto':['Porta del salotto',{'Tipo':'a due ante di vetro rigato'}],'porta-vetri':['Porta del corridoio',{'Tipo':'a due ante di vetro rigato'}],
-  'porta-cucina':['Porta della cucina',{}],'porta-studio':['Porta dello studio',{'Larghezza':'93,5 cm con gli stipiti'}],'porta-bagno':['Porta del bagno',{'Larghezza':'84 cm con gli stipiti'}],
+  'porta-cucina':['Porta della cucina',{'Tipo':'a un’anta di vetro rigato'}],'porta-studio':['Porta dello studio',{'Larghezza':'93,5 cm con gli stipiti'}],'porta-bagno':['Porta del bagno',{'Larghezza':'84 cm con gli stipiti'}],
   'porta-sgabuzzino':['Porta dello sgabuzzino',{'Larghezza':'63 cm con gli stipiti'}],'porta-camera':['Porta della camera',{'Larghezza':'93 cm con gli stipiti'}],
   'imp-ing-presa':['Presa tedesca',{'Ingressi':'uno (Schuko), accanto un tappo','Dove':'muro del salotto, a 11 cm dall’angolo dei bauli','Da terra':'29 cm'}],
   'imp-ing-citofono-sx':['Interruttore',{'Dove':'sopra il citofono, quello a sinistra','Da terra':'circa 150 cm'}],
@@ -1105,7 +1113,7 @@ renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);
     const fx=-Math.sin(yaw),fz=-Math.cos(yaw),x=eye.x+(fx*f-fz*s)*1.4*imp.passo*dt,z=eye.z+(fz*f+fx*s)*1.4*imp.passo*dt;if(inside(x,z)){eye.x=x;eye.z=z}
     const m=Math.hypot(vista.x,vista.y);guarda(vista.x*m*1.3*imp.sguardo*dt,vista.y*m*.9*imp.sguardo*(imp.inverti?-1:1)*dt);
     camera.position.copy(eye);camera.rotation.set(pitch,yaw,0,'YXZ');}
-  for(const q of Object.values(porte)){let a=0;for(const [o,c,ap] of q.ante){const t=q.aperta?ap:c;o.rotation.y+=(t-o.rotation.y)*Math.min(1,dt*9);if(Math.abs(t-o.rotation.y)<.01)o.rotation.y=t;a=Math.max(a,Math.abs(o.rotation.y-c))}for(const v of q.vani)v.visible=a>.02}
+  for(const q of Object.values(porte)){let a=0;for(const [o,c,ap] of q.ante){const t=q.aperta?ap:c;o.rotation.y+=(t-o.rotation.y)*Math.min(1,dt*9);if(Math.abs(t-o.rotation.y)<.01)o.rotation.y=t;a=Math.max(a,Math.abs(o.rotation.y-c))}for(const v of q.vani)v.visible=a>.02||!!v.userData.sempre}
   for(const [o,f] of dietro) o.visible=!o.userData.nascosto&&!(view==='alto'&&f()&&(!o.userData.casa||o.userData.parete||o.position.distanceTo(o.userData.casa)<.3));
   for(const [o,f] of impianti)o.children.forEach(c=>{if(!c.isSprite)c.visible=!(view==='alto'&&f())});
   separa();
