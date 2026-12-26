@@ -9,4 +9,4 @@
 7. Toccando un oggetto, la sua scheda (in basso) ha Sposta, Ruota e Nascondi (Ruota e Sposta solo per i mobili).
 8. "Sposta": trascinando il dito si muove solo quell'oggetto; "Fatto" conferma.
 9. L'ingranaggio apre le impostazioni e, toccato di nuovo, le chiude. Anche un tocco sulla stanza le chiude.
-10. I pulsanti mostrano un’icona invece della scritta (con il nome leggibile dai lettori di schermo). Restano scritti solo il nome della vista, le schede e le finestrelle.
+10. I pulsanti mostrano icona e scritta insieme (le × di chiusura solo l’icona). Anche le voci di parete, tende e arredi hanno icona e nome.
