@@ -22,7 +22,7 @@ open(out+'/salotto.html','w').write(s)
 rooms=''.join(f'<li><span>{n}<small>in arrivo</small></span></li>' for n in ['Camera da letto','Corridoio','Cucina','Studio','Bagno'])
 open(out+'/index.html','w').write(f'''<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">{head}<title>Casa</title>
 <style>body{{margin:0;background:#1d2025;color:#eee;font:17px system-ui,sans-serif;padding:24px}}ul{{list-style:none;padding:0;max-width:420px}}li>*{{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;margin:10px 0;border-radius:14px;background:#2c3038;color:#999;text-decoration:none}}li a{{background:#e9c46a;color:#222}}small{{font-size:13px}}</style></head>
-<body><h1>Casa</h1><ul><li><a href="salotto.html">Salotto e ingresso<small>apri in 3D</small></a></li>{rooms}</ul>{sw}</body></html>''')
+<body><h1>Casa</h1><ul><li><a href="salotto.html">Salotto<small>apri in 3D</small></a></li><li><a href="salotto.html#ingresso">Ingresso<small>apri in 3D</small></a></li>{rooms}</ul>{sw}</body></html>''')
 for n in (192,512):
     im=Image.new('RGB',(n,n),'#1d2025'); d=ImageDraw.Draw(im); u=n/100
     d.polygon([(50*u,20*u),(80*u,45*u),(20*u,45*u)],fill='#e9c46a'); d.rectangle([27*u,45*u,73*u,78*u],fill='#e9c46a'); d.rectangle([43*u,56*u,57*u,78*u],fill='#1d2025'); im.save(f'{out}/icon-{n}.png')
