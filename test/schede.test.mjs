@@ -9,7 +9,7 @@ const trova=async k=>{for(const v of ['alto','divano','dentro','tv','pranzo','fi
       const h=ray.intersectObjects(scene.children,true).find(h=>{if(!h.object.isMesh)return false;for(let o=h.object;o;o=o.parent)if(!o.visible)return false;return true});
       for(let o=h?.object;o;o=o.parent){const n=o.userData.info||o.userData.name;if(n){if(n===k)out.push({x,y});break}}}
     return out},k);
-  if(l.length>2){const mx=l.reduce((a,p)=>a+p.x,0)/l.length,my=l.reduce((a,p)=>a+p.y,0)/l.length;return l.reduce((a,p)=>Math.hypot(p.x-mx,p.y-my)<Math.hypot(a.x-mx,a.y-my)?p:a)}}};
+  if(l.length>6){const mx=l.reduce((a,p)=>a+p.x,0)/l.length,my=l.reduce((a,p)=>a+p.y,0)/l.length;return l.reduce((a,p)=>Math.hypot(p.x-mx,p.y-my)<Math.hypot(a.x-mx,a.y-my)?p:a)}}};
 const tocca=async p=>{await pg.touchscreen.tap(p.x,p.y);await wait(600)};
 const chiudi=async()=>{await pg.$eval('#infoChiudi',e=>e.click()).catch(()=>{});await wait(200)};
 
