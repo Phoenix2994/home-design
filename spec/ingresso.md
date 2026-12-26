@@ -11,3 +11,5 @@ Stessa scena del salotto, oltre la porta. Misure in cm; A in alto a sinistra (po
 5. "Arredi" nasconde anche i mobili dell'ingresso.
 8. I quattro quadri (tre dell’ingresso e quello del salotto) mostrano la foto vera, senza nomi né autori.
 9. Porte interne, stipiti, telai delle finestre e cassone sopra le finestre sono bianchi come le pareti.
+10. Quadri con la loro cornice e passepartout dalle foto, alla misura reale (largo × alto): salotto 75 × 93; navi (parete del portone) 80 × 60; giardino (a destra della porta del salotto) 74 × 58; città (a sinistra) 70 × 60.
+11. Specchio dell'ingresso 80 × 103, cornice dorata intagliata dalla foto (senza la persona riflessa).
