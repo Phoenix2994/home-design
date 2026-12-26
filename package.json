@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node test/sedersi.test.mjs node_modules && node test/controlli.test.mjs node_modules",
+    "build": "python3 build.py node_modules/three && cp -r app/. ."
+  },
+  "devDependencies": { "puppeteer-core": "^22.0.0", "three": "0.160.0" }
+}
