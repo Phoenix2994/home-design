@@ -8,18 +8,34 @@
 <style>
   html,body{margin:0;height:100%;overflow:hidden;background:#1d2025;font:14px system-ui,sans-serif;color:#eee}
   canvas{display:block;touch-action:none}
-  .bar{position:fixed;left:0;right:0;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:8px}
-  #top{top:0}#bottom{bottom:0;flex-direction:column;align-items:center}
+  #top{position:fixed;left:0;right:0;top:0;height:74px;pointer-events:none}#top>*{position:absolute;top:14px;pointer-events:auto}
+  svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  #vista{left:50%;transform:translateX(-50%);height:46px;display:flex;align-items:center;gap:6px;padding:0 14px 0 20px;border-radius:24px;font-weight:600;white-space:nowrap}
+  #gear{right:14px}#indietro{left:14px}
+  .tondo{width:46px;height:46px;padding:0;border-radius:50%;display:grid;place-items:center}
+  .vetro{background:rgba(28,30,35,.66);border-color:transparent}
+  #pannello{position:fixed;z-index:2;top:72px;left:14px;right:14px;max-width:420px;margin:0 auto;background:rgba(28,30,35,.95);border-radius:20px;padding:14px 16px}
+  .griglia{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.griglia button{padding:11px 4px;border-radius:12px}
+  hr{border:0;border-top:1px solid #444;margin:12px 0 4px}
+  .voce{display:flex;justify-content:space-between;align-items:center;min-height:42px;gap:8px}
+  #colore{display:flex;gap:8px}#colore button{width:28px;height:28px;padding:0;border-radius:50%;border:0}#colore button.sel{outline:2px solid #e9c46a;outline-offset:2px}
+  .interruttore{width:46px;height:28px;padding:0;border-radius:15px;position:relative;background:#555;border:0}
+  .interruttore::after{content:'';position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;top:3px;left:3px}.interruttore.on::after{left:21px;background:#222}
+  #lato{position:fixed;right:8px;top:44%;display:flex;flex-direction:column;gap:12px}#lato>div{width:58px;display:flex;flex-direction:column;align-items:center;gap:3px}
+  #lato small{font-size:11.5px;text-shadow:0 1px 3px #000}.modifica #lato{top:74px}.modifica #boxSiedi{display:none}
+  #bottom{position:fixed;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:8px}
+  #sticks{margin-bottom:12px}
   button{background:#2c3038;color:#eee;border:1px solid #4a505c;border-radius:18px;padding:8px 13px;font:inherit}
   button.on{background:#e9c46a;color:#222;border-color:#e9c46a}
-  #hint{background:#0009;border-radius:10px;padding:6px 10px;text-align:center;max-width:92vw;font-size:12.5px}
-  #sticks{display:none;justify-content:space-between;align-self:stretch;margin:0 14px;pointer-events:none}
+  #hint:empty{display:none}#hint{margin:0 8px;background:#0009;border-radius:10px;padding:6px 10px;text-align:center;max-width:92vw;font-size:12.5px}
+  #sticks{display:none;justify-content:space-between;align-self:stretch;margin-left:14px;margin-right:14px;pointer-events:none}
   .leva{pointer-events:auto;position:relative;width:var(--leva,120px);height:var(--leva,120px);border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(20,20,20,.28);touch-action:none;user-select:none}
   .scambia{flex-direction:row-reverse}
   .pomello{position:absolute;left:calc(29% - 2px);top:calc(29% - 2px);width:42%;height:42%;box-sizing:content-box;border-radius:50%;background:rgba(40,44,52,.45);border:2px solid rgba(255,255,255,.7);pointer-events:none}
   #bottom{pointer-events:none}#bottom>*{pointer-events:auto}
   #msg{position:fixed;top:45%;width:100%;text-align:center}
-  #edit{display:none;flex-direction:column;gap:6px;align-items:center}
+  #edit{display:none;flex-direction:column;gap:7px;align-items:stretch;align-self:stretch;box-sizing:border-box;background:rgba(28,30,35,.95);border-radius:22px 22px 0 0;padding:10px 14px 12px}
+  #edit .tre>*,#edit .due>*{flex:1;border-radius:12px}#edit select{flex:1;min-width:0}
   .riga{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center}
   select,input{background:#2c3038;color:#eee;border:1px solid #4a505c;border-radius:10px;padding:7px 9px;font:inherit}
   button:disabled{opacity:.4}
@@ -31,30 +47,35 @@
 </head>
 <body>
 <div id="msg">Carico il 3D…</div>
-<div class="bar" id="top">
-  <button onclick="location.href='./'">‹ Stanze</button>
-  <button data-v="alto" class="on">Dall'alto</button>
-  <button data-v="divano">Divano</button>
-  <button data-v="tv">Dal divano</button>
-  <button data-v="finestre">Finestre</button>
-  <button data-v="pranzo">Zona pranzo</button>
-  <button data-v="dentro">Cammina dentro</button>
-  <button id="siedi">Siediti</button>
-  <button id="colore">Parete: attuale</button>
-  <button id="tende" class="on">Tende</button>
-  <button id="move">Modifica</button>
-  <button id="furn" class="on">Arredi</button>
-  <button id="gear" aria-label="Impostazioni">⚙ Impostazioni</button>
+<div id="top">
+  <button id="indietro" class="vetro tondo" aria-label="Stanze" onclick="location.href='./'"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button id="vista" class="vetro" aria-expanded="false"><span id="nomeVista">Dall'alto</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+  <button id="gear" class="vetro tondo" aria-label="Impostazioni"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></button>
 </div>
-<div class="bar" id="bottom">
+<div id="pannello" hidden>
+  <div class="griglia">
+    <button data-v="alto" class="on">Dall'alto</button><button data-v="dentro">Cammina</button><button data-v="divano">Divano</button>
+    <button data-v="tv">Dal divano</button><button data-v="finestre">Finestre</button><button data-v="pranzo">Pranzo</button>
+  </div>
+  <hr>
+  <div class="voce"><span>Parete lunga</span><div id="colore"></div></div>
+  <div class="voce"><span>Tende</span><button id="tende" class="interruttore on" aria-label="Tende"></button></div>
+  <div class="voce"><span>Arredi</span><button id="furn" class="interruttore on" aria-label="Arredi"></button></div>
+</div>
+<div id="lato">
+  <div><button id="move" class="vetro tondo" aria-label="Modifica"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg></button><small id="nomeModifica">Modifica</small></div>
+  <div id="boxSiedi"><button id="siedi" class="vetro tondo" aria-label="Siediti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v10h10M7 13v8M17 13v8M7 9h6"/></svg></button><small>Siediti</small></div>
+</div>
+<div id="bottom">
+  <div id="hint"></div>
   <div id="sticks"><div id="stick" class="leva"><div id="knob" class="pomello"></div></div><div id="look" class="leva"><div class="pomello"></div></div></div>
   <div id="edit">
     <b id="quale">Tocca un mobile</b>
-    <div class="riga"><button id="rot">Ruota 45°</button><button id="nascondi">Nascondi</button><button id="elimina">Elimina</button></div>
-    <div class="riga"><button id="aggiungi">+ Oggetto</button><button id="mostra">Mostra nascosti</button><button id="originale">Come in origine</button></div>
-    <div class="riga"><select id="disp"><option value="">Disposizioni salvate</option></select><button id="salva">Salva</button><button id="togli">Cancella</button></div>
+    <div class="riga tre"><button id="rot">Ruota 45°</button><button id="nascondi">Nascondi</button><button id="aggiungi">Aggiungi</button></div>
+    <div class="riga"><button id="elimina">Elimina</button><button id="mostra">Mostra nascosti</button><button id="originale">Come in origine</button></div>
+    <div class="riga"><select id="disp"><option value="">Disposizioni salvate</option></select><button id="togli">Cancella</button></div>
+    <div class="riga due"><button id="salvacome">Salva con nome</button><button id="salva" class="on">Salva</button></div>
   </div>
-  <div id="hint"></div>
 </div>
 <dialog id="dNome"><form onsubmit="return false"><label>Nome <input id="nNome" maxlength="40"></label><div class="riga"><button type="button" data-chiudi="no">Annulla</button><button type="button" data-chiudi="ok" class="on">Salva</button></div></form></dialog>
 <dialog id="dObj"><form onsubmit="return false">
@@ -579,7 +600,7 @@ const orbit=new OrbitControls(camera,renderer.domElement);orbit.enableDamping=tr
 let view='alto',yaw=0,pitch=0,moving=false,sel=null;const eye=new THREE.Vector3();
 const hint=document.getElementById('hint'),stick=document.getElementById('stick'),knob=document.getElementById('knob'),moveB=document.getElementById('move');
 const HINTS={alto:'Trascina per ruotare, due dita per zoomare. Le pareti davanti spariscono da sole.',divano:'Il divano contro la parete lunga. Trascina per guardarti intorno.',finestre:'La parete delle finestre.',tv:'La vista da seduti verso la TV.',pranzo:'La zona pranzo vista come nella tua foto. Trascina per guardarti intorno.',dentro:'Leva sinistra per camminare, destra per guardare, due dita per lo zoom.',move:'Trascina un mobile sul pavimento.'};
-let tSugg=0;function suggerisci(t){hint.textContent=t;hint.style.visibility='';clearTimeout(tSugg);tSugg=setTimeout(()=>hint.style.visibility='hidden',5000)}
+let tSugg=0;function suggerisci(t){hint.textContent=t;clearTimeout(tSugg);tSugg=setTimeout(()=>hint.textContent='',5000)}
 // joystick: vettore tra -1 e 1 (destra, avanti)
 const joy={x:0,y:0,id:null};
 // vettore tra -1 e 1 (destra, avanti) letto da un cerchio con pomello
@@ -607,7 +628,11 @@ document.getElementById('gear').onclick=()=>{molla();vista.molla();document.getE
 document.getElementById('impChiudi').onclick=()=>document.getElementById('dImp').close();
 document.getElementById('impBase').onclick=()=>{imp={...BASE};salvaImp()};
 function guarda(destra,su){yaw-=destra;pitch=Math.max(-1,Math.min(1,pitch+su))}
-function setView(v){view=v;if(typeof seduto!=='undefined'){seduto=null;document.getElementById('siedi').classList.remove('on')}document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+const pannello=document.getElementById('pannello'),bVista=document.getElementById('vista');
+const apriPannello=si=>{pannello.hidden=!si;bVista.setAttribute('aria-expanded',si)};
+bVista.onclick=()=>apriPannello(pannello.hidden);
+const chiama=t=>{document.getElementById('nomeVista').textContent=t};
+function setView(v){view=v;apriPannello(false);chiama(document.querySelector(`[data-v="${v}"]`).textContent);if(typeof seduto!=='undefined'){seduto=null;document.getElementById('siedi').classList.remove('on')}document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   orbit.enabled=v==='alto';document.getElementById('sticks').style.display=v==='alto'?'none':'flex';molla();vista.molla();suggerisci(moving?HINTS.move:HINTS[v]);
   muretto.visible=v!=='alto';
   if(v==='alto'){const narrow=innerWidth<innerHeight,d=narrow?1.55:1;camera.fov=50;camera.position.set(2.85-2.4*d,10*d,3.1+5.2*d);orbit.target.set(2.85,.4,3.1);}
@@ -615,8 +640,8 @@ function setView(v){view=v;if(typeof seduto!=='undefined'){seduto=null;document.
   camera.updateProjectionMatrix();}
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>setView(b.dataset.v));
 const COLORI=[['attuale','#3499ad'],['salvia','#8a9a7b'],['terracotta','#b96a4a'],['burgundy','#8c2a3a'],['verde bosco','#2f4f3e'],['sabbia','#d8c6a5']];let ci=0;
-const setColore=i=>{ci=i%COLORI.length;teal.color.set(COLORI[ci][1]);const b=document.getElementById('colore');b.textContent='Parete: '+COLORI[ci][0];b.classList.toggle('on',ci>0)};window.__colore=setColore;
-document.getElementById('colore').onclick=()=>setColore(ci+1);
+const tinte=COLORI.map(([nome,c],i)=>{const b=document.createElement('button');b.style.background=c;b.setAttribute('aria-label',nome);b.onclick=()=>setColore(i);document.getElementById('colore').appendChild(b);return b});
+const setColore=i=>{ci=i%COLORI.length;teal.color.set(COLORI[ci][1]);tinte.forEach((b,k)=>b.classList.toggle('sel',k===ci))};window.__colore=setColore;setColore(0);
 document.getElementById('tende').onclick=e=>{curtains.visible=!curtains.visible;e.target.classList.toggle('on',curtains.visible)};
 document.getElementById('furn').onclick=e=>{furniture.visible=!furniture.visible;e.target.classList.toggle('on',furniture.visible)};
 
@@ -626,7 +651,7 @@ const setRay=e=>ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:-e.clientY/inner
 const dita=new Map();let pizzico=null,multi=false;
 const distanza=()=>{const [a,b]=[...dita.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])};
 const zoom=f=>{camera.fov=Math.min(125,Math.max(40,f));camera.updateProjectionMatrix()};
-el.addEventListener('pointerdown',e=>{if(e.isPrimary){dita.clear();multi=false}dita.set(e.pointerId,[e.clientX,e.clientY]);
+el.addEventListener('pointerdown',e=>{apriPannello(false);if(e.isPrimary){dita.clear();multi=false}dita.set(e.pointerId,[e.clientX,e.clientY]);
   if(dita.size>1){multi=true;last=null;if(drag){drag=null;ricorda()}pizzico=view!=='alto'&&dita.size===2?{d:distanza(),t:Math.tan(camera.fov*Math.PI/360)}:null;return}
   last={id:e.pointerId,x:e.clientX,y:e.clientY};
   if(moving&&furniture.visible){setRay(e);const h=ray.intersectObjects(movable.filter(m=>m.visible),true)[0];if(h){let o=h.object;while(!movable.includes(o))o=o.parent;sel=drag=o;scegli(o);orbit.enabled=false;ray.ray.intersectPlane(plane,hit);off.copy(o.position).sub(hit);el.setPointerCapture(e.pointerId)}}},true);
@@ -663,7 +688,7 @@ function applica(s){for(const o of movable.filter(o=>o.userData.spec))togliOgget
 const ricorda=()=>{window.daSalvare=true};
 const fissa=nome=>{scrivi('.scelta',nome);window.daSalvare=false};
 function elenco(scelta=''){const d=leggi('.salvate',{});$('disp').replaceChildren(new Option('Disposizioni salvate',''),...Object.keys(d).map(n=>new Option(n,n)));$('disp').value=scelta;$('togli').disabled=!scelta}
-moveB.onclick=()=>{moving=!moving;moveB.classList.toggle('on',moving);$('edit').style.display=moving?'flex':'none';suggerisci(moving?HINTS.move:HINTS[view])};
+moveB.onclick=()=>{moving=!moving;moveB.classList.toggle('on',moving);document.body.classList.toggle('modifica',moving);$('nomeModifica').textContent=moving?'Fine':'Modifica';apriPannello(false);$('edit').style.display=moving?'flex':'none';suggerisci(moving?HINTS.move:HINTS[view])};
 $('rot').onclick=()=>{if(sel){sel.rotation.y+=Math.PI/4;ricorda()}};
 $('nascondi').onclick=()=>{if(sel){mostrare(sel,false);scegli(null);ricorda()}};
 $('mostra').onclick=()=>{movable.forEach(o=>mostrare(o,true));ricorda()};
@@ -674,7 +699,8 @@ $('aggiungi').onclick=()=>{$('dObj').returnValue='';$('dObj').showModal()};
 $('dObj').onclose=()=>{if($('dObj').returnValue!=='ok')return;const num=(id,a,b)=>Math.min(b,Math.max(a,+$(id).value||a));
   const g=crea({nome:$('oNome').value.trim()||'Oggetto',forma:$('oForma').value,w:num('oW',1,400),d:num('oD',1,400),h:num('oH',1,300),y:num('oY',0,290),colore:$('oC').value});
   furniture.visible=true;$('furn').classList.add('on');scegli(g);ricorda()};
-$('salva').onclick=()=>{$('nNome').value=$('disp').value||'Disposizione '+(Object.keys(leggi('.salvate',{})).length+1);$('dNome').returnValue='';$('dNome').showModal()};
+$('salva').onclick=()=>{const n=$('disp').value,d=leggi('.salvate',{});if(n&&d[n]){d[n]=stato();scrivi('.salvate',d);fissa(n);suggerisci('Salvata: '+n)}else $('salvacome').onclick()};
+$('salvacome').onclick=()=>{$('nNome').value='Disposizione '+(Object.keys(leggi('.salvate',{})).length+1);$('dNome').returnValue='';$('dNome').showModal()};
 $('dNome').onclose=()=>{const n=$('nNome').value.trim();if($('dNome').returnValue!=='ok'||!n)return;const d=leggi('.salvate',{});d[n]=stato();scrivi('.salvate',d);fissa(n);elenco(n)};
 $('disp').onchange=()=>{const n=$('disp').value,d=leggi('.salvate',{});if(n&&d[n]){applica(d[n]);fissa(n)}$('togli').disabled=!n};
 $('togli').onclick=()=>{const d=leggi('.salvate',{});delete d[$('disp').value];scrivi('.salvate',d);if(leggi('.scelta','')===$('disp').value)scrivi('.scelta','');elenco()};
@@ -688,7 +714,7 @@ const nelMondo=(o,x,z)=>o.localToWorld(new THREE.Vector3(x,0,z));
 function siedi(o,i=0){setView('dentro');seduto=o;posto=i;o.updateMatrixWorld();const divano=o.userData.name==='divano';
   const [x,z,dx,dz]=divano?POSTI_DIVANO[i]:[0,0,0,1],qui=nelMondo(o,x,z),avanti=nelMondo(o,x+dx,z+dz).sub(qui).normalize(),dietroDi=divano?.1:.08;
   eye.set(qui.x-avanti.x*dietroDi,divano?1.1:1.2,qui.z-avanti.z*dietroDi);yaw=Math.atan2(-avanti.x,-avanti.z);pitch=divano?-.1:.06;camera.fov=innerWidth<innerHeight?84:66;camera.updateProjectionMatrix();
-  document.querySelector('[data-v=dentro]').classList.remove('on');document.getElementById('siedi').classList.add('on');suggerisci('Sei seduto '+(divano?'sul divano':'sulla sedia')+'. Trascina per guardarti intorno, la leva sinistra per alzarti.')}
+  document.querySelector('[data-v=dentro]').classList.remove('on');document.getElementById('siedi').classList.add('on');chiama('Seduto');suggerisci('Sei seduto '+(divano?'sul divano':'sulla sedia')+'. Trascina per guardarti intorno, la leva sinistra per alzarti.')}
 // dove ci si può sedere: prima le sedie, poi i posti del divano
 const posti=()=>{if(!furniture.visible)return [];const vivi=n=>movable.filter(o=>o.userData.name===n&&o.visible);
   return [...vivi('sedia').map(o=>({o,i:0})),...vivi('divano').flatMap(o=>POSTI_DIVANO.map((_,i)=>({o,i})))]};

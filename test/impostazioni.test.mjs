@@ -4,7 +4,7 @@ const {pg,check,view,done}=await apri();
 const cdp=await pg.createCDPSession();
 const touch=async(type,...pts)=>{await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:pts.map(([x,y,id])=>({x,y,id}))});await wait(120)};
 const cam=()=>pg.evaluate(()=>{const c=__t.camera,d=c.getWorldDirection(new __t.THREE.Vector3());return{x:c.position.x,y:c.position.y,z:c.position.z,dy:d.y,dx:d.x,dz:d.z,f:__t.renderer.info.render.frame}});
-const el=s=>pg.evaluate(s=>{const e=document.querySelector(s);if(!e||(!e.offsetParent&&!e.open))return null;const r=e.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2,w:r.width,o:+getComputedStyle(e).opacity,v:getComputedStyle(e).visibility}},s);
+const el=s=>pg.evaluate(s=>{const e=document.querySelector(s);if(!e||(!e.offsetParent&&!e.open))return null;const r=e.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2,w:r.width,o:+getComputedStyle(e).opacity,v:e.textContent?'visible':'hidden'}},s);
 const imposta=(id,v)=>pg.evaluate((id,v)=>{const e=document.getElementById(id);if(!e)return;if(e.type==='checkbox'){e.checked=v;e.dispatchEvent(new Event('change'))}else{e.value=v;e.dispatchEvent(new Event('input'))}},id,v);
 const ang=(a,b)=>Math.atan2(a.dx*b.dz-a.dz*b.dx,a.dx*b.dx+a.dz*b.dz);
 // secondi "di gioco" (come li conta la pagina: al massimo 0,05 per fotogramma)

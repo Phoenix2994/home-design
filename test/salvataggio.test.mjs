@@ -5,7 +5,7 @@ const tavolo=()=>pg.evaluate(()=>{const t=__t.movable.find(o=>o.userData.name===
 const riapri=async()=>{await pg.reload();await pg.waitForFunction('window.__t',{timeout:60000});await wait(1000)};
 const click=async s=>{await pg.$eval(s,e=>e.click());await wait(300)};
 const modifica=async()=>{await view('alto');await click('#move');const l=(await scan()).filter(p=>p.name==='tavolo');const p=l[l.length>>1];await pg.touchscreen.tap(p.x,p.y);await wait(600)};
-const salva=async nome=>{await click('#salva');await pg.$eval('#nNome',(e,n)=>e.value=n,nome);await click('#dNome [data-chiudi=ok]')};
+const salva=async nome=>{await click('#salvacome');await pg.$eval('#nNome',(e,n)=>e.value=n,nome);await click('#dNome [data-chiudi=ok]')};
 const sospeso=()=>pg.evaluate(()=>!!window.daSalvare);
 
 await modifica();await click('#rot');check('4 modifica non salvata segnalata',await sospeso());

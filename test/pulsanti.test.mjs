@@ -1,0 +1,30 @@
+// spec: ../spec/pulsanti.md
+import {apri,wait} from './comune.mjs';
+const {pg,check,view,scan,done}=await apri();
+const visibile=s=>pg.evaluate(s=>{const e=document.querySelector(s);return !!e&&e.checkVisibility()},s);
+const box=s=>pg.evaluate(s=>{const e=document.querySelector(s);if(!e||!e.checkVisibility())return null;const r=e.getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height,cx:r.x+r.width/2,b:r.bottom,r:r.right}},s);
+const click=async s=>{if(await visibile(s)){await pg.click(s);await wait(400);return true}return false};
+const testo=s=>pg.evaluate(s=>document.querySelector(s)?.textContent.trim()||'',s);
+
+await view('dentro');
+const inAlto=await pg.evaluate(()=>[...document.querySelectorAll('button')].filter(b=>b.checkVisibility()&&b.getBoundingClientRect().bottom<90).map(b=>b.id));
+check('1 in alto solo nome e impostazioni',inAlto.join()==='vista,gear',inAlto.join());
+const v=await box('#vista'),g=await box('#gear');check('1 nome al centro, ⚙ a destra',!!v&&!!g&&Math.abs(v.cx-195)<3&&g.r>370);
+check('3 il nome dice la vista',(await testo('#vista'))==='Cammina',await testo('#vista'));
+check('2 pannello chiuso',!await visibile('[data-v=alto]')&&!await visibile('#tende'));
+await click('#vista');check('2 si apre con viste, parete, tende, arredi',await visibile('[data-v=pranzo]')&&await visibile('#colore button')&&await visibile('#tende')&&await visibile('#furn'));
+await click('#colore button:nth-child(3)');await click('#tende');check('2 colore e tende funzionano',await pg.evaluate(()=>{let t;__t.scene.traverse(o=>{if(o.material?.color?.getHexString()==='b96a4a')t=1});return !!t&&!document.querySelector('#tende').classList.contains('on')}));
+await click('[data-v=pranzo]');check('2 scelta la vista si chiude',!await visibile('#tende'));check('3 nome aggiornato',(await testo('#vista'))==='Pranzo',await testo('#vista'));
+await click('#vista');await pg.touchscreen.tap(200,620);await wait(400);check('2 toccando la stanza si chiude',!await visibile('#tende'));
+const s=await box('#siedi'),m=await box('#move');check('4 Siediti e Modifica tondi a destra',!!s&&!!m&&[s,m].every(b=>b.r>370&&Math.abs(b.w-b.h)<2&&b.y>150));
+await view('dentro');const pts=await scan(),tot=Math.floor(390/6)*Math.floor(760/6);await wait(5500);const libero=(await scan()).length/tot;check('5 stanza libera per tre quarti',libero>.75,libero);
+check('5 niente foglio',!await visibile('#edit'));
+await click('#siedi');check('3 Seduto',(await testo('#vista'))==='Seduto',await testo('#vista'));
+await view('dentro');await click('#move');const f=await box('#edit'),st=await box('#stick');
+check('6 foglio in basso',!!f&&f.b>755&&f.w>380,JSON.stringify(f));check('6 joystick sopra il foglio',!!st&&!!f&&st.b<=f.y+1,JSON.stringify(st));
+const nomi=()=>pg.$$eval('#disp option',o=>o.slice(1).map(x=>x.value));
+const dialogo=()=>pg.evaluate(()=>document.querySelector('#dNome').open);
+await click('#salva');check('7 la prima volta Salva chiede il nome',await dialogo());await click('#dNome [data-chiudi=ok]');
+const n=(await nomi()).length;await click('#salva');check('7 poi sovrascrive senza chiedere',!await dialogo()&&(await nomi()).length===n&&n===1);
+await click('#salvacome');check('7 Salva con nome chiede',await dialogo());await click('#dNome [data-chiudi=ok]');check('7 e ne crea un’altra',(await nomi()).length===2);
+await done();

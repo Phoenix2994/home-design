@@ -17,7 +17,7 @@ cdn='https://cdn.jsdelivr.net/npm/three@0.160.0/'
 s=s.replace(cdn+'build/three.module.js','./vendor/three.module.js').replace(cdn+'examples/jsm/','./vendor/addons/')
 assert 'jsdelivr' not in s
 import re; s=re.sub(r'<meta name="claude:search"[^>]*>\n','',s)
-s=s.replace('<title>',head+'\n<title>').replace('<div class="bar" id="top">','<div class="bar" id="top">\n  <button onclick="location.href=\'./\'">‹ Stanze</button>').replace('</body>',sw+'\n</body>')
+s=s.replace('<title>',head+'\n<title>').replace('<div id="top">','<div id="top">\n  <button id="indietro" class="vetro tondo" aria-label="Stanze" onclick="location.href=\'./\'"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>').replace('</body>',sw+'\n</body>')
 open(out+'/salotto.html','w').write(s)
 rooms=''.join(f'<li><span>{n}<small>in arrivo</small></span></li>' for n in ['Camera da letto','Ingresso e corridoio','Cucina','Studio','Bagno'])
 open(out+'/index.html','w').write(f'''<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">{head}<title>Casa</title>
