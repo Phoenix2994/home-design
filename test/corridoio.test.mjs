@@ -26,7 +26,7 @@ for(const k of ['termosifone-corridoio','lampada-corridoio','telefono','imp-cor-
 {const q=await box('scalino');check('9 scalino da 2,57 sporge 6,5',q&&Math.abs(q.y[0]-2.57)<.005&&Math.abs(q.z[1]-q.z[0]-.065)<.005,JSON.stringify(q))}
 for(let n=8;n<=12;n++){const q=await box('cassetta-'+n);check('9 coperchio '+n,q&&q.y[0]>2.3&&q.y[1]<2.65,JSON.stringify(q))}
 {const a=await box('quadro-pescatori'),b=await box('stampa-dottore');check('10 maschera più in alto',(b.y[0]+b.y[1])/2-(a.y[0]+a.y[1])/2>.2,JSON.stringify([a.y,b.y]))}
-{const n=await pg.evaluate(()=>{const o=[];__t.scene.traverse(q=>{if(q.userData.info==='lampada-corridoio')o.push(q.children.filter(c=>c.geometry?.type==='BoxGeometry'&&c.geometry.parameters.width>.1).length)});return o.join()});check('12 due lampade da tre',n==='3,3',n)}
+{const n=await pg.evaluate(()=>{const o=[];__t.scene.traverse(q=>{if(q.userData.info==='lampada-corridoio'&&!q.isMesh)o.push(q.children.filter(c=>c.geometry?.type==='BoxGeometry'&&c.geometry.parameters.width>.1).length)});return o.join()});check('12 due lampade da tre',n==='3,3',n)}
 await view('alto');
 const visto=k=>pg.evaluate(k=>{let n=0;__t.scene.traverse(o=>{if(o.userData.info===k){let v=true;for(let p=o;p;p=p.parent)if(!p.visible)v=false;if(v)n++}});return n>0},k);
 check('1 panoramica: console sì',await visto('console'));check('1 panoramica: niente bauli né divano',!await visto('baule')&&await pg.evaluate(()=>!__t.movable.find(o=>o.userData.name==='divano').visible));
