@@ -19,7 +19,7 @@ await click('[data-v=alto]');check('2 scelta la vista si chiude',!await visibile
 await click('#vista');await click('#siedi');check('3 Seduto',(await testo('#vista'))==='Seduto');
 await view('dentro');
 const lato=await pg.$$eval('#lato button',l=>l.filter(b=>b.checkVisibility()).map(b=>b.id));
-check('4 a destra Stanza, Prese, Interruttori',lato.join()==='stanza,vediPrese,vediInterruttori'&&!await pg.$('#move'),lato.join());
+check('4 a destra Stanza, Prese, Interruttori, Buio',lato.join()==='stanza,vediPrese,vediInterruttori,sera'&&!await pg.$('#move'),lato.join());
 const tot=Math.floor(390/6)*Math.floor(760/6);await wait(5500);const libero=(await scan()).length/tot;check('5 stanza libera per tre quarti',libero>.75,libero);
 check('6 foglio chiuso',!await visibile('#edit'));await click('#stanza');const f=await box('#edit');check('6 foglio in basso',!!f&&f.b>755&&f.w>380,JSON.stringify(f));
 for(const s of ['#colore button','#tende','#furn','#aggiungi','#apriDisp','#mostra'])check('6 nel foglio '+s,await visibile(s));
