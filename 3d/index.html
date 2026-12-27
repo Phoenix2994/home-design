@@ -1452,9 +1452,6 @@ let soffittoCucina;
    pezzo(g,'Vaso di vetro con coperchio',()=>barattolo(g,336,369,h0+2,null,21,8));pezzo(g,'Barattolo del caffè',()=>barattolo(g,343,368,h0+37,'#7a4a22',16));pezzo(g,'Barattolo dello zucchero',()=>barattolo(g,329,368,h0+37,'#ece7da',16))}
   // --- pensile grigio sopra il microonde: da 55,5 sopra il piano rialzato, alto 48, profondo 33, fino alla colonna
   {const g=cosaK('pensile-microonde',9),h0=PA+55.5;blocco(g,258.5,318.5,355,388,h0,h0+48,cemento,0);for(const x of [257,318.5])blocco(g,x,x+1.5,355,388,h0,h0+48,antracite,0);blocco(g,257,320,353,355,h0,h0+48,cemento);blocco(g,262,283,352,353,h0+2,h0+3.4,nero,0)}
-  // --- quadro elettrico (lo sportello), rubinetto del gas
-  {const g=cosaK('quadro-elettrico',9);blocco(g,268,302,386,388,PA+6,PA+38,bianco)}
-  {const g=cosaK('rubinetto-gas',6);blocco(g,382,384,186,199,104,116,bianco);blocco(g,381,382,188.5,196.5,106,113,M('#d9a91c',{roughness:.4}));g.position.y=dB/100}
   // --- leggio di ghisa verde con il libro di ricette, sul marmo
   {const g=cosaK('leggio-cucina');cil(g,232,352,110,111.5,7,7,ghisaV,16);cil(g,232,352,111.5,122,2,1.5,ghisaV,10);
    const p=q(232,352,135),l=new THREE.Group();l.position.set(...p);l.rotation.set(-.35,PI,0,'YXZ');g.add(l);R(l,.3,.012,.05,.004,ghisaV,0,-.125,.02);for(let i=-2;i<=2;i++)R(l,.016,.25,.008,.003,ghisaV,i*.06,0,-.012);R(l,.3,.016,.012,.004,ghisaV,0,.1,-.012);
@@ -1496,14 +1493,6 @@ let soffittoCucina;
   // --- gatti: distributore e ciotole lungo la parete della tela
   {const g=cosaK('distributore-gatto');blocco(g,1,34,322,356,0,.8,antracite);blocco(g,3,21,330,348,.8,19,bianco,.04);blocco(g,3,21,330,348,19,33,M('#3a2a20',{transparent:true,opacity:.85,roughness:.2}),.04);blocco(g,3,21,330,348,33,35,nero);cil(g,27,339,.8,6,7.5,8.5,bianco,20)}
   {const g=cosaK('ciotole-gatto');blocco(g,6,26,270,310,0,1,nero,.008);for(const y of [280,300]){cil(g,16,y,1,5,7.5,8.5,nero,20);cil(g,16,y,5,5.6,7,7,bianco,20)}}
-  // --- prese e interruttori (posizioni stimate dal video)
-  const placca=(k,tipo,i,t,h,moduli,d=0)=>{const p=su(i,t,d);posaImpianto(k,tipo,p.x,p.z,p.giro,h,moduli,dietro(i))};
-  placca('imp-cuc-piano','presa',6,122,1.12,['presa','presa','presa']);
-  placca('imp-cuc-forno','presa',9,112,1.22,['presa','tasto']);
-  placca('imp-cuc-dispensa','interruttore',0,244,1.12,['tasto','tasto','tappo']);
-  placca('imp-cuc-tv','presa',13,142,1.35,['presa','tappo']);
-  placca('imp-cuc-gatti','presa',0,28,.3,['presa','presa','tappo']);
-  {const [a,b]=mondo(238.5,306);posaImpianto('imp-cuc-muretto','interruttore',a,b,0,.72,['tasto','tasto'],()=>false)}
  }
 for(const o of scene.children.slice(s0))o.userData.stanza='cucina';for(const o of furniture.children.slice(f0))o.userData.stanza='cucina';
  // dietro la porta non c'è più il vano chiaro, c'è la cucina
@@ -1762,8 +1751,6 @@ const INFO={
   'pensili-cucina':['Pensili a tre ante',{'Misure':'150 x 72, profondi 33, a 55 sopra il piano (misure di Filippo)','Finitura':'effetto cemento'}],
   'mensole-cucina':['Mensole a giorno',{'Larghezza':'31, poi 30 di angolo cieco (misure di Filippo)'}],
   'pensile-microonde':['Pensile sopra il microonde',{'Misure':'circa 60 x 33 x 48, a 55,5 sopra il piano del forno (misure di Filippo)','Finitura':'effetto cemento'}],
-  'quadro-elettrico':['Sportello del quadro elettrico',{'Posizione':'stimata dal video'}],
-  'rubinetto-gas':['Rubinetto del gas',{'Posizione':'stimata dal video'}],
   'leggio-cucina':['Leggio di ghisa con ricettario',{'Posizione':'sul marmo'}],
   'tenda-cucina':['Tende della portafinestra',{'Tessuto':'bianco leggero'}],
   'frigo-cucina':['Frigorifero',{'Misure':'59 x 60 x 163 (misure di Filippo)'}],
