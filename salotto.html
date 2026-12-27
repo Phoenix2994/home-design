@@ -1343,9 +1343,9 @@ let soffittoCucina;
   for(const s of [-1,1])for(const y of [.2,1.01]){const c=Cy(g,.02,.02,.02,smalto,s*.305,y,0,10);c.rotation.z=Math.PI/2}
   Cy(g,.012,.012,.17,smalto,.25,.085,0,8)}
  // lampadario: sfera di fili di bronzo sopra il tavolo
- {const [lx,lz]=mondo(110,185),g=new THREE.Group();g.position.set(lx,0,lz);g.userData.info='lampada-cucina';furniture.add(g);const bronzoF=M('#8a6238',{metalness:.7,roughness:.4});
-  Cy(g,.05,.05,.025,bronzoF,0,H-.0125,0,20);Cy(g,.004,.004,H-2.45,bronzoF,0,(H+2.45)/2,0,6);for(let i=0;i<9;i++)To(g,.225,.003,bronzoF,0,2.225,0,.5*Math.sin(i*2.1),i*Math.PI/9,0);To(g,.225,.003,bronzoF,0,2.225,0,Math.PI/2);
-  const b=Sf(g,.055,M('#fffaf0',{emissive:'#ffe6bd',roughness:.3}),0,2.24,0);brilla('lampada-cucina',b);lampada('lampada-cucina',g,0,2.1,0,4.5,5.5)}
+ {const [lx,lz]=mondo(101,211),g=new THREE.Group();g.position.set(lx,0,lz);g.userData.info='lampada-cucina';furniture.add(g);const bronzoF=M('#8a6238',{metalness:.7,roughness:.4});
+  Cy(g,.05,.05,.025,bronzoF,0,H-.0125,0,20);Cy(g,.004,.004,H-2.5,bronzoF,0,(H+2.5)/2,0,6);for(let i=0;i<9;i++)To(g,.237,.003,bronzoF,0,2.26,0,.5*Math.sin(i*2.1),i*Math.PI/9,0);To(g,.237,.003,bronzoF,0,2.26,0,Math.PI/2);
+  const b=Sf(g,.055,M('#fffaf0',{emissive:'#ffe6bd',roughness:.3}),0,2.27,0);brilla('lampada-cucina',b);lampada('lampada-cucina',g,0,2.1,0,4.5,5.5)}
   // mobili e oggetti: piano e mobili con le misure di Filippo, il resto stimato dal video (spec/cucina.md)
  {const {mesh,B,R,Cy,Sf,To,Tubo,Asta,tela,venature,candido,ottone}=attrezzi,PI=Math.PI;
   const macchie=(base,a,b,n)=>tela(256,256,(c,r)=>{c.fillStyle=base;c.fillRect(0,0,256,256);for(let i=0;i<n;i++){c.globalAlpha=.05+r()*.1;c.fillStyle=r()<.5?a:b;c.beginPath();c.ellipse(r()*256,r()*256,3+r()*22,2+r()*12,r()*3,0,7);c.fill()}});
@@ -1463,16 +1463,16 @@ let soffittoCucina;
    for(const x of [57,122])asta(g,[x-28,9,233],[x+28,9,233],.006,inox)}
   // --- frigo 59 x 60 x 163 con le calamite, tra la portafinestra e la trave; sopra il vaso e il quadro
   const pezzoMobile=(nome,x,y,ry)=>{const [a,b]=mondo(x,y);return piece(nome,a,b,ry)};
-  {const g=pezzoMobile('frigo-cucina',212,31,-PI/2);R(g,.59,1.61,.56,.015,inox,0,.825,-.02);R(g,.585,1.03,.04,.012,inox,0,1.115,.28);R(g,.585,.56,.04,.012,inox,0,.31,.28);for(const [y,h] of [[.86,.3],[.45,.22]])R(g,.022,h,.022,.008,cromo,.23,y,.32);R(g,.55,.03,.5,.006,nero,0,.015,-.02);
+  {const argentoF=M('#c4c4c0',{metalness:.25,roughness:.4}),g=pezzoMobile('frigo-cucina',211.5,31,-PI/2);R(g,.59,1.61,.56,.015,argentoF,0,.825,-.02);R(g,.585,1.03,.04,.012,argentoF,0,1.115,.28);R(g,.585,.56,.04,.012,argentoF,0,.31,.28);for(const [y,h] of [[.86,.3],[.45,.22]])R(g,.022,h,.022,.008,cromo,.23,y,.32);R(g,.55,.03,.5,.006,nero,0,.015,-.02);
    let s=5;const r=()=>(s=(s*16807)%2147483647)/2147483647,col=['#b8442f','#2f6c8f','#d9a12c','#4d7a45','#8a4f86','#e8e2d2','#2b2b2e','#c76b33'].map(c=>M(c,{roughness:.6}));
    for(let j=0;j<8;j++)for(let i=0;i<5;i++)if(r()<.82)R(g,.025+r()*.035,.025+r()*.035,.006,.002,col[(r()*8)|0],-.22+i*.095+r()*.02,.68+j*.108+r()*.02,.303);
    pezzo(g,'Vaso di terracotta',()=>{Cy(g,.085,.062,.12,terracotta,.13,1.69,0,16);To(g,.085,.009,terracotta,.13,1.75,0,PI/2)});pezzo(g,'Bicchiere',()=>Cy(g,.035,.03,.08,M('#c25a2a',{transparent:true,opacity:.75}),-.15,1.67,.1,12))}
   {const g=cosaK('quadro-cucina',1),a=M('#b9b6ab',{metalness:.6,roughness:.4}),dip=tela(256,340,(c,r)=>{c.fillStyle='#c9bd9a';c.fillRect(0,0,256,340);for(const [col,x,y,w,h] of [['#5a6b66',30,50,90,240],['#a8763c',120,30,80,200],['#3f4f63',150,170,70,140],['#d8c9a0',60,110,120,60],['#7d4a35',40,230,150,60]]){c.fillStyle=col;c.globalAlpha=.8;c.beginPath();c.moveTo(x,y);c.lineTo(x+w,y+20);c.lineTo(x+w*.7,y+h);c.lineTo(x-10,y+h*.8);c.fill()}c.globalAlpha=1});
    blocco(g,187,237,0,3,180,245,a);blocco(g,191,233,3,3.4,184,241,bianco,0);blocco(g,197,227,3.4,3.8,191,234,M('#ffffff',{map:dip,roughness:.6}),0)}
   // --- tavolo di vetro, sedie con la seduta di paglia
-  {const g=pezzoMobile('tavolo-cucina',95,185,-PI/2);for(const z of [-1,1]){const p=R(g,.9,.01,.805,.004,M('#bfd8d2',{transparent:true,opacity:.62,roughness:.25,metalness:.15,depthWrite:false}),0,.735,z*.406);p.castShadow=false}
+  {const g=pezzoMobile('tavolo-cucina',101,211,-PI/2);for(const z of [-1,1]){const p=R(g,.9,.01,.805,.004,M('#bfd8d2',{transparent:true,opacity:.62,roughness:.25,metalness:.15,depthWrite:false}),0,.735,z*.406);p.castShadow=false}
    const gr=M('#a7a9aa',{metalness:.7,roughness:.35});for(const x of [-.38,.38]){for(const z of [-.72,.72])Cy(g,.025,.025,.725,gr,x,.362,z,12);R(g,.03,.035,1.46,.006,gr,x,.71,0)}for(const z of [-.72,0,.72])R(g,.76,.03,.03,.006,gr,0,.71,z)}
-  {const posti=[[95,90,-PI/2],[148,150,PI],[148,222,PI],[42,185,0]],tubo=M('#1a1a1c',{roughness:.45,metalness:.5});
+  {const posti=[[101,116,-PI/2],[101,306,PI/2],[154,172,PI],[154,250,PI],[48,172,0],[48,250,0]],tubo=M('#1a1a1c',{roughness:.45,metalness:.5});
    for(const [x,y,ry] of posti){const g=pezzoMobile('sedia-cucina',x,y,ry);
     for(const s of [-1,1]){Tubo(g,[[s*.19,0,.18],[s*.185,.42,.17],[s*.185,.445,.1],[s*.185,.445,-.15],[s*.185,.47,-.175]],.012,tubo,14);Tubo(g,[[s*.19,0,-.22],[s*.185,.45,-.175],[s*.18,.7,-.195],[s*.175,.9,-.23]],.012,tubo,14)}
     R(g,.40,.028,.37,.012,paglia,0,.455,.005);R(g,.37,.035,.34,.015,cuscino,0,.485,.01);for(let i=0;i<5;i++)Tubo(g,[[-.176,.62+i*.065,-.19-i*.009],[0,.625+i*.065,-.225-i*.009],[.176,.62+i*.065,-.19-i*.009]],.006,cromo,8)}}
@@ -1483,7 +1483,7 @@ let soffittoCucina;
    let s=scende?31:7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
    for(let i=0;i<42;i++){const a=r()*7,d=.06+r()*.13,giu=scende?r()*.34:r()*.16,f=Sf(g,.03,i%3?verde:verdeC,Math.cos(a)*d,py+.1-giu,Math.sin(a)*d,scende?.8:.45,.2,scende?1.2:2.1);f.rotation.set(.5+r()*.8,-a+PI/2,0,'YXZ')}}
   // --- TV sul muro dell'ingresso, orologi sopra la porta, tela della baia
-  {const g=cosaK('tv-cucina',13),o=new THREE.Group();o.position.set(...q(48,383,165));o.rotation.set(.12,PI/2,-.06,'YXZ');g.add(o);R(o,.80,.48,.045,.008,nero,0,0,0);R(o,.77,.45,.004,.001,lucido,0,0,.0235);asta(g,[48,388,170],[48,384,170],.02,nero)}
+  {const g=cosaK('tv-cucina',13),o=new THREE.Group();o.position.set(...q(61.5,382,128));o.rotation.set(.08,PI/2,0,'YXZ');g.add(o);R(o,.74,.44,.045,.008,nero,0,0,0);R(o,.71,.41,.004,.001,lucido,0,.008,.0235);asta(g,[61.5,388,130],[61.5,383,130],.02,nero)}
   {const g=cosaK('orologi',13),xs=[141,170,199],ferro=M('#1c1a19',{roughness:.5,metalness:.5});asta(g,[141,386,262],[199,386,262],.008,ferro);
    for(const x of xs){const p=q(x,385,250);Cy(g,.115,.115,.04,ferro,...p,24,PI/2,0,PI/2);const d=q(x,382.6,250);Cy(g,.092,.092,.004,M('#efe6cd'),...d,24,PI/2,0,PI/2);
      asta(g,[x,382,250],[x+4,382,254],.003,ferro);asta(g,[x,382,250],[x-1,382,243],.0045,ferro);asta(g,[x,385,262],[x,385,258],.006,ferro)}}
@@ -1775,7 +1775,7 @@ const INFO={
   'tavolo-cucina':['Tavolo di vetro',{'Misure':'162 x 90, alto 74, piano di vetro di 1 (misure di Filippo)'}],
   'sedia-cucina':['Sedia con seduta di paglia',{'Misure':'stimata dal video'}],
   'pianta-appesa':['Pianta appesa nel macramè',{'Posizione':'stimata dal video'}],
-  'tv-cucina':['TV della cucina',{'Misure':'stimata dal video'}],
+  'tv-cucina':['TV della cucina',{'Modello':'LG 32LM6370, 32 pollici','Misure':'circa 74 × 44 cm','Da terra':'106 cm','Dove':'a 24,5 cm dallo stipite della porta'}],
   'orologi':['Tre orologi sopra la porta',{'Misure':'stimata dal video'}],
   'tela-baia':['Tela con i faraglioni',{'Misure':'circa 100 x 66, stimata dal video'}],
   'distributore-gatto':['Distributore di crocchette',{'Posizione':'stimata dal video'}],
@@ -1851,7 +1851,7 @@ const INFO={
   'porta-tenda':['Porta della dispensa',{'Larghezza':'73,5 cm con gli stipiti','Dove':'a 256 cm dall’angolo della porta d’ingresso','Davanti':'tenda nera'}],
   'muretto-cucina':['Muretto con piano di marmo',{'Marmo':'80 × 30 cm, spesso 3','Da terra':'110 cm','Muretto':'spesso 11,5 cm'}],
   'termosifone-cucina':['Termosifone in ghisa',{'Misure':'lungo 63 cm, alto circa 105','Dove':'a 5 cm dal muro della porta'}],
-  'lampada-cucina':['Lampadario',{'Forma':'sfera di fili di bronzo','Posizione':'stimata dal video'}],
+  'lampada-cucina':['Lampadario',{'Forma':'sfera di fili di bronzo','Diametro':'48 cm','Da terra':'202 cm, 128 sopra il tavolo'}],
   'finestra-bagno':['Finestra del bagno',{'Misure':'81 × 145 cm con il telaio','Davanzale':'a 121 cm da terra'}],
   'porta-cucina':['Porta della cucina',{'Tipo':'a un’anta di vetro rigato'}],'porta-studio':['Porta dello studio',{'Larghezza':'93,5 cm con gli stipiti'}],'porta-bagno':['Porta del bagno',{'Larghezza':'84 cm con gli stipiti'}],
   'porta-sgabuzzino':['Porta dello sgabuzzino',{'Larghezza':'63 cm con gli stipiti'}],'porta-camera':['Porta della camera',{'Larghezza':'93 cm con gli stipiti'}],
