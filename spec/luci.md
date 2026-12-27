@@ -8,3 +8,6 @@
 6. Luci senza ombre proiettate, per non rallentare il telefono.
 7. Luce calda in salotto e corridoio, un po' più neutra nell'ingresso (dalle foto).
 8. Di giorno la luce entra dalle finestre; ingresso e corridoio sono un po' più bui del salotto.
+9. Ogni lampada si accende e si spegne toccandola (pulsante Accendi/Spegni), di giorno e di buio; la scelta resta alla riapertura. Buio le accende tutte, Giorno le spegne tutte.
+10. Le due luci del soffitto del corridoio si accendono e spengono insieme.
+11. Le due Poldine (console del corridoio e carrellino) fanno luce dall'alto dell'interno del cappello.
