@@ -8,3 +8,4 @@
 6. La cucina è una voce a parte (salotto.html#cucina). Entro 50.000 triangoli.
 7. Portafinestra alta 262 e finestra 145 da 120,5, stipiti e trave compresi; porta della dispensa, con la tenda nera, larga 73,5 a 256 da A.
 8. Trave larga 10, bordo basso a 240 da terra, dalla colonna al muro delle finestre, a filo del lato verso la porta.
+9. Prese (misure di Filippo): interruttore e presa a 5,5 dalla porta e 130 da terra; presa del distributore del gatto a 10 dall'angolo A; due a 3 fori con una Schuko in mezzo a 94 dal gradino di 18 e 23 sopra il piano, rubinetto del gas 15 più a sinistra; quadro elettrico largo 29,5 a 9 dalla colonna e, a 4 da lì, una presa a 3 fori e una Schuko a 23 sopra il piano. Frigo, lavastoviglie e piano cottura hanno prese nascoste in posizione indicativa.
