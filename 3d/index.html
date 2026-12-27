@@ -1184,7 +1184,7 @@ let soffittoBagno;
  const piano=(mat,y)=>{const m=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(P_.map(p=>new THREE.Vector2(...p)))),mat);m.rotation.x=Math.PI/2;m.position.y=y;scene.add(m);return m};
  const pav=piano(M('#ffffff',{map:tp,roughness:.45,side:THREE.DoubleSide}),.001);pav.receiveShadow=true;pav.userData.zona='pavimento-bagno';
  soffittoBagno=piano(soffittoDentro,H);soffittoBagno.userData.muro=true;
- // muri bianchi con il vuoto della porta; sopra, i mattoncini rossi 7,5 x 15 fino a 1,50 e nella doccia le doghe fino a 2,15
+ // muri bianchi con il vuoto della porta; sopra, i mattoncini rossi 7,5 x 15 fino a 1,50 e nella doccia le doghe fino a 2,18 (2,10 dal piatto)
  const lungo=i=>Math.hypot(P_[(i+1)%13][0]-P_[i][0],P_[(i+1)%13][1]-P_[i][1]);
  const rosso=superficie('bagno-mattoncini');   // 6 x 12 mattoncini, 90 x 90 cm
  // nella doccia lo stesso gres del pavimento, in orizzontale
@@ -1198,7 +1198,7 @@ let soffittoBagno;
  for(let i=0;i<13;i++){const p=P_[i],q=P_[(i+1)%13],L=lungo(i),da=-sporge(i),al=L+sporge(i+1);
    if(i===0){wall(p,q,0,H,muro,0,.045);wall(p,q,HP,H,muro,.045,.885);wall(p,q,0,H,muro,.885);rivesti(0,0,.045,1.5,rosso,.9,.9);rivesti(0,.885,L,1.5,rosso,.9,.9);continue}
    wall(p,q,0,H,muro);
-   if(i>=8&&i<=10)rivesti(i,da,al,2.15,gres,2,1.28,{gira:true,r:.45});else rivesti(i,da,al,i===4?1.18:1.5,rosso,.9,.9)}
+   if(i>=8&&i<=10)rivesti(i,da,al,2.18,gres,2,1.28,{gira:true,r:.45});else rivesti(i,da,al,i===4?1.18:1.5,rosso,.9,.9)}
  // trave larga 15 a 261 da terra, dal pilastro al muretto, parallela ad A-B; in Panoramica sparisce con il soffitto
  {const t=box(2.74,H-2.61,.15,muroDentro,XB+3.33,(H+2.61)/2,ZB+1.005);t.name='trave-bagno';t.castShadow=false;soffittoBagno.updateMatrixWorld();soffittoBagno.attach(t)}
  // finestra a un'anta con vetro satinato, davanzale, cassonetto e cinghia della tapparella
@@ -1271,11 +1271,11 @@ let soffittoBagno;
   for(const y of [.17,.85])Asta(g,[-.29,y,.07],[.29,y,.07],.02,rame);for(const x of [-.27,.27])R(g,.04,.11,.07,.01,rame,x,.06,.07);
   Cy(g,.022,.022,.05,M('#c9b88a',{roughness:.5}),-.33,.85,.07,12,0,0,Math.PI/2);Asta(g,[-.34,.85,.07],[-.36,.85,.07],.012,ottone);R(g,.035,.09,.018,.005,plastica,.03,.66,.122)}
  // mobiletto giallo a cinque vani pieno di flaconi, contro il muretto I-M
- {const g=cosa('mobile-giallo',11,16,0);for(const s of [-1,1])R(g,.022,1.33,.28,.006,giallo,s*.146,.70,.15);B(g,.29,1.31,.008,giallo,0,.70,.012);R(g,.36,.03,.31,.008,giallo,0,.02,.16);R(g,.34,.025,.30,.008,giallo,0,1.375,.16);
-  for(let k=1;k<5;k++)R(g,.28,.018,.27,.005,giallo,0,.03+k*.268,.15);
+ {const g=cosa('mobile-giallo',11,16,0);for(const s of [-1,1])R(g,.022,1.29,.335,.006,giallo,s*.139,.675,.1775);B(g,.28,1.28,.008,giallo,0,.675,.012);R(g,.32,.03,.365,.008,giallo,0,.015,.1875);R(g,.32,.025,.365,.008,giallo,0,1.3275,.1875);
+  for(let k=1;k<5;k++)R(g,.262,.018,.325,.005,giallo,0,.03+k*.26,.1775);
   let q=23;const r=()=>(q=(q*16807)%2147483647)/2147483647,col=['#f2f0ea','#1c2430','#3a5f8a','#c9c2b4','#7a2f3a','#d8b25a','#5f8f7a','#222222'].map(c=>M(c,{roughness:.35}));
-  for(let k=0;k<5;k++)for(const z of [.10,.21]){let x=-.12;while(x<.11){const rr=.018+r()*.016,h=.06+r()*.14,m=col[(r()*8)|0],y=.04+k*.268;if(r()<.65){Cy(g,rr,rr,h,m,x+rr,y+h/2,z,10);Cy(g,rr*.5,rr*.5,.025,col[(r()*8)|0],x+rr,y+h+.012,z,8)}else R(g,rr*2,h*.8,.05,.006,m,x+rr,y+h*.4,z);x+=rr*2+.008}}
-  R(g,.15,.13,.12,.045,M('#b9793a',{roughness:.7}),-.06,1.455,.16);R(g,.06,.07,.035,.008,antracite,.04,1.425,.22);Cy(g,.028,.028,.17,plastica,.11,1.475,.13,12);Cy(g,.008,.008,.05,M('#3fa0c0'),.11,1.585,.13,8)}
+  for(let k=0;k<5;k++)for(const z of [.12,.26]){let x=-.12;while(x<.09){const rr=Math.min(.018+r()*.016,(.125-x)/2),h=.06+r()*.14,m=col[(r()*8)|0],y=.039+k*.26;if(r()<.65){Cy(g,rr,rr,h,m,x+rr,y+h/2,z,10);Cy(g,rr*.5,rr*.5,.025,col[(r()*8)|0],x+rr,y+h+.012,z,8)}else R(g,rr*2,h*.8,.05,.006,m,x+rr,y+h*.4,z);x+=rr*2+.008}}
+  R(g,.15,.13,.12,.045,M('#b9793a',{roughness:.7}),-.06,1.405,.18);R(g,.06,.07,.035,.008,antracite,.04,1.375,.25);Cy(g,.028,.028,.17,plastica,.11,1.425,.15,12);Cy(g,.008,.008,.05,M('#3fa0c0'),.11,1.535,.15,8)}
  // portarotolo a stelo con scopino, nell'angolo del pilastro
  {const g=cosa('portarotolo',7,13,20);Cy(g,.095,.105,.018,cromo,0,.009,0,28);Cy(g,.011,.011,.72,cromo,-.03,.37,-.03,10);Asta(g,[-.03,.64,-.03],[.09,.64,.02],.008,cromo);Cy(g,.052,.052,.095,spugna,.055,.64,.006,18,0,.4,Math.PI/2);Cy(g,.022,.022,.097,antracite,.055,.64,.006,10,0,.4,Math.PI/2);
   Cy(g,.047,.043,.20,cromo,.03,.12,.02,20);Cy(g,.008,.008,.20,cromo,.03,.32,.02,8);Sf(g,.016,cromo,.03,.43,.02)}
@@ -1293,10 +1293,10 @@ let soffittoBagno;
     const mm=m.clone();mm.side=THREE.DoubleSide;pezzo(g,'Accappatoio',()=>{mesh(g,s,mm,x,1.60-h/2,.58).name='accappatoio';Sf(g,.055,m,x,1.63,.60,1,1,.6)});Sf(g,.012,cromo,x,1.69,.64)}}
  {const g=cosa('doccia',10,34,0);Cy(g,.075,.075,.012,cromo,0,1.10,.008,28,Math.PI/2);Cy(g,.03,.03,.04,cromo,0,1.10,.034,14,Math.PI/2);Asta(g,[0,1.10,.05],[.01,1.02,.075],.012,cromo)}
  // quadri: i ritagli dal video, cornice compresa
- for(const [k,i,t,w,a,y] of [['quadro-bagno-montagna',6,15.5,.29,.34,1.72],['quadro-bagno-marina',7,130,.82,.41,1.80],['quadro-bagno-grande',12,95,.80,.48,1.84]]){const g=cosa(k,i,t,0),q=quadroVero(k,w,a);q.position.set(0,y,.004);g.add(q)}
+ for(const [k,i,t,w,a,y] of [['quadro-bagno-montagna',6,15,.32,.375,1.7775],['quadro-bagno-marina',7,lungo(7)*100-111,.82,.405,1.7825],['quadro-bagno-grande',12,61,.65,.38,1.77]]){const g=cosa(k,i,t,0),q=quadroVero(k,w,a);q.position.set(0,y,.004);g.add(q)}
  // interruttori e prese
- placca('imp-bag-porta','interruttore',1,13,1.06,['tappo','tasto','tappo']);
- placca('imp-bag-lavabo','interruttore',1,379,1.62,['tasto','tasto','presa']);
+ placca('imp-bag-porta','interruttore',1,12.5,1.20,['tappo','tasto','tappo']);
+ placca('imp-bag-lavabo','interruttore',1,395,1.59,['tasto','tappo','presa']);   // a 22 dallo specchio, 77 sopra il tavolino
  // plafoniera tonda a soffitto
  {const q=su(1,230,52),g=new THREE.Group();g.position.set(q.x,0,q.z);g.userData.info='lampada-bagno';furniture.add(g);
   Cy(g,.16,.16,.025,ceramica,0,H-.0125,0,32);const p=Sf(g,.145,M('#fffaf0',{emissive:'#fff1da',roughness:.3}),0,H-.028,0,1,.42,1);brilla('lampada-bagno',p);To(g,.147,.006,cromo,0,H-.028,0,Math.PI/2);lampada('lampada-bagno',g,0,H-.4,0,4,4.5)}
@@ -1850,20 +1850,20 @@ const INFO={
   'bidet':['Bidet',{'Misure':'33 × 56 cm','Posizione':'a 49 cm dal wc'}],
   'lavabo-bagno':['Lavabo sospeso',{'Misure':'70 × 46 cm, spesso 20','Da terra':'da 65 a 85 cm','Dove':'da 291 a 361 cm dal muro della porta','Vasca':'46 × 30 cm','Sotto':'sifone cromato da 39 cm, pattumiera'}],
   'specchio-bagno':['Specchio',{'Cornice':'dorata intagliata','Sopra':'barra di luce cromata','Misure':'82 × 69 cm con la cornice','Da terra':'125 cm, 40 sopra il lavabo'}],
-  'doccia':['Doccia',{'Misure':'67 × 166 cm','Piatto':'alto 8 cm','Vetro':'largo 120 cm, fino a 203 cm da terra','Soffione e miscelatore':'posizione stimata dal video'}],
+  'doccia':['Doccia',{'Misure':'67 × 166 cm','Piatto':'alto 8 cm','Vetro':'largo 120 cm, fino a 203 cm da terra','Rivestimento':'alto 210 cm dal piatto','Soffione e miscelatore':'posizione stimata dal video'}],
   'termosifone-bagno':['Termosifone in ghisa',{'Misure':'largo 60 cm, alto 80','Colore':'rame'}],
-  'mobile-giallo':['Mobiletto giallo',{'Sono':'cinque ripiani di flaconi','Misure':'stimata dal video'}],
+  'mobile-giallo':['Mobiletto giallo',{'Sono':'cinque ripiani di flaconi','Misure':'32 × 36,5 cm, alto 134'}],
   'tavolino-bagno':['Tavolino a tre ripiani',{'Misure':'stimata dal video'}],
   'lettiera':['Lettiera coperta',{'Posizione':'stimata dal video'}],
   'cassa-bagno':['Cassa di legno',{'Dove':'davanti al termosifone','Misure':'stimata dal video'}],
   'scala-asciugamani':['Scala portasciugamani',{'Misure':'stimata dal video'}],
   'portarotolo':['Portarotolo con scopino',{'Posizione':'stimata dal video'}],
   'tappeto-bagno':['Tappeto',{'Misure':'stimata dal video'}],
-  'quadro-bagno-montagna':['Quadro',{'Soggetto':'strada tra le rocce con figure e monti','Misure':'circa 29 × 34 cm (stimate)'}],
-  'quadro-bagno-marina':['Quadro',{'Soggetto':'paesaggio al tramonto con pastore e gregge','Misure':'circa 82 × 41 cm (stimate)'}],
-  'quadro-bagno-grande':['Quadro',{'Soggetto':'cavalli al pascolo','Misure':'circa 80 × 48 cm (stimate)'}],
-  'imp-bag-porta':['Interruttore',{'Tasti':'uno','Dove':'accanto alla porta (posizione stimata dal video)','Da terra':'circa 106 cm (stimata dal video)'}],
-  'imp-bag-lavabo':['Interruttori e presa',{'Tasti':'due, più una presa','Dove':'tra lo specchio e l’abat-jour (posizione stimata dal video)','Da terra':'circa 162 cm (stimata dal video)'}],
+  'quadro-bagno-montagna':['Quadro',{'Soggetto':'strada tra le rocce con figure e monti','Misure':'32 × 37,5 cm con la cornice','Da terra':'159 cm, 9 sopra i mattoncini'}],
+  'quadro-bagno-marina':['Quadro',{'Soggetto':'paesaggio al tramonto con pastore e gregge','Misure':'82 × 40,5 cm con la cornice','Dove':'a 70 cm dal rivestimento della doccia','Da terra':'158 cm, 8 sopra i mattoncini'}],
+  'quadro-bagno-grande':['Quadro',{'Soggetto':'cavalli al pascolo','Misure':'65 × 38 cm con la cornice','Dove':'a 28,5 cm dallo spigolo del muretto','Da terra':'158 cm, 8 sopra i mattoncini'}],
+  'imp-bag-porta':['Interruttore',{'Tasti':'uno','Dove':'accanto alla porta, a 6,5 cm dallo spigolo','Da terra':'120 cm'}],
+  'imp-bag-lavabo':['Interruttore e presa',{'Tasti':'uno, più una presa','Dove':'a 22 cm dallo specchio','Da terra':'circa 159 cm, 77 sopra il tavolino'}],
   'lampada-bagno':['Plafoniera',{'Forma':'tonda','Posizione':'stimata dal video'}],
   'lampada-specchio':['Luce dello specchio',{'Forma':'barra cromata'}],
   'lampada-tavolino':['Abat-jour',{'Dove':'sul tavolino del bagno'}],
