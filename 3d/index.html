@@ -1169,6 +1169,8 @@ let soffittoBagno;
    if(i===0){wall(p,q,0,H,muro,0,.045);wall(p,q,HP,H,muro,.045,.885);wall(p,q,0,H,muro,.885);rivesti(0,0,.045,1.5,rosso,.6,.6);rivesti(0,.885,L,1.5,rosso,.6,.6);continue}
    wall(p,q,0,H,muro);
    if(i>=8&&i<=10)rivesti(i,da,al,2.15,legnoDoccia,1.6,2.4,{gira:true,r:.5});else rivesti(i,da,al,i===4?1.18:1.5,rosso,.6,.6)}
+ // trave larga 15 a 261 da terra, dal pilastro al muretto, parallela ad A-B; in Panoramica sparisce con il soffitto
+ {const t=box(2.74,H-2.61,.15,muroDentro,XB+3.33,(H+2.61)/2,ZB+1.005);t.name='trave-bagno';t.castShadow=false;soffittoBagno.updateMatrixWorld();soffittoBagno.attach(t)}
  // finestra a un'anta con vetro satinato, davanzale, cassonetto e cinghia della tapparella
  {const g=new THREE.Group(),q=su(4,40.5,0);g.position.set(q.x,0,q.z);g.rotation.y=q.giro;g.userData.info='finestra-bagno';const da=scene.children.length;scene.add(g);dietroParete(scene,da,dietro(4));
   const vetro=mesh(g,new THREE.PlaneGeometry(.67,1.32),M('#e4edf0',{emissive:'#a9bcc6',roughness:.9}),0,1.935,.014);vetro.castShadow=false;
