@@ -1051,18 +1051,27 @@ const pareteTeal=M('#628595',{emissive:'#0c171c',roughness:.95});let soffittoCam
   R(g,.90,.46,.028,.008,miele,0,.635,-.215,-.06);B(g,.03,.09,.008,bronzo,0,.82,-.21,-.06);for(const x of [-.3,.3])B(g,.06,.025,.01,bronzo,x,.415,-.195);
   R(g,.45,.022,.40,.006,miele,-.215,.405,.005);B(g,.012,.022,.40,miele,.012,.405,.005);
   B(g,.025,.035,.004,nero,0,.27,.228);for(const x of [-.27,.27]){To(g,.036,.005,ottone,x,.23,.23,0,0,Math.PI,Math.PI);for(const s of [-1,1])Sf(g,.008,ottone,x+s*.036,.23,.229)}
-  // abat-jour: base di porcellana rosa a fiori, paralume plissettato
-  const fiori=M('#ffffff',{map:tela(256,64,(k,r)=>{k.fillStyle='#e8aab2';k.fillRect(0,0,256,64);for(const cx of [32,96,160,224]){k.fillStyle='#f4efe4';k.beginPath();k.ellipse(cx,34,20,18,0,0,7);k.fill();for(let i=0;i<14;i++){k.fillStyle=['#c4485a','#d97a7a','#6f8a4a','#d9a23a'][i%4];k.beginPath();k.arc(cx-12+r()*24,22+r()*24,2+r()*3,0,7);k.fill()}}}),roughness:.2});
-  Tornito(g,[[0,0],[.10,0],[.105,.03],[.10,.085],[.06,.10],[.038,.13],[.03,.19],[.04,.24],[.016,.27],[0,.28]],fiori,.24,.07,.02,24);
+  // abat-jour: piedino d'ottone, tamburo di porcellana rosa a medaglioni, collo a vaso, asta e paralume plissettato
+  const dipinta=(fondo,quanti)=>M('#ffffff',{map:tela(256,64,(k,r)=>{k.fillStyle=fondo;k.fillRect(0,0,256,64);for(let m=0;m<quanti;m++){const cx=(m+.5)*256/quanti;k.fillStyle='#f6f1e6';k.strokeStyle='#c9a24a';k.lineWidth=3;k.beginPath();k.ellipse(cx,32,quanti>3?19:23,21,0,0,7);k.fill();k.stroke();for(let n=0;n<16;n++){k.fillStyle=['#c4485a','#d97a7a','#6f8a4a','#d9a23a'][n%4];k.beginPath();k.arc(cx-11+r()*22,20+r()*24,2+r()*3,0,7);k.fill()}}}),roughness:.18});
+  const rosa=dipinta('#eaa9b4',4),collo=dipinta('#f0e6da',3);
+  R(g,.43,.022,.40,.006,miele,.228,.355,.005);   // il vano di destra ha il fondo alto
+  Cy(g,.105,.115,.025,ottone,.24,.3785,.02,24);
+  // il disegno segue l'altezza, non i punti del profilo
+  const inAltezza=o=>{const p=o.geometry.attributes.position,uv=o.geometry.attributes.uv;o.geometry.computeBoundingBox();const b=o.geometry.boundingBox;for(let i=0;i<p.count;i++)uv.setY(i,(p.getY(i)-b.min.y)/(b.max.y-b.min.y));return o};
+  inAltezza(Tornito(g,[[0,0],[.10,0],[.115,.02],[.115,.135],[.105,.155],[.07,.17],[.035,.175]],rosa,.24,.391,.02,28));
+  To(g,.115,.004,ottone,.24,.412,.02,Math.PI/2);To(g,.115,.004,ottone,.24,.524,.02,Math.PI/2);
+  inAltezza(Tornito(g,[[.035,0],[.03,.015],[.055,.06],[.062,.11],[.045,.165],[.022,.20],[.028,.215],[0,.22]],collo,.24,.566,.02,24));
+  Cy(g,.016,.02,.02,ottone,.24,.796,.02,12);Asta(g,[.24,.786,.02],[.24,.956,.02],.006,ottone);
+  for(const a of [0,2.094,4.189])Asta(g,[.24,.956,.02],[.24+Math.cos(a)*.11,1.031,.02+Math.sin(a)*.11],.0025,ottone);
   const pl=new THREE.CylinderGeometry(.115,.20,.27,96,1,true),pp=pl.attributes.position;for(let i=0;i<pp.count;i++){const x=pp.getX(i),z=pp.getZ(i),a=Math.atan2(z,x),k=1+.022*((Math.round(a*48/Math.PI)%2)?1:-1)+.05*Math.cos(a*6);pp.setX(i,x*k);pp.setZ(i,z*k)}pl.computeVertexNormals();
-  const p=mesh(g,pl,paralume('#f1dfc4'),.24,.47,.02);brilla('lampada-camera',p);for(const [r,y] of [[.20,.335],[.115,.605]])To(g,r,.006,M('#4a2c1c'),.24,y,.02,Math.PI/2);lampada('lampada-camera',g,.24,.48,.02,2,3.5);
+  const p=mesh(g,pl,paralume('#f1dfc4'),.24,.896,.02);brilla('lampada-camera',p);for(const [r,y] of [[.20,.761],[.115,1.031]])To(g,r,.006,M('#4a2c1c'),.24,y,.02,Math.PI/2);lampada('lampada-camera',g,.24,.89,.02,2,3.5);
   // sveglie, borraccia, spruzzino, barattolo, caricatore, boccette
   for(const [x,c] of [[-.22,argento],[-.10,ottone]]){Cy(g,.045,.045,.03,c,x,.475,-.12,18,Math.PI/2);Cy(g,.037,.037,.002,candido,x,.475,-.103,18,Math.PI/2);B(g,.004,.028,.001,nero,x,.485,-.1015);B(g,.02,.004,.001,nero,x+.008,.475,-.1015);for(const s of [-1,1]){Sf(g,.017,c,x+s*.028,.523,-.12,1,.7,1);Asta(g,[x+s*.02,.44,-.12],[x+s*.035,.416,-.12],.004,c)}}
   const verde=M('#35605c',{metalness:.5,roughness:.35});Cy(g,.036,.036,.21,verde,-.37,.521,-.14);Cy(g,.026,.03,.035,nero,-.37,.644,-.14);
   Cy(g,.032,.032,.11,M('#cfe0ea',{transparent:true,opacity:.5,roughness:.1}),-.28,.471,-.16);B(g,.05,.022,.022,M('#2f7fc4'),-.268,.545,-.16);Cy(g,.012,.016,.03,M('#2f7fc4'),-.28,.54,-.16,8);
   Cy(g,.052,.052,.05,candido,-.29,.441,.08,20);Cy(g,.054,.054,.02,nero,-.29,.476,.08,20);
   B(g,.04,.028,.045,candido,-.13,.43,.07,0,.4);for(const r of [.028,.036])To(g,r,.004,candido,-.11,.421,.01,-Math.PI/2);
-  Cy(g,.03,.032,.07,M('#d8378a',{roughness:.2}),.05,.105,.04,12);Cy(g,.009,.009,.08,ottone,.05,.18,.04,8);Sf(g,.014,argento,.05,.23,.04);Cy(g,.028,.03,.04,M('#7ab8a0',{roughness:.2}),.11,.09,.07,12);Sf(g,.012,ottone,.11,.125,.07)}
+  Cy(g,.03,.032,.07,M('#d8378a',{roughness:.2}),.05,.401,.04,12);Cy(g,.009,.009,.08,ottone,.05,.476,.04,8);Sf(g,.014,argento,.05,.526,.04);Cy(g,.028,.03,.04,M('#7ab8a0',{roughness:.2}),.11,.386,.07,12);Sf(g,.012,ottone,.11,.421,.07)}
  // il "tavolino nero": gong di ottone su un tavolino a gambe sagomate, con lampadina a globo
  {const g=posa('tavolino-gong',3,70,34),ferro=M('#19110d',{roughness:.35}),lastra=M('#8f7338',{metalness:.8,roughness:.42});
   for(let i=0;i<6;i++){const a=i*Math.PI/3+.26,c=Math.cos(a),s=Math.sin(a);Tubo(g,[[c*.21,.55,s*.21],[c*.215,.34,s*.215],[c*.19,.16,s*.19],[c*.23,.05,s*.23],[c*.215,0,s*.215]],.018,ferro,14);Sf(g,.026,ferro,c*.217,.06,s*.217)}
