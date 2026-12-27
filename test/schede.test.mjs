@@ -5,7 +5,7 @@ const scheda=()=>pg.evaluate(()=>{const e=document.querySelector('#info');return
 // punto dello schermo in cui si vede l'oggetto cercato (provando le viste)
 const trova=async k=>{for(const v of ['alto','divano','dentro','tv','pranzo','finestre']){await view(v);
   const l=await pg.evaluate(k=>{const {THREE,scene,camera}=__t,ray=new THREE.Raycaster(),c=document.querySelector('canvas'),out=[];
-    for(let y=8;y<innerHeight;y+=8)for(let x=4;x<innerWidth;x+=8){if(document.elementFromPoint(x,y)!==c)continue;ray.setFromCamera({x:x/innerWidth*2-1,y:1-y/innerHeight*2},camera);
+    for(let y=8;y<innerHeight;y+=8)for(let x=4;x<innerWidth;x+=8){if(document.elementFromPoint(x,y)!==c)continue;ray.layers.enable(1);ray.setFromCamera({x:x/innerWidth*2-1,y:1-y/innerHeight*2},camera);
       const h=ray.intersectObjects(scene.children,true).find(h=>{if(!h.object.isMesh)return false;for(let o=h.object;o;o=o.parent)if(!o.visible)return false;return true});
       for(let o=h?.object;o;o=o.parent){const n=o.userData.info||o.userData.name;if(n){if(n===k)out.push({x,y});break}}}
     return out},k);

@@ -19,7 +19,7 @@ export async function apri(){
   const scan=()=>pg.evaluate(()=>{const {THREE,scene,camera,movable}=__t,c=document.querySelector('canvas'),ray=new THREE.Raycaster(),out=[];
     scene.updateMatrixWorld();camera.updateMatrixWorld();
     for(let y=6;y<innerHeight;y+=6)for(let x=3;x<innerWidth;x+=6){if(document.elementFromPoint(x,y)!==c)continue;
-      ray.setFromCamera({x:x/innerWidth*2-1,y:-(y/innerHeight)*2+1},camera);
+      ray.layers.enable(1);ray.setFromCamera({x:x/innerWidth*2-1,y:-(y/innerHeight)*2+1},camera);
       const h=ray.intersectObjects(scene.children,true).find(h=>{if(!h.object.isMesh)return false;for(let o=h.object;o;o=o.parent)if(!o.visible)return false;return true});
       let o=h&&h.object;const muro=!!o?.userData.muro,parete=o?.material?.color?.getHexString();while(o&&!movable.includes(o))o=o.parent;
       const s=movable.filter(m=>m.userData.name==='sedia').indexOf(o);

@@ -1,7 +1,7 @@
 // spec: ../spec/disposizione.md
 import {apri} from './comune.mjs';
 const {pg,check,done}=await apri();
-const d=await pg.evaluate(()=>{let specchio;__t.scene.traverse(o=>{if(o.isReflector)specchio=o.position.x});
+const d=await pg.evaluate(()=>{let specchio;__t.scene.traverse(o=>{if(o.isReflector&&!specchio&&o.parent===__t.movable[0].parent)specchio=o.position.x});
   return{specchio,m:__t.movable.map(o=>({n:o.userData.name,x:o.position.x,z:o.position.z}))}});
 const uno=n=>d.m.find(o=>o.n===n), sedie=d.m.filter(o=>o.n==='sedia'), uguale=(a,b)=>Math.abs(a-b)<.015;
 check('1 tavolo sotto il centro dello specchio',uguale(uno('tavolo').x,d.specchio),uno('tavolo').x+' / '+d.specchio);

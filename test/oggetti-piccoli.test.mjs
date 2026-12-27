@@ -5,7 +5,7 @@ await view('dentro');
 // inquadra un oggetto piccolo del mobile e dà il punto dello schermo in cui si vede davvero
 const inquadra=(k,n,dx,dz,alto=.35)=>pg.evaluate((k,n,dx,dz,alto)=>{const {THREE,scene,camera,renderer}=__t;renderer.setAnimationLoop(null);let g;scene.traverse(o=>{if((o.userData.name||o.userData.info)===k&&!g)g=o});
   const q=__piccoli(g)[n],b=q.b.clone().applyMatrix4(g.matrixWorld),c=b.getCenter(new THREE.Vector3());camera.position.set(c.x+dx,c.y+alto,c.z+dz);camera.lookAt(c);camera.updateMatrixWorld();window.__q=q;
-  const ray=new THREE.Raycaster();for(let y=250;y<520;y+=5)for(let x=80;x<310;x+=5){ray.setFromCamera({x:x/innerWidth*2-1,y:1-y/innerHeight*2},camera);
+  const ray=new THREE.Raycaster();for(let y=250;y<520;y+=5)for(let x=80;x<310;x+=5){ray.layers.enable(1);ray.setFromCamera({x:x/innerWidth*2-1,y:1-y/innerHeight*2},camera);
     const h=ray.intersectObjects(scene.children,true).find(h=>{if(!h.object.isMesh||h.object.material.transparent)return false;for(let o=h.object;o;o=o.parent)if(!o.visible)return false;return true});
     if(h&&q.parti.includes(h.object)&&document.elementFromPoint(x,y)?.tagName==='CANVAS')return [x,y]}return null},k,n,dx,dz,alto);
 const vista=()=>pg.evaluate(()=>__q.parti.some(m=>m.visible)),testo=()=>pg.evaluate(()=>[document.querySelector('#info').hidden,document.querySelector('#infoNome').textContent,document.querySelector('#infoRighe').textContent,document.querySelector('#infoNascondi span').textContent].join('|'));
