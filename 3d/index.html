@@ -1329,8 +1329,11 @@ let soffittoCucina;
   B(g,.85,.03,.2,candido,0,DAV-.016,-.07)}
  // porta bianca coperta dalla tenda nera, su A-B: è la dispensa, larga 73,5 a 256 da A
  {const g=nel(0,292.75);g.userData.info='porta-tenda';for(const s of [-1,1])B(g,.06,HP,.04,porta,s*.3375,HP/2,.02);B(g,.735,.06,.04,porta,0,HP-.03,.02);B(g,.615,HP-.06,.02,porta,0,(HP-.06)/2,.01);
-  Sf(g,.026,argento,.25,1.02,.06);const stoffa=M('#151515',{roughness:1,side:THREE.DoubleSide});
-  for(const s of [-1,1]){const p=new THREE.PlaneGeometry(.37,1.2,14,1),q=p.attributes.position;for(let i=0;i<q.count;i++)q.setZ(i,Math.sin(q.getX(i)*38)*.008);p.computeVertexNormals();mesh(g,p,stoffa,s*.188,1.46,.075)}
+  Sf(g,.026,argento,.25,1.02,.06);const disegno=lato=>tela(320,1038,(c,r)=>{c.fillStyle='#141414';c.fillRect(0,0,320,1038);c.save();c.translate(lato>0?-320:0,0);c.strokeStyle='#ecebe6';c.lineCap='round';
+    for(let i=0;i<9;i++){c.globalAlpha=.35+r()*.4;c.lineWidth=4+r()*7;c.beginPath();c.arc(320,470,196+i*4,-1.2+i*.02,4.5-r()*.25);c.stroke()}c.globalAlpha=1;
+    c.fillStyle='#ecebe6';c.textAlign='center';c.font='64px "Hiragino Mincho ProN","Noto Serif CJK JP","Yu Mincho",serif';
+    for(const [x,t] of [[575,'氣はながく'],[65,'心はまるく']])[...t].forEach((q,i)=>c.fillText(q,x,210+i*86));c.restore()}),stoffaDi=lato=>M('#ffffff',{map:disegno(lato),roughness:1,side:THREE.DoubleSide});
+  for(const s of [-1,1]){const p=new THREE.PlaneGeometry(.37,1.2,14,1),q=p.attributes.position;for(let i=0;i<q.count;i++)q.setZ(i,Math.sin(q.getX(i)*38)*.008);p.computeVertexNormals();mesh(g,p,stoffaDi(s),s*.188,1.46,.075)}
   const a=Cy(g,.009,.009,.82,argento,0,2.07,.075,8);a.rotation.z=Math.PI/2}
  // muretto spesso 11,5 con il marmo 80 x 30 x 3 a 110 da terra, dalla colonna verso la stanza
  {const [mx,mz]=mondo(232.5,328),g=new THREE.Group();g.position.set(mx,0,mz);g.userData.info='muretto-cucina';scene.add(g);B(g,.79,1.07,.115,muroDentro,-.005,.535,.0825);
@@ -1489,7 +1492,12 @@ let soffittoCucina;
   {const g=cosaK('tela-baia',0),t=tela(512,340,(c,r)=>{const f=c.createLinearGradient(0,0,0,340);f.addColorStop(0,'#b9b4ae');f.addColorStop(.62,'#d2cdc5');f.addColorStop(.63,'#8d8984');f.addColorStop(1,'#6f6b66');c.fillStyle=f;c.fillRect(0,0,512,340);
      for(const [x,w,h,col] of [[300,190,120,'#77736f'],[420,150,95,'#8d8984'],[70,110,150,'#3f3c39'],[250,70,60,'#a29d97']]){c.fillStyle=col;c.beginPath();c.moveTo(x-w/2,214);c.bezierCurveTo(x-w/2,214-h,x-w/6,214-h*1.15,x,214-h);c.bezierCurveTo(x+w/3,214-h*.85,x+w/2,214-h*.5,x+w/2,214);c.fill()}
      for(let i=0;i<500;i++){c.globalAlpha=.12;c.fillStyle=r()<.5?'#fff':'#333';c.fillRect(r()*512,216+r()*124,6+r()*22,1)}c.globalAlpha=1});
-   blocco(g,0,2.5,285,385,110,176,M('#ffffff',{map:t,roughness:.8}),0)}
+   blocco(g,0,2.5,285,385,110,180,M('#ffffff',{map:t,roughness:.8}),0);
+   const t2=tela(330,456,(c,r)=>{const f=c.createLinearGradient(0,0,0,456);f.addColorStop(0,'#c4c0ba');f.addColorStop(.7,'#d8d4cd');f.addColorStop(.71,'#97938d');f.addColorStop(1,'#75716c');c.fillStyle=f;c.fillRect(0,0,330,456);
+     for(const [pts,col] of [[[[150,322],[170,150],[215,95],[262,120],[300,210],[330,240],[330,322]],'#8a8681'],[[[0,322],[0,40],[60,22],[108,90],[128,210],[150,322]],'#45423f']]){c.fillStyle=col;c.beginPath();c.moveTo(...pts[0]);pts.slice(1).forEach(q=>c.lineTo(...q));c.fill()}
+     c.fillStyle='#2f2d2b';c.beginPath();c.moveTo(176,368);c.lineTo(248,368);c.lineTo(236,382);c.lineTo(188,382);c.fill();c.beginPath();c.moveTo(210,366);c.lineTo(210,318);c.lineTo(238,360);c.fill();
+     for(let i=0;i<400;i++){c.globalAlpha=.1;c.fillStyle=r()<.5?'#fff':'#333';c.fillRect(r()*330,326+r()*130,5+r()*18,1)}c.globalAlpha=1});
+   blocco(g,0,2.5,172,237,105,195,M('#ffffff',{map:t2,roughness:.8}),0)}
   // --- gatti: distributore e ciotole lungo la parete della tela
   {const g=cosaK('distributore-gatto');blocco(g,1,34,322,356,0,.8,antracite);blocco(g,3,21,330,348,.8,19,bianco,.04);blocco(g,3,21,330,348,19,33,M('#3a2a20',{transparent:true,opacity:.85,roughness:.2}),.04);blocco(g,3,21,330,348,33,35,nero);cil(g,27,339,.8,6,7.5,8.5,bianco,20)}
   {const g=cosaK('ciotole-gatto');blocco(g,6,26,270,310,0,1,nero,.008);for(const y of [280,300]){cil(g,16,y,1,5,7.5,8.5,nero,20);cil(g,16,y,5,5.6,7,7,bianco,20)}}
@@ -1497,7 +1505,7 @@ let soffittoCucina;
  // prese e interruttori (misure di Filippo); quelle nascoste dietro gli elettrodomestici hanno una posizione indicativa
  const placca=(k,tipo,i,t,h,moduli,w)=>{const q=su(i,t);posaImpianto(k,tipo,q.x,q.z,q.giro,h,moduli,dietro(i),w)};
  placca('imp-cuc-porta','interruttore',13,124.5,1.3,['tasto','presa','tappo']);
- placca('imp-cuc-gatto','presa',13,220,.3,['tappo','presa','tappo']);
+ placca('imp-cuc-gatto','presa',13,220,.34,['tappo','presa','tappo']);
  placca('imp-cuc-lavello','presa',6,151.75,1.115,['presa','schuko',null,'presa'],.145);
  placca('imp-cuc-microonde','presa',9,60.5,1.33,['presa','schuko',null]);
  placca('imp-cuc-frigo','presa',1,211,.3,['tappo','presa','tappo']);
@@ -1837,7 +1845,7 @@ const INFO={
   'lampada-specchio':['Luce dello specchio',{'Forma':'barra cromata'}],
   'lampada-tavolino':['Abat-jour',{'Dove':'sul tavolino del bagno'}],
   'imp-cuc-porta':['Interruttore e presa',{'Tasti':'uno','Ingressi':'uno a 3 fori','Dove':'a 5,5 cm dalla porta d’ingresso','Da terra':'130 cm'}],
-  'imp-cuc-gatto':['Presa del distributore del gatto',{'Ingressi':'uno a 3 fori','Dove':'a 10 cm dall’angolo, sotto la TV','Da terra':'circa 30 cm (stimata)'}],
+  'imp-cuc-gatto':['Presa del distributore del gatto',{'Ingressi':'uno a 3 fori','Dove':'a 10 cm dall’angolo, sotto la TV','Da terra':'circa 34 cm (stimata dal video)'}],
   'imp-cuc-lavello':['Prese accanto al lavello',{'Ingressi':'due a 3 fori e una Schuko al centro','Dove':'a 94 cm dal gradino di 18 cm','Da terra':'111,5 cm, 23 sopra il piano'}],
   'imp-cuc-microonde':['Prese dietro il microonde',{'Ingressi':'una a 3 fori e una Schuko','Dove':'a 4 cm dal quadro elettrico','Da terra':'133 cm, 23 sopra il piano'}],
   'imp-cuc-frigo':['Presa dietro il frigo',{'Dove':'posizione indicativa, nascosta','Da terra':'circa 30 cm (stimata)'}],
