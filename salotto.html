@@ -928,7 +928,7 @@ const pannello=document.getElementById('pannello'),bVista=document.getElementByI
 const apriPannello=si=>{pannello.hidden=!si;bVista.setAttribute('aria-expanded',si)};
 bVista.onclick=()=>apriPannello(pannello.hidden);
 const chiama=t=>{document.getElementById('nomeVista').textContent=t};
-function setView(v){view=v;if(typeof scheda!=='undefined'){chiudiScheda();apriStanza(false);fineSposta()}apriPannello(false);chiama({alto:'Panoramica',dentro:'Cammina',divano:'Divano',tv:'Dal divano',finestre:'Finestre',pranzo:'Pranzo'}[v]);if(typeof seduto!=='undefined'){seduto=null;document.getElementById('siedi').classList.remove('on')}document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+function setView(v){view=v;if(typeof alQuadro!=='undefined')alQuadro=false;if(typeof scheda!=='undefined'){chiudiScheda();apriStanza(false);fineSposta()}apriPannello(false);chiama({alto:'Panoramica',dentro:'Cammina',divano:'Divano',tv:'Dal divano',finestre:'Finestre',pranzo:'Pranzo'}[v]);if(typeof seduto!=='undefined'){seduto=null;document.getElementById('siedi').classList.remove('on')}document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   orbit.enabled=v==='alto';document.getElementById('sticks').style.display=v==='alto'?'none':'flex';molla();vista.molla();suggerisci(HINTS[v]);
   muretto.visible=v!=='alto';
   if(v==='alto'){const narrow=innerWidth<innerHeight,d=narrow?1.55:1;camera.fov=50;if(STANZA==='corridoio'){camera.position.set(4.9-.8*d,7*d,5.9+3.5*d);orbit.target.set(4.9,.4,5.9)}else if(STANZA==='ingresso'){camera.position.set(7.25-1.3*d,6.2*d,1.9+3.6*d);orbit.target.set(7.25,.4,1.9)}else{camera.position.set(2.85-2.4*d,10*d,3.1+5.2*d);orbit.target.set(2.85,.4,3.1)}}
@@ -1040,6 +1040,21 @@ const posti=()=>{if(!furniture.visible)return [];const vivi=n=>movable.filter(o=
   return [...vivi('sedia').map(o=>({o,i:0})),...vivi('divano').flatMap(o=>POSTI_DIVANO.map((_,i)=>({o,i})))]};
 document.getElementById('siedi').onclick=()=>{const l=posti();if(!l.length)return;const p=l[(l.findIndex(p=>p.o===seduto&&p.i===posto)+1)%l.length];siedi(p.o,p.i)};
 el.addEventListener('pointerdown',e=>tocco=[e.clientX,e.clientY]);
+// toccando un quadro ci si mette davanti: tutto intero sopra la scheda, guardato dritto
+let alQuadro=false;
+window.__davanti=k=>{let o;scene.traverse(m=>{if(!o&&m.userData.info===k)o=m});davanti(k,o)};
+function davanti(k,o){let q;o.traverse(m=>{if(!q&&m.userData.foto)q=m});if(!q)return apriScheda(k,o);
+  setView('dentro');apriScheda(k,o);scegli(null);alQuadro=true;   // niente riquadro giallo sulla cornice
+  q.updateWorldMatrix(true,false);q.geometry.computeBoundingBox();
+  const b=q.geometry.boundingBox,w=b.max.x-b.min.x,h=b.max.y-b.min.y,c=q.getWorldPosition(new THREE.Vector3()),n=new THREE.Vector3(0,0,1).applyQuaternion(q.getWorldQuaternion(new THREE.Quaternion()));
+  const sotto=scheda.getBoundingClientRect().height/innerHeight,sopra=66/innerHeight,libero=Math.max(.35,1-sotto-sopra-.04),asp=innerWidth/innerHeight,T=Math.tan(30*Math.PI/180);
+  let d=Math.max(w/.86/(2*T*asp),h/libero/(2*T));
+  while(d>.5&&!inside(c.x+n.x*d,c.z+n.z*d))d-=.05;
+  // se la stanza è stretta si allarga l'obiettivo
+  const t=Math.max(w/.86/(2*d*asp),h/libero/(2*d));
+  camera.fov=Math.max(40,Math.min(110,2*Math.atan(t)*180/Math.PI));camera.updateProjectionMatrix();
+  eye.set(c.x+n.x*d,c.y-d*Math.tan(camera.fov*Math.PI/360)*(sotto-sopra),c.z+n.z*d);yaw=Math.atan2(n.x,n.z);pitch=0;
+  document.querySelector('[data-v=dentro]').classList.remove('on');chiama('Quadro');suggerisci('Trascina per guardarti intorno, la leva sinistra per camminare.')}
 // il dito non è preciso: se sotto il tocco non c'è un posto, si cerca in un cerchio di 8 e poi 14 px
 function postoVicino(px,py){for(const d of [0,8,14])for(let k=0;k<(d?8:1);k++){const a=k*Math.PI/4;setRay({clientX:px+d*Math.cos(a),clientY:py+d*Math.sin(a)});
   const h=ray.intersectObjects(movable.filter(m=>m.visible),true)[0];if(!h)continue;let o=h.object;while(!movable.includes(o))o=o.parent;
@@ -1051,7 +1066,7 @@ el.addEventListener('pointerup',e=>{if(!tocco||multi||moving||Math.hypot(e.clien
   const t=toccato(e.clientX,e.clientY);
   // su una sedia o sul divano, o appena accanto (anche sul tavolo), vale il posto; altrimenti l'oggetto toccato
   const p=!t||t.k==='sedia'||t.k==='divano'||t.k==='tavolo'?postoVicino(e.clientX,e.clientY):null;
-  if(p)apriScheda(p.o.userData.name,p.o,p);else if(t)apriScheda(t.k,t.o);else chiudiScheda()});
+  if(p)apriScheda(p.o.userData.name,p.o,p);else if(t)/^(quadro|stampa)/.test(t.k)?davanti(t.k,t.o):apriScheda(t.k,t.o);else chiudiScheda()});
 
 // Schede degli oggetti. L'app è pubblica: solo marca, modello e misure (niente seriali, date o prezzi).
 const STIMA='stimate dalle foto';
@@ -1192,7 +1207,7 @@ const clock=new THREE.Clock();applicaImp();setView(imp.vista);try{localStorage.r
 renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);
   if(view==='alto'){ceil.visible=ceil2.visible=ceil3.visible=ombreSoffitto.visible=false;orbit.update()}
   else{ceil.visible=ceil2.visible=ceil3.visible=ombreSoffitto.visible=true;const f=(keys.w||keys.arrowup||0)-(keys.s||keys.arrowdown||0)+joy.y,s=(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0)+joy.x;
-    if(seduto&&(f||s)){const a=yaw,x=eye.x,z=eye.z,j={...joy};setView('dentro');Object.assign(joy,j);yaw=a;eye.set(x,imp.occhi,z)}
+    if((seduto||alQuadro)&&(f||s)){const a=yaw,x=eye.x,z=eye.z,j={...joy};setView('dentro');Object.assign(joy,j);yaw=a;eye.set(x,imp.occhi,z)}
     const fx=-Math.sin(yaw),fz=-Math.cos(yaw),x=eye.x+(fx*f-fz*s)*1.4*imp.passo*dt,z=eye.z+(fz*f+fx*s)*1.4*imp.passo*dt;if(inside(x,z)){eye.x=x;eye.z=z}
     const m=Math.hypot(vista.x,vista.y);guarda(vista.x*m*1.3*imp.sguardo*dt,vista.y*m*.9*imp.sguardo*(imp.inverti?-1:1)*dt);
     camera.position.copy(eye);camera.rotation.set(pitch,yaw,0,'YXZ');}
