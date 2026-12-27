@@ -11,4 +11,4 @@
 9. Sono azzurri solo il muro del letto e il tratto del quadro; il pilastro e il tratto tra pilastro e armadio sono bianchi.
 10. L'angolo dell'armadio verso la porta rientra a quarto di cerchio (raggio circa 26 cm, stimato dalla foto), con cannette verticali e zoccolo curvo; dall'altro lato l'angolo è retto. La presa tra armadio e porta ha un ingresso Schuko e un posto chiuso.
 11. Il battiscopa di legno (alto 6, spesso 1,5) corre lungo ogni tratto di muro, anche su gradini, sporgenza, rientri, sotto le finestre e dietro il termosifone, con gli angoli chiusi. Si ferma solo alla porta e all'armadio a muro, che ha il suo zoccolo.
-12. Parquet a spina di pesce con stecche vere prese dalla foto, 7 x 28 cm (stimate), a 45 gradi rispetto al muro della porta. Copriletto con il disegno vero, che si ripete ogni 47 x 59 cm (stimati). Tenda bianca con le pieghe vere.
+12. Parquet a spina di pesce con stecche vere prese dalla foto, 6 x 25 cm (misura di Filippo), a 45 gradi rispetto al muro della porta. Copriletto con il disegno vero, che si ripete ogni 47 x 59 cm (stimati). Tenda bianca con le pieghe vere.
