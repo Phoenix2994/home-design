@@ -13,4 +13,5 @@
 11. Il battiscopa di legno (alto 6, spesso 1,5) corre lungo ogni tratto di muro, anche su gradini, sporgenza, rientri, sotto le finestre e dietro il termosifone, con gli angoli chiusi. Si ferma solo alla porta e all'armadio a muro, che ha il suo zoccolo.
 12. Parquet a spina di pesce con stecche vere prese dalla foto, 6 x 25 cm (misura di Filippo), a 45 gradi rispetto al muro della porta. Copriletto con il disegno vero, che si ripete ogni 47 x 59 cm (stimati). Tenda bianca con le pieghe vere.
 13. Il mobiletto sotto le finestre è alto 87. Da lì parte il telaio delle finestre, alto 176 (cima a 263); sopra c'è il cassonetto (misure di Filippo; che i 176 siano l'altezza della finestra e non la quota da terra è una lettura da confermare).
-14. Quadro largo 46 e alto 55, passepartout compreso, a 10 dalla colonna alla sua destra (misure di Filippo). Altezza da terra stimata: centro a 160.
+14. Quadro largo 46 e alto 55, passepartout compreso, a 10 dalla colonna alla sua destra (misure di Filippo). Bordo basso a 128 da terra (Filippo).
+15. Il fianco sinistro del letto, guardandolo dai piedi, è a 141,5 dallo spigolo alla sinistra della sua parete; il letto è largo 170, quindi restano 130,5 a destra. Il fianco sinistro del cassettone è a 90 dall'angolo alla sua sinistra (misure di Filippo). Le placche accanto al letto seguono la sua posizione.
