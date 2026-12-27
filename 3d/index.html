@@ -88,6 +88,7 @@
   <div><button id="stanza" class="vetro tondo" aria-label="Stanza"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18c2 0 2-1.5 1.2-2.5s0-2.5 1.5-2.5H18c2 0 3-1 3-3 0-5-4-10-9-10z"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="10" r="1"/></svg></button><small>Stanza</small></div>
   <div><button id="vediPrese" class="vetro tondo" aria-label="Prese" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 9h.01M12 12h.01M12 15h.01"/></svg></button><small>Prese</small></div>
   <div><button id="vediInterruttori" class="vetro tondo" aria-label="Interruttori" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 8h6v8H9zM9 12h6"/></svg></button><small>Interruttori</small></div>
+  <div><button id="sera" class="vetro tondo" aria-label="Luci di sera" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z"/></svg></button><small>Sera</small></div>
 </div>
 <div id="bottom">
   <div id="hint"></div>
@@ -132,7 +133,7 @@ renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 const scene=new THREE.Scene(); scene.background=new THREE.Color('#1d2025');
 const camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.05,80);
-scene.add(new THREE.HemisphereLight('#ffffff','#8a7a66',1.6));
+const cielo=new THREE.HemisphereLight('#ffffff','#8a7a66',1.6);scene.add(cielo);
 const sun=new THREE.DirectionalLight('#fff3df',1.4); sun.position.set(-3,5,1.5); sun.target.position.set(3,0,3);
 sun.castShadow=false; scene.add(sun,sun.target);
 const key=new THREE.DirectionalLight('#ffffff',.7); key.position.set(4,7,5); key.target.position.set(2.8,0,3); key.castShadow=true;
@@ -142,12 +143,23 @@ const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.85,...o});
 const white=M('#e9e7e2'), teal=M('#3499ad'), wood=M('#5a2f1b',{roughness:.5}), cream=M('#e4d5ae'), trim=M('#8fb0ad'), gold=M('#b8903f',{metalness:.6,roughness:.4}),
   red=M('#b50f35'), velvet=M('#7b1f33',{roughness:1}), black=M('#161616',{roughness:.5}), frame=M('#f4f2ec'), glass=M('#bfe0f2',{transparent:true,opacity:.35,roughness:.1,emissive:'#9cc8e6',emissiveIntensity:.35});
 
-const muro=M('#a6a7a8',{emissive:'#c2c2c1'});
+const LUCI_NUOVE=false;
+const muro=M('#a6a7a8',{emissive:LUCI_NUOVE?'#c3c3c2':'#c2c2c1'});
+// i muri che guardano lungo x sono appena più scuri: così ogni spigolo si legge. spec/luci.md
+const muroLato=muro.clone();muroLato.emissive.set(LUCI_NUOVE?'#bababa':'#c2c2c1');
+// ombra morbida dove due superfici si incontrano (sempre allo stesso modo, di giorno e di sera)
+const ombraAngolo=(()=>{const v=document.createElement('canvas');v.width=4;v.height=64;const c=v.getContext('2d'),gr=c.createLinearGradient(0,0,0,64);
+  gr.addColorStop(0,'rgba(40,34,28,.30)');gr.addColorStop(.3,'rgba(40,34,28,.11)');gr.addColorStop(1,'rgba(40,34,28,0)');c.fillStyle=gr;c.fillRect(0,0,4,64);
+  return new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(v),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1})})();
+ombraAngolo.visible=LUCI_NUOVE;
+const ombreSoffitto=new THREE.Group();scene.add(ombreSoffitto);
 const porta=muro.clone();
 // porte: ogni anta gira sul suo cardine; i vani bui si vedono solo a porta aperta. spec/porte.md
 const porte={},anta=(k,o,c,a,ap=false)=>{o.userData.info=k;o.rotation.y=ap?a:c;(porte[k]??={aperta:ap,ante:[],vani:[]}).ante.push([o,c,a])};
 const vano=(k,x,z,ry,w,h)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,.9),new THREE.MeshBasicMaterial({color:'#24211d',side:THREE.BackSide}));m.position.set(x-Math.sin(ry)*.47,h/2+.002,z-Math.cos(ry)*.47);m.rotation.y=ry;m.visible=false;scene.add(m);porte[k].vani.push(m);return m};
 window.__porte3d=porte;
+// le lampade vere di casa: accese solo di sera (spec/luci.md)
+const lampada=(dove,x,y,z,forza,raggio)=>{const l=new THREE.PointLight('#ffd3a0',forza,raggio,1.5);l.position.set(x,y,z);l.userData.sera=true;l.visible=false;dove.add(l)};
 const rigato=(()=>{const v=document.createElement('canvas');v.width=256;v.height=8;const c=v.getContext('2d');for(let i=0;i<256;i+=32){const gr=c.createLinearGradient(i,0,i+32,0);gr.addColorStop(0,'rgba(190,205,208,.22)');gr.addColorStop(.5,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(170,188,192,.22)');c.fillStyle=gr;c.fillRect(i,0,32,8)}
   const t=new THREE.CanvasTexture(v);t.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,side:THREE.DoubleSide})})();
 // anta a vetri nel piano yz: telaio bianco da u0 a u1 (lungo z) e vetro al centro
@@ -182,7 +194,7 @@ const ORDER='AJIBLKCDEFGH';
 const shape=new THREE.Shape([...ORDER].map(k=>new THREE.Vector2(P[k][0],P[k][1])));
 const floor=new THREE.Mesh(new THREE.ShapeGeometry(shape),new THREE.MeshStandardMaterial({map:marble(),roughness:.35}));
 floor.rotation.x=Math.PI/2; floor.material.side=THREE.DoubleSide; floor.receiveShadow=true; scene.add(floor);
-const ceil=new THREE.Mesh(new THREE.ShapeGeometry(shape),M('#a6a7a8',{side:THREE.FrontSide,emissive:'#cfcfce'})); ceil.userData.muro=true; ceil.rotation.x=Math.PI/2; ceil.position.y=H; scene.add(ceil);
+const ceil=new THREE.Mesh(new THREE.ShapeGeometry(shape),M('#a6a7a8',{side:THREE.FrontSide,emissive:LUCI_NUOVE?'#c7c7c6':'#cfcfce'})); ceil.userData.muro=true; ceil.rotation.x=Math.PI/2; ceil.position.y=H; scene.add(ceil);
 
 // Vista dall'alto: ciò che sta addosso a una parete sparisce quando la si guarda da dietro
 const dietro=[], segna=p=>p.children.length, dietroParete=(p,da,f)=>p.children.slice(da).forEach(o=>(o===curtainsRef?o.children:[o]).forEach(c=>dietro.push([c,f])));
@@ -191,7 +203,18 @@ const EST=()=>camera.position.x>5.6, SUD=()=>camera.position.z>6.22, NORD=()=>ca
 // Pareti a faccia singola: viste da fuori spariscono, così si guarda dentro.
 function wall(a,b,y0,y1,mat=muro,from=0,to=null){const [x1,z1]=a,[x2,z2]=b,L=Math.hypot(x2-x1,z2-z1);to??=L;const ux=(x2-x1)/L,uz=(z2-z1)/L;
   const m=new THREE.Mesh(new THREE.PlaneGeometry(to-from,y1-y0),mat);const c=(from+to)/2;
-  m.position.set(x1+ux*c,(y0+y1)/2,z1+uz*c); m.rotation.y=Math.atan2(-uz,ux); m.receiveShadow=true; m.userData.muro=mat===muro; scene.add(m); return m;}
+  m.position.set(x1+ux*c,(y0+y1)/2,z1+uz*c); m.rotation.y=Math.atan2(-uz,ux); m.receiveShadow=true; m.userData.muro=mat===muro; scene.add(m);
+  if(mat===muro&&Math.abs(uz)>.7)m.material=muroLato;
+  // strisce d'ombra: il bordo scuro sta in alto nella texture (v=1); giro = dove va a finire
+  const striscia=(w,h,x,y,giro)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),ombraAngolo);o.position.set(x,y,.002);o.rotation.z=giro;o.userData.ombra=true;o.raycast=()=>{};m.add(o)};
+  const W2=(to-from)/2,H2=(y1-y0)/2,f=Math.min(.22,y1-y0);
+  if(y1===H){striscia(2*W2,f,0,H2-f/2,0);
+    const o=new THREE.Mesh(new THREE.PlaneGeometry(2*W2,.3),ombraAngolo),n=[-uz,ux];const e1=new THREE.Vector3(n[1],0,-n[0]),e2=new THREE.Vector3(-n[0],0,-n[1]);o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(e1,e2,new THREE.Vector3().crossVectors(e1,e2)));
+    o.position.set(x1+ux*c+n[0]*.15,H-.002,z1+uz*c+n[1]*.15);o.userData.ombra=true;o.raycast=()=>{};ombreSoffitto.add(o)}
+  if(y0===0)striscia(2*W2,.12,0,-H2+.06,Math.PI);
+  if(from===0)striscia(2*H2,.2,-W2+.1,0,Math.PI/2);
+  if(to===L)striscia(2*H2,.2,W2-.1,0,-Math.PI/2);
+  return m;}
 const W=(p,q,mat)=>wall(P[p],P[q],0,H,mat);
 W('A','J');W('J','I');W('I','B',teal);W('L','K');W('K','C');W('C','D');W('D','E');W('E','F');W('F','G');W('G','H');
 const _porta=segna(scene);
@@ -201,7 +224,7 @@ wall(BL[0],BL[1],0,H,muro,0,1.39);wall(BL[0],BL[1],2.12,H,muro,1.39,2.64);wall(B
 for(const z of [1.42,2.61]) box(.08,2.12,.07,porta,5.71,1.06,z);
 box(.08,.08,1.25,porta,5.71,2.08,2.015);
 for(const [z,s] of [[1.46,1],[2.57,-1]]){const hinge=new THREE.Group();hinge.position.set(5.70,0,z);anta('porta-salotto',hinge,0,-s*1.4,true);scene.add(hinge);
-  antaVetro(hinge,s*.002,s*.552,2.03);maniglie(hinge,s*.48,s);}
+  antaVetro(hinge,s*.002,s*.552,2.03);if(s===1)maniglie(hinge,s*.48,s);}
 
 dietroParete(scene,_porta,EST);
 const _fin=segna(scene);
@@ -214,10 +237,13 @@ box(.2,.04,Z1-Z0,porta,-.07,SILL,(Z0+Z1)/2);
 for(let i=0;i<20;i++) box(.09,.60,.05,M('#f1f1ec',{roughness:.4}),-.085,.47,(Z0+Z1)/2-.675+i*.07110);
 for(const y of [.21,.73]) box(.05,.05,1.40,M('#f1f1ec',{roughness:.4}),-.085,y,(Z0+Z1)/2);
 const ww=(Z1-Z0)/3;
+const fuori=M('#cfe0ea',{emissive:'#9fb6c6'});
 for(let n=0;n<3;n++){const za=Z0+n*ww;
-  box(.03,TOP-SILL,ww,M('#cfe0ea',{emissive:'#9fb6c6'}),-.05,(TOP+SILL)/2,za+ww/2).castShadow=false;   // luce di giorno
+  box(.03,TOP-SILL,ww,fuori,-.05,(TOP+SILL)/2,za+ww/2).castShadow=false;   // luce di giorno
   for(const z of [za+.03,za+ww/2,za+ww-.03]) box(.07,TOP-SILL,.06,porta,-.03,(TOP+SILL)/2,z);
-  for(const y of [SILL+.05,TOP-.03]) box(.07,.07,ww,porta,-.03,y,za+ww/2);}
+  for(const y of [SILL+.05,TOP-.03]) box(.07,.07,ww,porta,-.03,y,za+ww/2);
+  // maniglia sull'anta di destra (guardando la finestra), leva in giù, come nella foto; niente serratura
+  for(const [w,h,d,x,y] of [[.012,.075,.03,.011,1.36],[.026,.016,.016,.03,1.37],[.016,.12,.022,.045,1.32]])box(w,h,d,maniglia,x,y,za+ww/2-.022).userData.finestra=n+1}
 
 // Cassonetto sopra la finestra centrale e tende bianche (aperte circa 90 cm al centro, dalla foto)
 for(const s of [-1,1]) box(.05,H-TOP-.02,ww/2-.004,porta,.005,(H+TOP)/2,(Z0+Z1)/2+s*ww/4);
@@ -390,21 +416,25 @@ const ceil2=(()=>{const piano=(mat,y)=>{const m=new THREE.Mesh(new THREE.PlaneGe
  const buio=M('#2a2723',{roughness:1});
  {const g=new THREE.Group();scene.add(g);const da=scene.children.length-1;   // porta della cucina e del corridoio, aperte sul buio
   const [ca,cb]=PORTE.cucina,[ka,kb]=PORTE.corridoio;stipiti(g,ca,cb,X1,false);stipiti(g,ka,kb,ZD,true);
-  {const p=new THREE.Group(),l=cb-ca-.12;p.position.set(X1+.01,0,ca+.06);scene.add(p);anta('porta-cucina',p,0,1.5);
-   antaVetro(p,0,l,HP-.06,.1,.25,.11);
-   maniglie(p,l-.05,1);
+  {const p=new THREE.Group(),l=cb-ca-.12;p.position.set(X1+.01,0,cb-.06);scene.add(p);anta('porta-cucina',p,0,-1.5);
+   antaVetro(p,0,-l,HP-.06,.1,.25,.11);
+   maniglie(p,-(l-.05),-1);
    const q=vano('porta-cucina',X1,(ca+cb)/2,-Math.PI/2,cb-ca-.12,HP-.06);q.material.color.set('#cfc7b8');q.userData.sempre=true}
   stipiti(g,...PORTE.salotto,X0,false);dietroParete(scene,da,()=>camera.position.x>X1||camera.position.z>ZD);}
  {const [a,b]=PORTE.portone,g=cosa('portone',nord),m=(a+b)/2,w=b-a-.12;stipiti(g,a,b,ZA,true,2.3,M('#8a4a20',{roughness:.4}));
-  const da=g.children.length;B(g,w,2.24,.04,legno,m,1.12,ZA);B(g,.015,2.24,.05,nero,m-w*.12,1.12,ZA+.004);
-  B(g,.16,.14,.05,M('#77796f',{metalness:.6,roughness:.4}),m-w*.1,1.12,ZA+.04);B(g,.14,.025,.04,oro,m-w*.28,1.27,ZA+.04);B(g,.03,.8,.03,M('#6b6355',{metalness:.6}),m-w*.12,1.8,ZA+.035);C(g,.015,.015,.02,oro,m+w*.12,1.3,ZA+.03);
-  {const p=new THREE.Group(),x=m+w/2;p.position.set(x,0,ZA);for(const o of g.children.slice(da)){o.position.x-=x;o.position.z-=ZA;p.add(o)}g.add(p);anta('portone',p,0,1.45);vano('portone',m,ZA,0,w,2.24)}}
+  // due ante: la sinistra (stretta) resta ferma, si apre solo la destra
+  const sp=m-w*.12,dx=m+w/2;
+  B(g,sp-(m-w/2),2.24,.04,legno,(m-w/2+sp)/2,1.12,ZA);B(g,.015,2.24,.05,nero,sp,1.12,ZA+.004);
+  B(g,.14,.025,.04,oro,m-w*.28,1.27,ZA+.04);B(g,.03,.8,.03,M('#6b6355',{metalness:.6}),sp,1.8,ZA+.035);
+  {const p=new THREE.Group();p.position.set(dx,0,ZA);g.add(p);const o=-dx;
+   B(p,dx-sp,2.24,.04,legno,(sp+dx)/2+o,1.12,0);B(p,.16,.14,.05,M('#77796f',{metalness:.6,roughness:.4}),m-w*.02+o,1.12,.04);C(p,.015,.015,.02,oro,m+w*.12+o,1.3,.03);
+   anta('portone',p,0,1.45);vano('portone',(sp+dx)/2,ZA,0,dx-sp,2.24)}}
  {const g=cosa('citofono',nord),x=X0+1.43;B(g,.19,.24,.05,bianco,x,1.33,ZA+.025);B(g,.08,.055,.004,nero,x-.04,1.37,ZA+.052);B(g,.055,.2,.035,bianco,x+.05,1.33,ZA+.06)}
  // bauli e valigie nell'angolo, con cappello e lampada
  {const g=cosa('baule'),x=X0+.57,z=ZA+.27;B(g,.90,.46,.46,rosso,x+.05,.23,z);for(const d of [-.3,0,.3])B(g,.035,.47,.47,cuoio,x+.05+d,.23,z);
   B(g,.20,.84,.42,cuoio,X0+.13,.42,z);B(g,.55,.27,.38,bruno,x+.22,.60,z);C(g,.13,.11,.16,paglia,X0+.40,.54,z);for(let i=0;i<5;i++)B(g,.07,.05,.16,bianco,X0+.32+i*.04,.63,z);
   B(g,.62,.17,.36,nero,X0+.42,.93,z);B(g,.63,.02,.37,cuoio,X0+.42,1.02,z);C(g,.15,.15,.012,paglia,X0+.30,1.04,z);C(g,.075,.085,.08,paglia,X0+.30,1.09,z);
-  const l=C(g,.065,.05,.09,M('#fff6dd',{emissive:'#ffd98a',emissiveIntensity:1}),X0+.48,1.10,z);l.rotation.x=Math.PI/2;B(g,.2,.06,.14,legno,X0+.64,1.065,z)}
+  const l=C(g,.065,.05,.09,M('#fff6dd',{emissive:'#ffd98a',emissiveIntensity:1}),X0+.48,1.10,z);l.rotation.x=Math.PI/2;B(g,.2,.06,.14,legno,X0+.64,1.065,z);lampada(g,X0+.5,1.2,z+.12,2.2,3.5)}
  // quadri
  const quadro=(k,w,h,x,y,z,ry,dietroSe)=>{const g=cosa(k,dietroSe),f=quadroVero(k,w,h);f.position.set(x,y,z);f.rotation.y=ry;g.add(f);return g};
  quadro('quadro-nave',.80,.60,X0+.62,1.66,ZA,0,nord);
@@ -483,7 +513,7 @@ const ceil2=(()=>{const piano=(mat,y)=>{const m=new THREE.Mesh(new THREE.PlaneGe
   for(const [a,u,r] of [[.25,-.09,.4],[.29,-.04,1.9],[.27,0,3.1]]){const an=new THREE.Mesh(new THREE.TorusGeometry(.018,.004,8,16),argento);an.rotation.x=Math.PI/2;an.position.set(xa(a),.917,zc+u);o.add(an);B(o,.012,.006,.055,M('#8c7a4a',{metalness:.7}),xa(a+.025),.916,zc+u).rotation.y=r}
   C(o,.043,.043,.10,M('#7b4a8e',{roughness:.6}),xa(.12),.95,zc-.17);
   C(o,.055,.055,.012,nero,xa(.16),.906,zc+.28);C(o,.006,.006,.26,nero,xa(.16),1.04,zc+.28,8);C(o,.033,.055,.11,nero,xa(.16),1.22,zc+.28);
-  B(o,.04,.10,.065,nero,xa(.10),.95,zc+.12);const t=new THREE.Mesh(new THREE.SphereGeometry(.027,14,10),nero);t.position.set(xa(.10),1.03,zc+.12);o.add(t)}
+  lampada(o,xa(.2),1.15,zc+.28,.6,1.8);B(o,.04,.10,.065,nero,xa(.10),.95,zc+.12);const t=new THREE.Mesh(new THREE.SphereGeometry(.027,14,10),nero);t.position.set(xa(.10),1.03,zc+.12);o.add(t)}
  const quadro=(k,w,h,x,y,z,ry,dietroSe)=>{const o=cosa(k,dietroSe),q=quadroVero(k,w,h);q.position.set(x,y,z);q.rotation.y=ry;o.add(q)};
  quadro('quadro-fiori',.69,.58,CX,1.68,z0+1.025,-Math.PI/2,E);
  quadro('quadro-pescatori',.86,.655,X0,1.62,z0+.98,Math.PI/2,()=>camera.position.x<X0);
@@ -493,6 +523,7 @@ const ceil2=(()=>{const piano=(mat,y)=>{const m=new THREE.Mesh(new THREE.PlaneGe
  {const o=cosa('giacche',S),x=X0-.98,z=z1-.02;B(o,.72,.07,.03,M('#6b4a2a'),x,1.78,z);
   for(const [u,c,h] of [[-.23,'#76232a',.85],[0,'#1f2944',.95],[.23,'#8a8781',.90]]){const m=M(c,{roughness:.95}),q=C(o,.06,.15,h,m,x+u,1.76-h/2,z-.09,10);q.scale.z=.5;C(o,.012,.012,.07,metallo,x+u,1.77,z-.05,8).rotation.x=Math.PI/2}}
  {const o=cosa('termosifone-corridoio',S);for(let i=0;i<8;i++)B(o,.045,.88,.10,bianco,XN+.3225+i*.0579,.62,z1-.085);for(const y of [.23,1.01])B(o,.41,.05,.06,bianco,XN+.525,y,z1-.085)}
+ for(const [x,z] of [[X0+.74,z0+1.75],[X0-1.75,zr+.635]])lampada(scene,x,H-.35,z,4.5,4.5);
  // due lampade uguali, tre cubi ciascuna: nel tratto ingresso-bagno e in quello verso la camera
  for(const [cx,cz] of [[X0+.74,z0+1.75],[X0-1.75,zr+.635]]){const o=cosa('lampada-corridoio',()=>true),buio=M('#8f8b83');
    for(const [dx,dz,h] of [[-.062,-.06,.16],[.062,-.02,.13],[-.045,.065,.12]]){const x=cx+dx,z=cz+dz;B(o,.115,h,.115,bianco,x,H-h/2,z);B(o,.085,.004,.085,buio,x,H-h-.002,z);C(o,.025,.025,.006,M('#fff6dd',{emissive:'#ffe2a8',emissiveIntensity:.9}),x,H-h-.005,z)}}
@@ -602,7 +633,7 @@ etichetta(furniture,_spec,'specchio');dietroParete(furniture,_spec,SUD);
 {const g=new THREE.Group();g.position.set(3.75,0,4.95);g.userData.info='lampadario';furniture.add(g);
  const ring=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.13,40,1,true),M('#d9b765',{metalness:.5,roughness:.35,side:THREE.DoubleSide,emissive:'#6b5220'}));ring.scale.z=.55;ring.position.y=1.95;g.add(ring);
  for(const x of [-.12,.12])cyl(.003,.003,.99,black,x,2.5,0,g,6);box(.35,.02,.09,gold,0,2.99,0,g);
- const l=new THREE.PointLight('#ffd9a0',1.5,4,1.5);l.position.y=1.9;g.add(l);}
+ const l=new THREE.PointLight('#ffd9a0',1.5,4,1.5);l.position.y=1.9;l.userData.lampadario=true;g.add(l);}
 const _vet=segna(furniture);
 // Libreria a vetrina antica in noce sulla parete D-E, con il veliero (dalla foto)
 {const vet=piece('vetrina',5.49,5.1),g=new THREE.Group();g.scale.z=1.24/1.18;vet.add(g);   // larga 124, a 56 dall'angolo a sinistra e 50 da quello a destra
@@ -702,7 +733,7 @@ etichetta(furniture,_split,'split');dietroParete(furniture,_vet,EST);
  const v=document.createElement('canvas');v.width=512;v.height=128;const k=v.getContext('2d');k.fillStyle='#d9b46a';k.fillRect(0,0,512,128);let s=3;const r=()=>(s=(s*16807)%2147483647)/2147483647;
  for(let i=0;i<26;i++){const x=r()*512,y=r()*128;k.fillStyle='#f3dfb066';for(let j=0;j<6;j++){k.beginPath();k.ellipse(x+Math.cos(j)*9,y+Math.sin(j)*9,8,4,j,0,7);k.fill()}}
  const t=new THREE.CanvasTexture(v);t.colorSpace=THREE.SRGBColorSpace;
- const shade=new THREE.Mesh(new THREE.CylinderGeometry(.155,.165,.19,32,1,true),M('#ffffff',{map:t,side:THREE.DoubleSide,emissive:'#4a3818'}));shade.position.set(-.06,.82,-.08);g.add(shade);
+ const shade=new THREE.Mesh(new THREE.CylinderGeometry(.155,.165,.19,32,1,true),M('#ffffff',{map:t,side:THREE.DoubleSide,emissive:'#4a3818'}));shade.position.set(-.06,.82,-.08);g.add(shade);lampada(g,-.06,.86,-.08,2.4,3.8);
  for(const y of [.725,.915]){const o=new THREE.Mesh(new THREE.TorusGeometry(y<.8?.165:.155,.005,6,32),M('#3b2a1a'));o.rotation.x=Math.PI/2;o.position.set(-.06,y,-.08);g.add(o)}
  cyl(.07,.085,.02,ottone,-.06,.498,-.08,g);cyl(.012,.018,.44,ottone,-.06,.72,-.08,g,10);for(const d of [-.06,.06])cyl(.008,.008,.12,ottone,-.06+d/2,.68,-.08,g,8).rotation.z=Math.PI/2;cyl(.02,.02,.03,ottone,-.06,.96,-.08,g,10);
  // zebra e giraffa di zucca
@@ -1099,16 +1130,32 @@ const ICONE={'[data-v=alto]':['Panoramica','<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-
 '#fatto':['Fatto','<path d="M5 12.5l4.5 4.5L19 7"/>']};
 for(const [sel,[nome,d]] of Object.entries(ICONE)){const b=document.querySelector(sel),x=b.matches('.chiudi,#togli');b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`+(x?'':`<span>${b.textContent.trim()||nome}</span>`);if(x)b.setAttribute('aria-label',nome)}}
 
+// Giorno o Sera: di sera resta solo la luce delle lampade, le finestre sono buie
+let diSera=false;
+function luce(sera){diSera=sera;
+  cielo.intensity=sera?.42:1.6;cielo.color.set(sera?'#ffe4c4':'#ffffff');sun.intensity=sera?0:1.4;key.intensity=sera?.12:.7;
+  for(const [m,g,s] of [[muro,'#b7b7b6','#4b463f'],[muroLato,'#ababab','#3f3a34'],[ceil.material,'#bbbbba','#46423c'],[porta,null,'#4b463f']]){m.userData.giorno??=m.emissive.getHex();m.emissive.set(sera?s:m.userData.giorno)}
+  fuori.color.set(sera?'#1a2438':'#cfe0ea');fuori.emissive.set(sera?'#0b1220':'#9fb6c6');
+  scene.traverse(o=>{if(o.userData.sera)o.visible=sera;if(o.userData.sempre)o.material.color.set(sera?'#2b2720':'#cfc7b8');if(o.userData.lampadario)o.intensity=sera?5:1.5;
+    const m=o.isMesh&&o.material;if(m&&m.isMeshBasicMaterial&&m.map&&o.material!==ombraAngolo){m.userData.giorno??=m.color.getHex();m.color.set(m.userData.giorno);if(sera)m.color.multiplyScalar(m.transparent?.3:.45)}
+    // anche coperchi, maniglie e placche si schiariscono da sé di giorno: di sera molto meno
+    else if(m&&m.emissive&&![muro,muroLato,ceil.material,porta].includes(m)){const e=m.userData.giorno??=m.emissive.getHex(),c=new THREE.Color(e);if(Math.max(c.r,c.g,c.b)-Math.min(c.r,c.g,c.b)<.02&&c.r>.02){m.emissive.set(e);if(sera)m.emissive.multiplyScalar(.15)}}});
+  $('sera').classList.toggle('on',sera);$('sera').setAttribute('aria-pressed',sera)}
+$('sera').onclick=()=>{luce(!diSera);try{localStorage.setItem('casa.luce',diSera?'sera':'giorno')}catch{}};
+window.__luce=luce;
+$('sera').parentElement.hidden=!LUCI_NUOVE;
+try{luce(localStorage.getItem('casa.luce')==='sera')}catch{luce(false)}
+
 // ogni stanza ha la sua Panoramica: lì l'altra non si vede
-const altra=[...scene.children.filter(o=>o!==furniture&&!o.isLight&&!o.target),...furniture.children].filter(o=>{const b=new THREE.Box3().setFromObject(o);if(b.isEmpty())return false;const c=b.getCenter(new THREE.Vector3());
+const altra=[...scene.children.filter(o=>o!==furniture&&o!==ombreSoffitto&&!o.isLight&&!o.target),...furniture.children].filter(o=>{const b=new THREE.Box3().setFromObject(o);if(b.isEmpty())return false;const c=b.getCenter(new THREE.Vector3());
   return (o.userData.stanza||(/^imp-cor/.test(o.userData.info)?'corridoio':c.x>5.76?'ingresso':'salotto'))!==STANZA});
 function separa(){for(const o of altra){if(view==='alto'){o.userData.era??=o.visible;o.visible=false}else if(o.userData.era!==undefined){o.visible=o.userData.era;delete o.userData.era}}}
 if(STANZA!=='salotto'){document.title=(STANZA==='ingresso'?'Ingresso':'Corridoio')+' in 3D';for(const id of ['siedi'])$(id).hidden=true;for(const id of ['colore','tende'])$(id).closest('.voce').hidden=true}
 const clock=new THREE.Clock();applicaImp();setView(imp.vista);try{localStorage.removeItem(CHIAVE+'.ora')}catch{}
 {const n=leggi('.scelta',''),d=leggi('.salvate',{})[n];applica(d||null);elenco(d?n:'');sospeso(false)}document.getElementById('msg').remove();
 renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);
-  if(view==='alto'){ceil.visible=ceil2.visible=ceil3.visible=false;orbit.update()}
-  else{ceil.visible=ceil2.visible=ceil3.visible=true;const f=(keys.w||keys.arrowup||0)-(keys.s||keys.arrowdown||0)+joy.y,s=(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0)+joy.x;
+  if(view==='alto'){ceil.visible=ceil2.visible=ceil3.visible=ombreSoffitto.visible=false;orbit.update()}
+  else{ceil.visible=ceil2.visible=ceil3.visible=ombreSoffitto.visible=true;const f=(keys.w||keys.arrowup||0)-(keys.s||keys.arrowdown||0)+joy.y,s=(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0)+joy.x;
     if(seduto&&(f||s)){const a=yaw,x=eye.x,z=eye.z,j={...joy};setView('dentro');Object.assign(joy,j);yaw=a;eye.set(x,imp.occhi,z)}
     const fx=-Math.sin(yaw),fz=-Math.cos(yaw),x=eye.x+(fx*f-fz*s)*1.4*imp.passo*dt,z=eye.z+(fz*f+fx*s)*1.4*imp.passo*dt;if(inside(x,z)){eye.x=x;eye.z=z}
     const m=Math.hypot(vista.x,vista.y);guarda(vista.x*m*1.3*imp.sguardo*dt,vista.y*m*.9*imp.sguardo*(imp.inverti?-1:1)*dt);

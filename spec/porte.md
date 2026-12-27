@@ -8,3 +8,6 @@
 6. Maniglie e serrature sono argento opaco (portone escluso), su tutte e due le facce. La porta della cucina è a vetro rigato, a un'anta.
 7. Lati come nelle foto, guardando la porta dal corridoio: studio e bagno maniglia a sinistra, sgabuzzino a sinistra, camera a destra; nella porta a vetri del corridoio solo l'anta ovest ha la maniglia.
 8. I vetri rigati di salotto, corridoio e cucina sono trasparenti: si vede attraverso.
+9. Guardando dall'ingresso: cucina maniglia a sinistra; salotto e porta a vetri del corridoio hanno maniglia e serratura solo sull'anta destra, su tutte e due le facce.
+10. Del portone si apre solo l'anta destra (guardando dall'ingresso).
+11. Ognuna delle tre finestre del salotto ha la maniglia argento sull'anta destra (guardandola), a circa 135 cm da terra, senza serratura.
