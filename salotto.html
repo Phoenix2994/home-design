@@ -1487,9 +1487,9 @@ let soffittoCucina;
    for(let i=0;i<42;i++){const a=r()*7,d=.06+r()*.13,giu=scende?r()*.34:r()*.16,f=Sf(g,.03,i%3?verde:verdeC,Math.cos(a)*d,py+.1-giu,Math.sin(a)*d,scende?.8:.45,.2,scende?1.2:2.1);f.rotation.set(.5+r()*.8,-a+PI/2,0,'YXZ')}}
   // --- TV sul muro dell'ingresso, orologi sopra la porta, tela della baia
   {const g=cosaK('tv-cucina',13),o=new THREE.Group();o.position.set(...q(61.5,382,128));o.rotation.set(.08,PI/2,0,'YXZ');g.add(o);R(o,.74,.44,.045,.008,nero,0,0,0);R(o,.71,.41,.004,.001,lucido,0,.008,.0235);asta(g,[61.5,388,130],[61.5,383,130],.02,nero)}
-  {const g=cosaK('orologi',13),xs=[141,170,199],ferro=M('#1c1a19',{roughness:.5,metalness:.5});asta(g,[141,386,262],[199,386,262],.008,ferro);
-   for(const x of xs){const p=q(x,385,250);Cy(g,.115,.115,.04,ferro,...p,24,PI/2,0,PI/2);const d=q(x,382.6,250);Cy(g,.092,.092,.004,M('#efe6cd'),...d,24,PI/2,0,PI/2);
-     asta(g,[x,382,250],[x+4,382,254],.003,ferro);asta(g,[x,382,250],[x-1,382,243],.0045,ferro);asta(g,[x,385,262],[x,385,258],.006,ferro)}}
+  {const g=cosaK('orologi',13),xs=[142,170,198],ferro=M('#1c1a19',{roughness:.5,metalness:.5});asta(g,[142,386,258.5],[198,386,258.5],.008,ferro);
+   for(const x of xs){const p=q(x,385,246.5);Cy(g,.115,.115,.04,ferro,...p,24,PI/2,0,PI/2);const d=q(x,382.6,246.5);Cy(g,.092,.092,.004,M('#efe6cd'),...d,24,PI/2,0,PI/2);
+     asta(g,[x,382,246.5],[x+4,382,250.5],.003,ferro);asta(g,[x,382,246.5],[x-1,382,239.5],.0045,ferro);asta(g,[x,385,258.5],[x,385,255],.006,ferro)}}
   {const g=cosaK('tela-baia',0),t=tela(512,340,(c,r)=>{const f=c.createLinearGradient(0,0,0,340);f.addColorStop(0,'#b9b4ae');f.addColorStop(.62,'#d2cdc5');f.addColorStop(.63,'#8d8984');f.addColorStop(1,'#6f6b66');c.fillStyle=f;c.fillRect(0,0,512,340);
      for(const [x,w,h,col] of [[300,190,120,'#77736f'],[420,150,95,'#8d8984'],[70,110,150,'#3f3c39'],[250,70,60,'#a29d97']]){c.fillStyle=col;c.beginPath();c.moveTo(x-w/2,214);c.bezierCurveTo(x-w/2,214-h,x-w/6,214-h*1.15,x,214-h);c.bezierCurveTo(x+w/3,214-h*.85,x+w/2,214-h*.5,x+w/2,214);c.fill()}
      for(let i=0;i<500;i++){c.globalAlpha=.12;c.fillStyle=r()<.5?'#fff':'#333';c.fillRect(r()*512,216+r()*124,6+r()*22,1)}c.globalAlpha=1});
@@ -1506,7 +1506,7 @@ let soffittoCucina;
  // prese e interruttori (misure di Filippo); quelle nascoste dietro gli elettrodomestici hanno una posizione indicativa
  const placca=(k,tipo,i,t,h,moduli,w)=>{const q=su(i,t);posaImpianto(k,tipo,q.x,q.z,q.giro,h,moduli,dietro(i),w)};
  placca('imp-cuc-porta','interruttore',13,124.5,1.3,['tasto','presa','tappo']);
- placca('imp-cuc-gatto','presa',13,220,.34,['tappo','presa','tappo']);
+ placca('imp-cuc-gatto','presa',13,220,.265,['tappo','presa','tappo']);
  placca('imp-cuc-lavello','presa',6,151.75,1.115,['presa','schuko',null,'presa'],.145);
  placca('imp-cuc-microonde','presa',9,60.5,1.33,['presa','schuko',null]);
  placca('imp-cuc-frigo','presa',1,211,.3,['tappo','presa','tappo']);
@@ -1784,7 +1784,7 @@ const INFO={
   'sedia-cucina':['Sedia con seduta di paglia',{'Misure':'stimata dal video'}],
   'pianta-appesa':['Pianta appesa nel macramè',{'Posizione':'stimata dal video'}],
   'tv-cucina':['TV della cucina',{'Modello':'LG 32LM6370, 32 pollici','Misure':'circa 74 × 44 cm','Da terra':'106 cm','Dove':'a 24,5 cm dallo stipite della porta'}],
-  'orologi':['Tre orologi sopra la porta',{'Misure':'stimata dal video'}],
+  'orologi':['Tre orologi sopra la porta',{'Larghezza totale':'circa 79 cm','Da terra':'235 cm','Dove':'centrati sulla porta'}],
   'tela-baia':['Tela con i faraglioni',{'Misure':'circa 100 x 66, stimata dal video'}],
   'distributore-gatto':['Distributore di crocchette',{'Posizione':'stimata dal video'}],
   'ciotole-gatto':['Ciotole del gatto',{'Posizione':'stimata dal video'}],
@@ -1846,7 +1846,7 @@ const INFO={
   'lampada-specchio':['Luce dello specchio',{'Forma':'barra cromata'}],
   'lampada-tavolino':['Abat-jour',{'Dove':'sul tavolino del bagno'}],
   'imp-cuc-porta':['Interruttore e presa',{'Tasti':'uno','Ingressi':'uno a 3 fori','Dove':'a 5,5 cm dalla porta d’ingresso','Da terra':'130 cm'}],
-  'imp-cuc-gatto':['Presa del distributore del gatto',{'Ingressi':'uno a 3 fori','Dove':'a 10 cm dall’angolo, sotto la TV','Da terra':'circa 34 cm (stimata dal video)'}],
+  'imp-cuc-gatto':['Presa del distributore del gatto',{'Ingressi':'uno a 3 fori','Dove':'a 10 cm dall’angolo, sotto la TV','Da terra':'26,5 cm'}],
   'imp-cuc-lavello':['Prese accanto al lavello',{'Ingressi':'due a 3 fori e una Schuko al centro','Dove':'a 94 cm dal gradino di 18 cm','Da terra':'111,5 cm, 23 sopra il piano'}],
   'imp-cuc-microonde':['Prese dietro il microonde',{'Ingressi':'una a 3 fori e una Schuko','Dove':'a 4 cm dal quadro elettrico','Da terra':'133 cm, 23 sopra il piano'}],
   'imp-cuc-frigo':['Presa dietro il frigo',{'Dove':'posizione indicativa, nascosta','Da terra':'circa 30 cm (stimata)'}],
