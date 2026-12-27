@@ -5,3 +5,6 @@
 3. Ci sono armadio, letto, baule, gong sul tavolino, cassettone con specchiera, poltrona, termosifone, tre finestre con tende e mobile sotto, quadro.
 4. Le tre lampade si accendono e si spengono.
 5. La camera è una voce a parte (salotto.html#camera).
+6. Ci sono anche telescopio, stiracamicie, servomuto e l’oggetto pieghevole di legno accanto alla poltrona.
+7. Prese e interruttori visti nel video: tra armadio e porta, ai due lati del letto, a sinistra della poltrona e a destra della finestra. La scheda dice che la posizione è stimata.
+8. Gli oggetti sono modellati sui video (modanature, maniglie, pieghe); nel modello non ci sono foto né persone: stoffe, legni e quadro sono disegnati dal codice. La camera sta entro 70.000 triangoli.
