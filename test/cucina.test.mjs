@@ -17,7 +17,7 @@ check('1 si gira attorno al muretto fino al forno',await pg.evaluate(()=>{const 
 for(const k of ['portafinestra-cucina','finestra-cucina','porta-tenda','muretto-cucina','termosifone-cucina','lampada-cucina'])check('5 c’è '+k,await pg.evaluate(k=>{let n=0;__t.scene.traverse(o=>{if(o.userData.info===k)n++});return n>0},k));
 const f=await b('portafinestra-cucina');check('1 portafinestra 135 a 22 da B',vicino(f[1][2]-f[0][2],135,1)&&vicino(f[0][2]-P[1][1]*100,22,1),JSON.stringify(f));
 check('7 portafinestra alta 262',vicino(f[1][1],262));
-const w=await b('finestra-cucina');check('7 finestra da 122 a 267, fino a C',vicino(w[1][1],267)&&vicino(w[0][1],122,3.2)&&vicino(w[1][2]-P[2][1]*100,85,1),JSON.stringify(w));
+const w=await b('finestra-cucina');check('7 finestra da 120,5 a 265,5, fino a C',vicino(w[1][1],265.5)&&vicino(w[0][1],120.5,3.2)&&vicino(w[1][2]-P[2][1]*100,85,1),JSON.stringify(w));
 const d=await pg.evaluate(()=>{const {THREE,scene}=__t;let g;scene.traverse(o=>{if(o.userData.info==='porta-tenda'&&!g)g=o});const q=g.children.filter(c=>c.geometry.parameters.height===2.12||c.geometry.parameters.width===.735).map(c=>new THREE.Box3().setFromObject(c));return [Math.min(...q.map(v=>v.min.x)),Math.max(...q.map(v=>v.max.x))].map(v=>(v-__cucina[0][0])*100)});
 check('7 dispensa 73,5 a 256 da A',vicino(d[0],256)&&vicino(d[1]-d[0],73.5),d.join(' '));
 const pc=await b('piano-cottura');check('8 cottura 74 x 51',vicino(pc[1][2]-pc[0][2],51,1)&&vicino(pc[1][0]-pc[0][0],74,1),JSON.stringify(pc));
