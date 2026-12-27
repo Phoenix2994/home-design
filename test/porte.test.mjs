@@ -17,7 +17,7 @@ check('1 scheda con Apri',JSON.stringify(await testo())===JSON.stringify(['Porto
 await pg.reload();await pg.waitForFunction('window.__t',{timeout:60000});await wait(1500);
 const premi=async k=>{await pg.evaluate(k=>{const q=__porte3d[k];q.aperta=!q.aperta},k);await wait(1800)};
 for(const k of Object.keys(prima)){await premi(k);const d=(await q())[k];check('1 gira '+k,JSON.stringify(d[2])!==JSON.stringify(prima[k][2]),JSON.stringify([prima[k][2],d[2]]))}
-const aperte=await q();check('3 buio dietro la camera aperta',aperte['porta-camera'][1]);
+const aperte=await q();check('3 dietro la porta della camera non c’è più il buio: c’è la camera',!aperte['porta-camera'][1]);
 // ora salotto e vetri sono chiuse
 check('4 salotto chiusa',!await dentro(5.7,2));check('4 vetri chiusa',!await dentro(6.5,3.88));
 await premi('porta-salotto');await premi('porta-vetri');check('4 salotto riaperta',await dentro(5.7,2));check('4 vetri riaperta',await dentro(6.5,3.88));
