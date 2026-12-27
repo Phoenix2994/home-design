@@ -11,7 +11,7 @@ const uguale=(k,a,b)=>check('2 porta '+k,!!porte[k]&&vicino(porte[k][0],a)&&vici
 uguale('salotto',za+1.38,za+2.63);uguale('cucina',za+1.21,za+2.15);uguale('corridoio',x1-2.73,x1-1.49);uguale('portone',x0+1.62,x1-.01);
 const dentro=(x,z)=>pg.evaluate(([x,z])=>!!window.__inside?.(x,z),[x,z]);
 check('3 nell’ingresso',await dentro(7,2));check('3 attraverso la porta',await dentro(5.78,2.0));check('3 non attraverso il muro',!await dentro(5.78,.8));
-check('3 non oltre i muri',!await dentro(x1+.2,2)&&!await dentro(8,zd+.2));
+check('3 non oltre i muri',!await dentro(x1+.05,2.4)&&!await dentro(x1+.05,1)&&!await dentro(8,zd+.2));
 for(const k of ['baule','cassapanca','specchio-ingresso','albero-gatto','cuccia','termosifone-ingresso','portone','citofono','quadro-nave','quadro-giardino','quadro-citta'])check('4 c’è '+k,!!await box(k));
 const b=await box('baule');check('4 bauli in A',!!b&&b.x[0]<x0+.2&&b.z[0]<za+.1,JSON.stringify(b));
 const solo=k=>pg.evaluate(k=>{const {THREE,scene}=__t;scene.updateMatrixWorld();const b=new THREE.Box3();scene.traverse(o=>{if(o.userData.info===k)o.children.forEach(m=>m.isMesh&&b.expandByObject(m))});return {x:[b.min.x,b.max.x],y:[b.min.y,b.max.y],z:[b.min.z,b.max.z]}},k);

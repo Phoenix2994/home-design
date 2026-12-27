@@ -1,0 +1,26 @@
+// spec: ../spec/cucina.md
+import {apri,wait} from './comune.mjs';
+const {pg,check,view,done}=await apri();
+await pg.evaluate(()=>location.hash='#cucina');await pg.reload();await pg.waitForFunction('window.__t',{timeout:60000});await wait(1500);
+const P=await pg.evaluate(()=>__cucina),lato=i=>{const a=P[i],b=P[(i+1)%P.length];return Math.hypot(b[0]-a[0],b[1]-a[1])*100};
+[388,259,16,85,87,40,253,18,63,109,20,21,20,236].forEach((cm,i)=>check('1 lato '+i+' = '+cm,Math.abs(lato(i)-cm)<=1.1,lato(i).toFixed(1)));
+check('2 stipite a 19 dalla colonna',await pg.evaluate(()=>Math.abs(__cucina[13][1]-__porte.cucina[1]-.19)<.006));
+const passa=()=>pg.evaluate(()=>{const z=(__porte.cucina[0]+__porte.cucina[1])/2,x=__cucina[0][0];return [-.4,-.2,-.1,0,.1,.2,.4,.8].every(d=>__inside(x+d,z))});
+check('2 porta chiusa: non si passa',!await passa());
+await pg.evaluate(()=>{__porte3d['porta-cucina'].aperta=true});check('2 porta aperta: si passa',await passa());await pg.evaluate(()=>{__porte3d['porta-cucina'].aperta=false});
+const b=k=>pg.evaluate(k=>{const {THREE,scene}=__t;scene.updateMatrixWorld();let g=scene.getObjectByName(k);if(!g)scene.traverse(o=>{if(!g&&o.userData.info===k)g=o});const q=new THREE.Box3().setFromObject(g);return [q.min,q.max].map(v=>v.toArray().map(n=>n*100))},k);
+const x0=P[0][0]*100,vicino=(a,b,t=.6)=>Math.abs(a-b)<=t;
+const m=await b('marmo-muretto');check('4 marmo 80 x 30 x 3 a 110',vicino(m[1][0]-m[0][0],80)&&vicino(m[1][2]-m[0][2],30)&&vicino(m[1][1],110)&&vicino(m[1][1]-m[0][1],3)&&vicino(m[0][0]-x0,20),JSON.stringify(m));
+const t=await b('termosifone-cucina');check('4 termosifone 63, a 5 dal muro, alto 105',vicino(t[1][0]-t[0][0],63,1.5)&&vicino(t[0][0]-x0,5,1)&&vicino(t[1][1],105,1),JSON.stringify(t));
+check('4 il muretto non si attraversa',await pg.evaluate(()=>{const [x]=__cucina[0],z=__cucina[13][1];return [.3,.6,.9].every(d=>!__inside(x+d,z))}));
+check('1 si gira attorno al muretto fino al forno',await pg.evaluate(()=>{const [x]=__cucina[0],z=__cucina[13][1];for(let u=-.9;u<1;u+=.1)if(!__inside(x+1.4,z+u))return false;for(let d=1.4;d>.2;d-=.1)if(!__inside(x+d,z+.7))return false;return true}));
+for(const k of ['portafinestra-cucina','finestra-cucina','porta-tenda','muretto-cucina','termosifone-cucina','lampada-cucina'])check('5 c’è '+k,await pg.evaluate(k=>{let n=0;__t.scene.traverse(o=>{if(o.userData.info===k)n++});return n>0},k));
+const f=await b('portafinestra-cucina');check('1 portafinestra 135 a 22 da B',vicino(f[1][2]-f[0][2],135,1)&&vicino(f[0][2]-P[1][1]*100,22,1),JSON.stringify(f));
+check('7 portafinestra alta 262',vicino(f[1][1],262));
+const w=await b('finestra-cucina');check('7 finestra da 122 a 267, fino a C',vicino(w[1][1],267)&&vicino(w[0][1],122,3.2)&&vicino(w[1][2]-P[2][1]*100,85,1),JSON.stringify(w));
+const d=await pg.evaluate(()=>{const {THREE,scene}=__t;let g;scene.traverse(o=>{if(o.userData.info==='porta-tenda'&&!g)g=o});const q=g.children.filter(c=>c.geometry.parameters.height===2.12||c.geometry.parameters.width===.735).map(c=>new THREE.Box3().setFromObject(c));return [Math.min(...q.map(v=>v.min.x)),Math.max(...q.map(v=>v.max.x))].map(v=>(v-__cucina[0][0])*100)});
+check('7 dispensa 73,5 a 256 da A',vicino(d[0],256)&&vicino(d[1]-d[0],73.5),d.join(' '));
+check('6 titolo',await pg.title()==='Cucina in 3D',await pg.title());
+check('6 triangoli',await pg.evaluate(()=>{let t=0;__t.scene.traverse(o=>{if(!o.isMesh)return;let p=o;while(p&&p.userData.stanza!=='cucina')p=p.parent;if(p)t+=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3});return t>500&&t<50000}));
+await view('alto');check('6 Panoramica: soffitto e trave spariscono',await pg.evaluate(()=>{for(let p=__t.scene.getObjectByName('trave-cucina');p;p=p.parent)if(!p.visible)return true;return false}));
+await done();
