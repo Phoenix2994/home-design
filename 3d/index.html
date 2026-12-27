@@ -1143,7 +1143,7 @@ let soffittoBagno;
  const su=(i,t,d=0)=>{const a=P_[i],b=P_[(i+1)%P_.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]),x=(b[0]-a[0])/L,z=(b[1]-a[1])/L;return {x:a[0]+x*t/100-z*d/100,z:a[1]+z*t/100+x*d/100,giro:Math.atan2(-z,x)}};
  const dietro=i=>()=>{const a=su(i,0,0),b=su(i,0,100);return (camera.position.x-a.x)*(b.x-a.x)+(camera.position.z-a.z)*(b.z-a.z)<0};
  const posa=(nome,i,t,d)=>{const q=su(i,t,d);return piece(nome,q.x,q.z,q.giro)};
- const cosa=(k,i,t,d)=>{const q=su(i,t,d),g=new THREE.Group();g.position.set(q.x,0,q.z);g.rotation.y=q.giro;g.userData.info=k;const da=furniture.children.length;furniture.add(g);dietroParete(furniture,da,dietro(i));return g};
+ const cosa=(k,i,t,d)=>{const q=su(i,t,d),g=new THREE.Group();g.position.set(q.x,0,q.z);g.rotation.y=q.giro;g.userData.info=k;const da=furniture.children.length;furniture.add(g);if(/^(quadro|specchio)/.test(k))dietroParete(furniture,da,dietro(i));return g};
  const placca=(k,tipo,i,t,h,moduli)=>{const q=su(i,t,0);posaImpianto(k,tipo,q.x,q.z,q.giro,h,moduli,dietro(i))};
  // gres effetto legno scuro a doghe lungo il bagno, 20 x 120
  const doghe=(basi,fuga)=>tela(1024,1024,(g,r)=>{for(let c=0;c<8;c++){const sf=r()*512,due=[0,1].map(()=>basi[Math.floor(r()*basi.length)]);
@@ -1157,7 +1157,7 @@ let soffittoBagno;
  // muri bianchi con il vuoto della porta; sopra, i mattoncini rossi 7,5 x 15 fino a 1,50 e nella doccia le doghe fino a 2,15
  const lungo=i=>Math.hypot(P_[(i+1)%13][0]-P_[i][0],P_[(i+1)%13][1]-P_[i][1]);
  const rosso=tela(512,512,(g,r)=>{g.fillStyle='#cdbfae';g.fillRect(0,0,512,512);for(let j=0;j<8;j++)for(let k=-1;k<4;k++){const x=k*128+(j%2)*64,y=j*64,t=Math.floor(r()*4);if(k===3&&j%2)continue;
-   for(const dx of j%2&&k===-1?[0,512]:[0]){g.fillStyle=['#8f3527','#9c3d2d','#85301f','#a24634'][t];g.fillRect(x+dx+2.5,y+2.5,123,59);g.globalAlpha=.16;g.fillStyle=t%2?'#d0705a':'#5a1a10';for(let n=0;n<4;n++){g.beginPath();g.ellipse(x+dx+20+n*28,y+18+((n*37+t*11)%26),16,7,.3*n,0,7);g.fill()}g.globalAlpha=1}}},[1,1]);
+   for(const dx of j%2&&k===-1?[0,512]:[0]){g.fillStyle=['#9a3d2c','#a64634','#8f3727','#ad503b'][t];g.fillRect(x+dx+2.5,y+2.5,123,59);g.globalAlpha=.16;g.fillStyle=t%2?'#d0705a':'#5a1a10';for(let n=0;n<4;n++){g.beginPath();g.ellipse(x+dx+20+n*28,y+18+((n*37+t*11)%26),16,7,.3*n,0,7);g.fill()}g.globalAlpha=1}}},[1,1]);
  const legnoDoccia=doghe(['#6e5844','#75604b','#66513e','#7c6650'],'#4a3a2c');legnoDoccia.rotation=Math.PI/2;
  const rivesti=(i,da,al,alto,mappa,pu,pv,m0={})=>{const w=al-da,t=mappa.clone();t.needsUpdate=true;t.repeat.set(1,1);t.rotation=0;const geo=new THREE.PlaneGeometry(w,alto),uv=geo.attributes.uv,q=su(i,(da+al)*50,.45);
    for(let n=0;n<uv.count;n++){const x=(da+uv.getX(n)*w)/pu,y=uv.getY(n)*alto/pv;m0.gira?uv.setXY(n,y,x):uv.setXY(n,x,y)}
