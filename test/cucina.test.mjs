@@ -32,7 +32,13 @@ const mw=await b('microonde');check('8 microonde sul piano del forno a 110',vici
 const pm=await b('pensile-microonde');check('9 pensile grigio da 165,5 a 213,5',vicino(pm[0][1],165.5,1)&&vicino(pm[1][1],213.5,1),JSON.stringify(pm));
 const pa=await b('pensile-angolo');check('9 pensile d’angolo da 144,5, alto 72',vicino(pa[0][1],144.5,1)&&vicino(pa[1][1],216.5,1),JSON.stringify(pa));
 const tr=await b('trave-cucina');check('14 trave a 240, larga 10, a filo della colonna verso la porta',vicino(tr[0][2],P[12][1]*100)&&vicino(tr[0][1],240)&&vicino(tr[1][2]-tr[0][2],10),JSON.stringify(tr));
+const imp=await pg.evaluate(()=>{const {THREE,scene}=__t,o={};scene.updateMatrixWorld();scene.traverse(g=>{const k=g.userData.info;if(!/^imp-cuc|^quadro-el/.test(k)||o[k])return;const q=new THREE.Box3();g.children.forEach(m=>m.isMesh&&q.expandByObject(m));o[k]=[q.min,q.max].map(v=>v.toArray().map(n=>n*100))});return o});
+check('15 nove placche',Object.keys(imp).filter(k=>/^imp/.test(k)).length===9,Object.keys(imp).join());
+const q1=imp['imp-cuc-porta'],stip=await pg.evaluate(()=>__porte.cucina[0]*100);check('15 a 5,5 dalla porta, 130 da terra',vicino(stip-q1[1][2],5.5)&&vicino(q1[0][1],130),JSON.stringify(q1));
+check('15 gatto a 10 da A',vicino(imp['imp-cuc-gatto'][0][2]-P[0][1]*100,10));
+const q2=imp['imp-cuc-lavello'];check('15 lavello a 94 dal gradino, 23 sopra il piano',vicino(q2[0][0]-P[7][0]*100,94)&&vicino(q2[0][1],111.5),JSON.stringify(q2));
+const q3=imp['quadro-elettrico'],q4=imp['imp-cuc-microonde'];check('15 quadro 29,5 a 9 dalla colonna, prese a 4',vicino(q3[1][2]-q3[0][2],29.5)&&vicino(q3[0][2]-P[10][1]*100,9)&&vicino(q4[0][2]-q3[1][2],4)&&vicino(q4[0][1],133),JSON.stringify([q3,q4]));
 check('6 titolo',await pg.title()==='Cucina in 3D',await pg.title());
-check('6 triangoli',await pg.evaluate(()=>{let t=0;__t.scene.traverse(o=>{if(!o.isMesh)return;let p=o;while(p&&p.userData.stanza!=='cucina')p=p.parent;if(p)t+=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3});return t>500&&t<50000}));
+check('6 triangoli',await pg.evaluate(()=>{let t=0;__t.scene.traverse(o=>{if(!o.isMesh)return;let p=o;while(p&&p.userData.stanza!=='cucina')p=p.parent;if(p)t+=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3});return t>500&&t<60000}));
 await view('alto');check('6 Panoramica: soffitto e trave spariscono',await pg.evaluate(()=>{for(let p=__t.scene.getObjectByName('trave-cucina');p;p=p.parent)if(!p.visible)return true;return false}));
 await done();
