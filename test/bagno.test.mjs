@@ -51,6 +51,22 @@ for(const [k,i,...m] of [['quadro-bagno-marina',7,EF-70-82,EF-70,null,158,198.5]
 {const p=await sul('imp-bag-lavabo',1),s=await sul('specchio-bagno',1),t=await sul('tavolino-bagno',1);
  const top=await pg.evaluate(()=>{let y=0;__t.scene.traverse(g=>{if(g.userData.info==='tavolino-bagno')g.traverse(o=>{const q=o.geometry?.parameters;if(o.isMesh){const b=new __t.THREE.Box3().setFromObject(o);if(b.max.x-b.min.x>.55&&b.max.y-b.min.y<.05)y=Math.max(y,b.max.y*100)}})});return y});
  check('13 placca a 22 dallo specchio, 77 sopra il tavolino, che le sta sotto',Math.abs(p[0]-s[1]-22)<.7&&Math.abs(p[3]-top-77)<.7&&p[0]>t[0]&&p[1]<t[1],[p,s,top].map(String).join(' | '))}
+// 15: lavabo e bidet, una superficie sola: conca vera misurata dall'alto con i raggi
+const conche=await pg.evaluate(()=>{const {THREE,scene}=__t,ray=new THREE.Raycaster(),out={},giu=new THREE.Vector3(0,-1,0);scene.updateMatrixWorld();
+  for(const [k,sc] of [['piano-lavabo','scarico-lavabo'],['ceramica-bidet','scarico-bidet']]){const o=scene.getObjectByName(k),d=scene.getObjectByName(sc),g=o.geometry;g.computeBoundingBox();const b=g.boundingBox,top=b.max.y;
+    const y=(x,z)=>{const p=new THREE.Vector3(x,top+.5,z).applyMatrix4(o.matrixWorld);ray.set(p,giu);const h=ray.intersectObject(o,false)[0];return h?p.y-h.distance-(o.getWorldPosition(new THREE.Vector3()).y)-top:null};
+    let min=0;const orlo=(x,z,dx,dz)=>{let n=0;for(;n<400;n++){const h=y(x+dx*n*.001,z+dz*n*.001);if(h===null)continue;if(h<min)min=h;if(h>-.0059)break}return n*.001},vz=k==='piano-lavabo'?.258:.325,vx=k==='piano-lavabo'?.068:0;const vasca=[orlo(vx,vz,1,0)+orlo(vx,vz,-1,0),orlo(vx,vz,0,1)+orlo(vx,vz,0,-1)];for(let z=.15;z<.36;z+=.01)orlo(vx,z,1,0),orlo(vx,z,-1,0);
+    const c=o.worldToLocal(d.getWorldPosition(new THREE.Vector3())),bd=new THREE.Box3().setFromObject(d),vicino=Math.max(...[0,1,2,3].map(i=>y(c.x+.036*Math.cos(i*1.57),c.z+.036*Math.sin(i*1.57)))),
+      e=new Map(),ix=g.index;for(let i=0;i<ix.count;i+=3)for(let j=0;j<3;j++){const a=ix.getX(i+j),q=ix.getX(i+(j+1)%3),n=Math.min(a,q)+'_'+Math.max(a,q);e.set(n,(e.get(n)||0)+1)}
+    out[k]={vasca:vasca.map(v=>v*100),fondo:min*100,sporge:(bd.max.y-o.getWorldPosition(new THREE.Vector3()).y-top-vicino)*100,sotto:(c.y-top-min)*100,bordi:[...e.values()].filter(n=>n===1).length,strani:[...e.values()].filter(n=>n>2).length,largo:(b.max.x-b.min.x)*100,fuori:b.max.z*100,alto:(b.max.y-b.min.y)*100,cima:top*100,tri:ix.count/3}}return out});
+{const l=conche['piano-lavabo'],b=conche['ceramica-bidet'],v=(a,c,t=1.2)=>Math.abs(a-c)<=t;
+ check('15 lavabo 70 x 46, spesso 20, a 85',v(l.largo,70,.2)&&v(l.fuori,46,.2)&&v(l.alto,20,.2)&&v(l.cima,85,.2),JSON.stringify(l));check('15 vasca del lavabo 46 x 30',v(l.vasca[0],46)&&v(l.vasca[1],30),l.vasca);
+ check('15 bidet 33 x 56, bordo a 40',v(b.largo,33,.2)&&v(b.fuori,56,.2)&&v(b.cima,40,.2),JSON.stringify(b));
+ for(const [k,o] of [['lavabo',l],['bidet',b]]){check('15 conca profonda '+k,o.fondo<-10&&o.fondo>-15,o.fondo);check('15 scarico sul fondo, sopra la ceramica '+k,Math.abs(o.sotto)<.6&&o.sporge>0&&o.sporge<1.6,o.sotto+' '+o.sporge);
+  check('15 superficie continua '+k+' (aperta solo sotto la piletta)',o.strani===0&&o.bordi<=70,o.bordi+' '+o.strani)}
+ check('15 leggeri',l.tri+b.tri<6000,l.tri+b.tri);
+ const n=await pg.evaluate(()=>{const n=[];__t.scene.traverse(o=>{if(o.userData.info==='lavabo-bagno'&&o.isGroup)for(const q of __piccoli(o))n.push(q.nome||'?')});return n.sort().join()});
+ check('15 oggetti sul lavabo che si possono togliere',n==='Bicchiere con gli spazzolini,Dosatore di sapone,Pattumiera,Scatolina,Spazzolino elettrico',n)}
 check('6 lampade',await pg.evaluate(()=>['lampada-bagno','lampada-specchio','lampada-tavolino'].every(k=>__lampade[k]?.luci.length>0)));
 check('7 titolo',await pg.title()==='Bagno in 3D',await pg.title());
 check('7 triangoli',await pg.evaluate(()=>{let t=0;__t.scene.traverse(o=>{if(!o.isMesh)return;let p=o;while(p&&p.userData.stanza!=='bagno')p=p.parent;if(p)t+=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1)});return t<50000}));

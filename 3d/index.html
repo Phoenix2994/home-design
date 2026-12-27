@@ -1222,21 +1222,54 @@ let soffittoBagno;
  {const g=cosa('wc',7,47,0);g.scale.set(.32/.42,1,.67/.66);R(g,.40,.41,.16,.04,ceramica,0,.63,.095);R(g,.42,.035,.175,.015,ceramica,0,.8525,.095);Cy(g,.028,.028,.012,cromo,0,.870,.095,16);
   R(g,.24,.34,.26,.07,ceramica,0,.19,.24);ovale(g,.36,.33,.11,ceramica,0,.29,.30,.12,.03);ovale(g,.37,.34,.028,ceramica,0,.40,.295,.10,.01);ovale(g,.355,.325,.025,ceramica,0,.428,.30,.09,.01);
   Tubo(g,[[.205,.78,.08],[.25,.74,.05],[.25,.45,.04],[.2,.3,.03]],.008,cromo,16)}
- // bidet
- {const g=cosa('bidet',7,128.5,0);g.scale.set(.33/.43,1,.56/.595);R(g,.24,.30,.24,.08,ceramica,0,.15,.24);ovale(g,.36,.36,.13,ceramica,0,.27,.20,.15,.035);
-  const conca=ovale(g,.27,.25,.012,M('#cfd4d4',{roughness:.1}),0,.392,.24,.02,.003);conca.castShadow=false;To(g,.018,.004,cromo,0,.407,.31,Math.PI/2);
-  Cy(g,.02,.024,.07,cromo,0,.435,.085,14);Asta(g,[0,.465,.085],[0,.45,.17],.012,cromo);Asta(g,[0,.475,.085],[0,.52,.06],.006,cromo);
-  Cy(g,.032,.032,.09,M('#d9d3bd',{roughness:.3}),.09,.445,.075,14);Cy(g,.008,.008,.04,cromo,.09,.51,.075,8)}
- // lavabo sospeso asimmetrico col sifone, sapone e spazzolini
- {const g=cosa('lavabo-bagno',1,326,0),s=new THREE.Shape();s.moveTo(-.38,0);s.lineTo(.34,0);s.bezierCurveTo(.36,.30,.26,.47,.04,.47);s.bezierCurveTo(-.20,.47,-.28,.30,-.38,.22);s.closePath();
-  const e=new THREE.ExtrudeGeometry(s,{depth:.045,bevelEnabled:true,bevelThickness:.018,bevelSize:.014,bevelSegments:2,curveSegments:12});e.rotateX(Math.PI/2);e.computeBoundingBox();{const b=e.boundingBox;e.scale(.70/(b.max.x-b.min.x),1,.46/(b.max.z-b.min.z));e.computeBoundingBox();e.translate(-(b.min.x+b.max.x)/2,.85-b.max.y,-b.min.z)}mesh(g,e,ceramica,0,0,0).name='piano-lavabo';
-  const v=mesh(g,G('conca-lav',()=>new THREE.SphereGeometry(.2,20,8,0,Math.PI*2,Math.PI/2,Math.PI/2)),ceramica,.02,.80,.23);v.scale.set(1.15,.72,.95);
-  const b=ovale(g,.46,.28,.006,M('#d5dada',{roughness:.08}),.01,.847,.12,.02,.002);b.castShadow=false;To(g,.02,.004,cromo,.02,.86,.22,Math.PI/2);
-  {const g=cosa('lavabo-bagno',1,326,0);Cy(g,.022,.026,.12,cromo,.02,.91,.07,14);Asta(g,[.02,.94,.07],[.02,.92,.19],.013,cromo);Asta(g,[.02,.97,.07],[.02,1.02,.055],.007,cromo)}
-  Cy(g,.016,.016,.20,cromo,.02,.56,.10,12);Cy(g,.032,.032,.08,cromo,.02,.43,.10,14);Asta(g,[.02,.45,.10],[.02,.45,0],.014,cromo);for(const x of [-.11,.15])Asta(g,[x,.72,0],[x,.72,.05],.012,cromo);
-  const gv=M('#c9b52a',{roughness:.25});for(const x of [-.24,.22]){Cy(g,.036,.032,.11,gv,x,.905,.08,16);Cy(g,.006,.006,.03,cromo,x,.975,.08,8)}
-  for(const [x,c,a] of [[-.25,'#f4f4f0',.16],[-.225,'#3a8fc0',-.12]])B(g,.011,.14,.011,M(c),x,1.007,.08,0,0,a);
-  Cy(g,.013,.017,.19,M('#22564e',{roughness:.3}),-.12,.945,.07,12);Cy(g,.006,.009,.04,plastica,-.12,1.058,.07,8)}
+ // lavabo e bidet: una sola superficie per anelli, dal corpo al bordo, al piano, alla conca, fino allo scarico (nessun solido incastrato)
+ // corpo: [rientro verso il fondo, y]; conca: [distanza dallo scarico, y] con 1 = orlo della vasca. Il contorno gira da dietro a destra, poi davanti
+ const smalto=M('#eceeec',{roughness:.12,metalness:.02,vertexColors:true}),cromoL=M('#e4e8ea',{metalness:.5,roughness:.16}),scuretto=M('#5d6163',{metalness:.4,roughness:.35});
+ const sanitario=(g,{tratti,w,d,top,vasca:[cx,cz,a,b],scarico:[sx,sz],piede:[px,pz],corpo,conca})=>{
+   const S=new THREE.Shape();S.moveTo(...tratti[0]);const P=[];
+   for(const [n,...q] of tratti.slice(1)){S[q.length===2?'lineTo':q.length===4?'quadraticCurveTo':'bezierCurveTo'](...q);P.push(...S.curves.at(-1).getPoints(n).slice(0,-1))}
+   const X=P.map(p=>p.x),Z=P.map(p=>p.y),x0=Math.min(...X),x1=Math.max(...X),z1=Math.max(...Z),N=P.length;for(const p of P){p.x=((p.x-x0)/(x1-x0)-.5)*w;p.y*=d/z1}
+   const dentro=P.map((p,i)=>{const u=P[(i+N-1)%N],v=P[(i+1)%N],l=Math.hypot(v.x-u.x,v.y-u.y);return [-(v.y-u.y)/l,(v.x-u.x)/l]}),giro=P.map(p=>Math.atan2((p.y-cz)/b,(p.x-cx)/a));
+   const pos=[],col=[],ind=[],anello=(f,luce)=>{P.forEach((p,i)=>{pos.push(...f(p,i));col.push(luce,luce,luce)})};
+   const y0=corpo[0][1];pos.push(px,y0,pz);col.push(.9,.9,.9);
+   for(const [k,y] of corpo)anello(p=>[p.x+(px-p.x)*k,y,p.y<.004?p.y:p.y+(pz-p.y)*k],.95);
+   for(const [r,y] of [[0,top-.012],[.0035,top-.0035],[.012,top]])anello((p,i)=>[p.x+dentro[i][0]*r,y,Math.max(0,p.y+dentro[i][1]*r)],1);
+   const fondo=conca.at(-1)[1];for(const [k,y] of conca)anello((p,i)=>{const c=Math.cos(giro[i]),s=Math.sin(giro[i]);return [(cx+a*c)*k+(sx+.026*c)*(1-k),top+y,(cz+b*s)*k+(sz+.026*s)*(1-k)]},1-.1*Math.sqrt(y/fondo));
+   for(let i=0;i<N;i++)ind.push(0,1+i,1+(i+1)%N);
+   for(let k=0;k<corpo.length+2+conca.length;k++)for(let i=0;i<N;i++){const q=1+k*N+i,r=1+k*N+(i+1)%N;ind.push(q,q+N,r,r,q+N,r+N)}
+   const e=new THREE.BufferGeometry();e.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));e.setAttribute('color',new THREE.Float32BufferAttribute(col,3));e.setIndex(ind);e.computeVertexNormals();
+   const o=mesh(g,e,smalto);o.receiveShadow=false;return o};
+ // piletta cromata: ghiera appoggiata sul fondo e tappo a fungo
+ const piletta=(g,x,y,z)=>{const p=Tornito(g,[[.033,-.001],[.031,.0022],[.027,.003],[.0235,.0005],[.021,-.003],[0,-.003]],cromoL,x,y,z,24);To(g,.0205,.0026,scuretto,x,y-.0014,z,Math.PI/2);Tornito(g,[[.013,-.003],[.013,.004],[.0185,.0055],[.019,.008],[.016,.0105],[0,.012]],cromoL,x,y,z,20);return p};
+ // forellino del troppopieno, sulla parete della conca (n = verso in cui guarda)
+ const troppopieno=(g,p,n,r)=>{const o=new THREE.Vector3(...n).normalize(),q=Cy(g,r,r,.003,scuretto,...p,14),t=To(g,r,.0022,cromoL,...p);q.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),o);t.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),o);t.position.addScaledVector(o,.0012)};
+ // bidet 33 x 56, bordo a 40
+ {const g=cosa('bidet',7,128.5,0);
+  sanitario(g,{w:.33,d:.56,top:.40,vasca:[0,.325,.127,.197],scarico:[0,.245],piede:[0,.17],
+   tratti:[[-.10,0],[6,.10,0],[4,.125,0,.128,.025],[9,.138,.12,.165,.22,.165,.335],[11,.165,.475,.095,.56,0,.56],[11,-.095,.56,-.165,.475,-.165,.335],[9,-.165,.22,-.138,.12,-.128,.025],[4,-.125,0,-.10,0]],
+   corpo:[[.30,.004],[.29,.12],[.20,.24],[.06,.33],[0,.365]],
+   conca:[[1.06,0],[1.02,-.002],[1,-.006],[.97,-.018],[.945,-.031],[.91,-.040],[.87,-.048],[.78,-.070],[.64,-.092],[.45,-.108],[.25,-.117],[0,-.121]]}).name='ceramica-bidet';
+  piletta(g,0,.279,.245).name='scarico-bidet';troppopieno(g,[0,.373,.139],[0,.45,1],.009);
+  Cy(g,.024,.026,.012,cromoL,0,.406,.055,20);Cy(g,.021,.022,.055,cromoL,0,.435,.055,20);R(g,.03,.022,.095,.009,cromoL,0,.45,.10);Cy(g,.0095,.0095,.02,cromoL,0,.434,.137,12,.35);Cy(g,.021,.021,.014,cromoL,0,.47,.055,20);R(g,.02,.009,.075,.004,cromoL,0,.482,.045,.25);
+  const x=.082,z=.052;Cy(g,.036,.036,.008,cromoL,x,.404,z,20);Tornito(g,[[0,0],[.033,0],[.034,.06],[.031,.075],[.016,.088],[.014,.095]],M('#e9e8d6',{transparent:true,opacity:.42,roughness:.05,metalness:.1,depthWrite:false}),x,.408,z,20);Cy(g,.030,.030,.045,M('#d9d2a4',{transparent:true,opacity:.6,roughness:.2,depthWrite:false}),x,.432,z,18);
+  Cy(g,.0165,.0165,.016,cromoL,x,.508,z,16);Cy(g,.005,.005,.03,cromoL,x,.528,z,8);Cy(g,.012,.012,.007,cromoL,x,.545,z,14);R(g,.009,.007,.04,.003,cromoL,x,.543,z+.02)}
+ // lavabo sospeso 70 x 46, spesso 20: lato sinistro obliquo, davanti e destra ad arco, vasca 46 x 30 spostata a destra
+ {const g=cosa('lavabo-bagno',1,326,0);
+  sanitario(g,{w:.70,d:.46,top:.85,vasca:[.068,.258,.23,.15],scarico:[.058,.225],piede:[.05,.20],
+   tratti:[[-.24,0],[14,.235,0],[3,.262,0,.278,.02],[9,.32,.07,.35,.15,.35,.235],[13,.35,.36,.235,.46,.09,.46],[13,-.08,.46,-.235,.375,-.332,.285],[4,-.352,.268,-.343,.245],[8,-.262,.02],[3,-.254,0,-.24,0]],
+   corpo:[[.80,.65],[.62,.668],[.38,.71],[.14,.765],[0,.81]],
+   conca:[[1.06,0],[1.02,-.002],[1,-.006],[.975,-.016],[.94,-.036],[.88,-.062],[.78,-.088],[.63,-.108],[.45,-.121],[.25,-.130],[0,-.135]]}).name='piano-lavabo';
+  // miscelatore a leva girata a sinistra, piletta e troppopieno: fanno parte del lavabo
+  {const g=cosa('lavabo-bagno',1,326,0),x=.058,z=.056;piletta(g,.058,.715,.225).name='scarico-lavabo';troppopieno(g,[.068,.805,.396],[0,.45,-1],.007);
+   Cy(g,.026,.028,.008,cromoL,x,.854,z,20);Cy(g,.021,.023,.075,cromoL,x,.893,z,20);R(g,.03,.02,.105,.009,cromoL,x,.905,z+.05,.12);Cy(g,.0095,.0095,.014,cromoL,x,.892,z+.092,12);Cy(g,.0215,.0215,.022,cromoL,x,.944,z,20);R(g,.105,.011,.026,.005,cromoL,x-.045,.957,z,0,0,-.05)}
+  Cy(g,.016,.016,.20,cromoL,.058,.56,.15,12);Cy(g,.032,.032,.08,cromoL,.058,.43,.15,14);Asta(g,[.058,.45,.15],[.058,.45,0],.014,cromoL);
+  const gv=M('#b9a21c',{roughness:.45}),bianchi=M('#f1f1ee',{roughness:.4});
+  pezzo(g,'Bicchiere con gli spazzolini',()=>{const x=-.192,z=.072;Tornito(g,[[0,0],[.031,0],[.034,.004],[.041,.10],[.038,.10],[.032,.012],[0,.012]],gv,x,.85,z,24);
+   Cy(g,.013,.017,.10,bianchi,x-.016,.935,z-.008,12,-.12,0,.24);Cy(g,.015,.015,.022,bianchi,x-.031,.994,z-.015,14,-.12,0,.24);Cy(g,.012,.015,.09,bianchi,x+.008,.932,z-.012,12,-.18,0,-.03);Cy(g,.013,.013,.02,bianchi,x+.0095,.985,z-.0215,14,-.18,0,-.03);
+   for(const [c,dx,dz,a] of [['#e0568a',-.012,.014,.5],['#6f8fb5',.012,.006,-.2]]){const m=M(c,{roughness:.4});Asta(g,[x,.865,z],[x+dx-Math.sin(a)*.09,1.0,z+dz],.0042,m);R(g,.011,.026,.012,.004,bianchi,x+dx-Math.sin(a)*.098,1.012,z+dz,0,0,a)}});
+  pezzo(g,'Spazzolino elettrico',()=>{const x=-.108,z=.05;Tornito(g,[[0,0],[.0135,0],[.0145,.01],[.0155,.07],[.0125,.125],[.009,.135]],M('#1f4a42',{roughness:.35}),x,.85,z,16);R(g,.012,.028,.006,.003,bianchi,x,.945,z+.0125);Cy(g,.0045,.008,.05,cromoL,x,1.01,z,10);Cy(g,.009,.009,.012,bianchi,x,1.04,z+.004,12,Math.PI/2)});
+  pezzo(g,'Scatolina',()=>Tornito(g,[[0,0],[.031,0],[.035,.004],[.035,.013],[.031,.018],[0,.0195]],nero,-.022,.85,.068,28));
+  pezzo(g,'Dosatore di sapone',()=>{const x=.196,z=.056;Tornito(g,[[0,0],[.034,0],[.037,.004],[.037,.085],[.033,.102],[.022,.113],[0,.115]],gv,x,.85,z,24);Cy(g,.0135,.0145,.022,cromoL,x,.975,z,16);Cy(g,.005,.005,.03,cromoL,x,.998,z,8);Cy(g,.0135,.012,.007,cromoL,x,1.014,z,16);R(g,.009,.007,.04,.003,cromoL,x,1.008,z+.02)})}
  // pattumiera a pedale sotto il lavabo
  {const g=cosa('lavabo-bagno',1,300,18);pezzo(g,'Pattumiera',()=>{Cy(g,.095,.095,.25,inox,0,.145,0,24);Cy(g,.1,.1,.02,antracite,0,.012,0,24);const c=Sf(g,.095,inox,0,.27,0,1,.35,1);To(g,.096,.005,antracite,0,.27,0,Math.PI/2);R(g,.07,.015,.05,.005,antracite,0,.025,.11)})}
  // specchio 82 x 69 da 125 cm: la cornice intagliata dal video, dentro il riflesso
