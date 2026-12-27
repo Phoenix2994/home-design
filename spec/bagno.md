@@ -7,3 +7,4 @@
 5. Ci sono wc, bidet, lavabo, specchio, doccia, termosifone (60 x 80), mobiletto giallo, tavolino, lettiera, scala portasciugamani e portarotolo.
 6. Le lampade si accendono e si spengono.
 7. Il bagno è una voce a parte (salotto.html#bagno). Entro 50.000 triangoli.
+8. Doccia: piatto alto 8, vetro fisso largo 120 dal lato del muretto e alto fino a 203 da terra, lato aperto a sinistra (46 cm, verso E-F); gli accappatoi pendono dentro. Il vetro non si attraversa.

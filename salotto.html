@@ -1259,14 +1259,14 @@ let soffittoBagno;
  {const g=cosa('tappeto-bagno',7,165,82),t=M('#ffffff',{map:tela(512,280,k=>{const forma=(m,c)=>{k.beginPath();k.moveTo(70+m,m);k.lineTo(442-m,m);k.quadraticCurveTo(442-m,55,512-m,80);k.lineTo(512-m,200);k.quadraticCurveTo(442-m,225,442-m,280-m);k.lineTo(70+m,280-m);k.quadraticCurveTo(70+m,225,m,200);k.lineTo(m,80);k.quadraticCurveTo(70+m,55,70+m,m);k.closePath()};
      forma(0);k.fillStyle='#b8ac9c';k.fill();forma(22);k.strokeStyle='#efe9df';k.lineWidth=7;k.stroke();k.strokeStyle='#efe9df';k.lineWidth=6;for(let i=0;i<3;i++){k.beginPath();k.moveTo(130+i*90,140);k.bezierCurveTo(150+i*90,80,190+i*90,200,215+i*90,135);k.stroke()}}),transparent:true,alphaTest:.5,roughness:1});
   const p=mesh(g,new THREE.PlaneGeometry(1.0,.55),t,0,.009,0,-Math.PI/2);p.castShadow=false}
- // doccia: piatto, vetro fisso, colonna col soffione quadrato, miscelatore e accappatoi
- {const g=cosa('doccia',9,83,0);R(g,1.64,.035,.66,.008,ceramica,0,.018,.335);B(g,.13,.004,.13,inox,-.45,.038,.33);
-  const vetro=mesh(g,new THREE.BoxGeometry(1.12,2.0,.008),vetroD,.265,1.04,.655);vetro.castShadow=false;B(g,1.12,.025,.02,cromo,.265,.045,.655);B(g,.02,2.0,.02,cromo,.822,1.04,.655);Asta(g,[-.24,2.02,.655],[-.24,2.02,.01],.008,cromo);
+ // doccia: piatto alto 8, vetro fisso largo 120 dal lato del muretto fino a 203 da terra, colonna col soffione, miscelatore; gli accappatoi pendono all'interno
+ {const g=cosa('doccia',9,83,0);R(g,1.655,.08,.665,.012,ceramica,0,.04,.335);B(g,.13,.004,.13,inox,-.45,.082,.33);{const a=su(9,46,65.5),b=su(9,166,65.5);window.__vetroDoccia=[[a.x,a.z],[b.x,b.z]]}
+  const vetro=mesh(g,new THREE.BoxGeometry(1.2,1.95,.008),vetroD,.23,1.055,.655);vetro.name='vetro-doccia';vetro.castShadow=false;B(g,1.2,.025,.02,cromo,.23,.0925,.655);B(g,.02,1.95,.02,cromo,.822,1.055,.655);Asta(g,[-.32,2.015,.655],[-.32,2.015,.01],.008,cromo);
   Asta(g,[.38,.9,.03],[.38,2.16,.03],.013,cromo);Asta(g,[.38,2.16,.03],[.38,2.16,.33],.011,cromo);R(g,.25,.016,.25,.005,cromo,.38,2.145,.34);
   Cy(g,.02,.02,.20,cromo,.38,1.06,.045,12,0,0,Math.PI/2);R(g,.05,.14,.035,.012,cromo,.30,1.38,.055);Tubo(g,[[.30,1.31,.055],[.27,1.0,.07],[.27,.62,.08],[.33,.50,.09],[.40,.66,.08],[.40,.98,.05]],.008,inox,40);
   Asta(g,[-.62,1.0,.03],[-.34,1.25,.03],.009,cromo);
   for(const [x,m,h] of [[.10,rosaS,.95],[-.13,spugna,.82]]){const s=new THREE.CylinderGeometry(.07,.17,h,18,8,true),p=s.attributes.position;for(let i=0;i<p.count;i++){const px=p.getX(i),pz=p.getZ(i),a=Math.atan2(pz,px),kk=1+.16*Math.sin(a*6+p.getY(i)*5);p.setX(i,px*kk);p.setZ(i,pz*kk*.35)}s.computeVertexNormals();
-    const mm=m.clone();mm.side=THREE.DoubleSide;mesh(g,s,mm,x,1.60-h/2,.72);Sf(g,.055,m,x,1.63,.70,1,1,.6);Sf(g,.012,cromo,x,1.69,.665)}}
+    const mm=m.clone();mm.side=THREE.DoubleSide;mesh(g,s,mm,x,1.60-h/2,.58).name='accappatoio';Sf(g,.055,m,x,1.63,.60,1,1,.6);Sf(g,.012,cromo,x,1.69,.64)}}
  {const g=cosa('doccia',10,34,0);Cy(g,.075,.075,.012,cromo,0,1.10,.008,28,Math.PI/2);Cy(g,.03,.03,.04,cromo,0,1.10,.034,14,Math.PI/2);Asta(g,[0,1.10,.05],[.01,1.02,.075],.012,cromo)}
  // quadri: cornici dorate vere, dipinti semplici fatti dal codice
  const quadretto=(k,i,t,y,w,h,passe,dipinto)=>{const g=cosa(k,i,t,0),sp=Math.min(w,h)*.11;
@@ -1365,7 +1365,8 @@ function inside(x,z){
   {const passo=(u,v)=>u>2.11&&u<2.42&&v>6.5&&v<7.29;if(passo(x,z))return porte['porta-camera'].aperta||passo(eye.x,eye.z)}
   if(x<2.265&&z>3.9)if(inCamera(x,z))return true;
   {const passo=(u,v)=>u>CX-.15&&u<CX+.18&&v>z0+2.88&&v<z0+3.52;if(passo(x,z))return porte['porta-bagno'].aperta||passo(eye.x,eye.z)}
-  if(x>CX+.02&&z>z0+2.7)return inPianta(__bagno,x,z);
+  if(x>CX+.02&&z>z0+2.7){   // il vetro della doccia non si attraversa: si entra dal lato aperto
+    const [[ax,az],[bx,bz]]=__vetroDoccia,dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)));return inPianta(__bagno,x,z)&&Math.hypot(x-ax-dx*t,z-az-dz*t)>.08}
   // una porta chiusa non si attraversa (chi ci sta in mezzo può uscirne)
   {const sb=(u,v)=>u>5.52&&u<5.95&&v>1.35&&v<2.66,vt=(u,v)=>u>X0-.1&&u<CX&&v>ZD-.16&&v<z0+.18;
    for(const [k,dove] of [['porta-salotto',sb],['porta-vetri',vt]])if(!porte[k].aperta&&dove(x,z)&&!dove(eye.x,eye.z))return false}
@@ -1565,7 +1566,7 @@ const INFO={
   'bidet':['Bidet',{'Misure':'33 × 56 cm','Posizione':'a 49 cm dal wc'}],
   'lavabo-bagno':['Lavabo sospeso',{'Misure':'70 × 46 cm, spesso 20','Da terra':'da 65 a 85 cm','Dove':'da 291 a 361 cm dal muro della porta','Vasca':'46 × 30 cm','Sotto':'sifone cromato da 39 cm, pattumiera'}],
   'specchio-bagno':['Specchio',{'Cornice':'dorata intagliata','Sopra':'barra di luce cromata','Misure':'82 × 69 cm con la cornice','Da terra':'125 cm, 40 sopra il lavabo'}],
-  'doccia':['Doccia',{'Misure':'67 × 166 cm','Dentro':'piatto, vetro fisso, soffione quadrato e miscelatore (posizione stimata dal video)'}],
+  'doccia':['Doccia',{'Misure':'67 × 166 cm','Piatto':'alto 8 cm','Vetro':'largo 120 cm, fino a 203 cm da terra','Soffione e miscelatore':'posizione stimata dal video'}],
   'termosifone-bagno':['Termosifone in ghisa',{'Misure':'largo 60 cm, alto 80','Colore':'rame'}],
   'mobile-giallo':['Mobiletto giallo',{'Sono':'cinque ripiani di flaconi','Misure':'stimata dal video'}],
   'tavolino-bagno':['Tavolino a tre ripiani',{'Misure':'stimata dal video'}],
