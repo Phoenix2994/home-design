@@ -1514,8 +1514,8 @@ let soffittoCucina;
  // rubinetto del gas a 15 dalle prese del lavello
  {const g=nel(6,129.5);g.userData.info='rubinetto-gas';R(g,.12,.12,.012,.006,candido,0,1.155,.01);R(g,.075,.03,.014,.006,M('#d9a91c',{roughness:.4}),0,1.155,.026);const p=Cy(g,.014,.014,.012,M('#d9a91c',{roughness:.4}),0,1.155,.018,16);p.rotation.x=Math.PI/2}
  // stimati dal video: interruttori accanto alla dispensa e sul muretto, lato cottura
- placca('imp-cuc-dispensa','interruttore',0,244,1.12,['tasto','tasto','tappo']);
- {const [x,z]=mondo(246.5,306);posaImpianto('imp-cuc-muretto','interruttore',x,z,0,.72,['tasto','tasto','tappo'],()=>false)}
+ placca('imp-cuc-dispensa','interruttore',0,245,1.3,['tappo','tasto','tappo']);
+ {const [x,z]=mondo(246.5,305.5);posaImpianto('imp-cuc-muretto','interruttore',x,z,0,.86,['tasto','tasto','tasto'],()=>false)}
  for(const o of scene.children.slice(s0))o.userData.stanza='cucina';for(const o of furniture.children.slice(f0))o.userData.stanza='cucina';
  // dietro la porta non c'è più il vano chiaro, c'è la cucina
  for(const v of porte['porta-cucina'].vani)scene.remove(v);porte['porta-cucina'].vani.length=0;
@@ -1844,6 +1844,8 @@ const INFO={
   'lampada-specchio':['Luce dello specchio',{'Forma':'barra cromata'}],
   'lampada-tavolino':['Abat-jour',{'Dove':'sul tavolino del bagno'}],
   'imp-cuc-porta':['Interruttore e presa',{'Tasti':'uno','Ingressi':'uno a 3 fori','Dove':'a 5,5 cm dalla porta d’ingresso','Da terra':'130 cm'}],
+  'imp-cuc-dispensa':['Interruttore della dispensa',{'Tasti':'uno, al centro','Comanda':'la luce della dispensa','Dove':'a 5 cm dallo stipite della porta','Da terra':'130 cm'}],
+  'imp-cuc-muretto':['Interruttori sul muretto',{'Tasti':'tre, quello al centro non comanda nulla','Dove':'a 13,5 cm dal forno','Da terra':'86 cm'}],
   'imp-cuc-gatto':['Presa del distributore del gatto',{'Ingressi':'uno a 3 fori','Dove':'a 10 cm dall’angolo, sotto la TV','Da terra':'26,5 cm'}],
   'imp-cuc-lavello':['Prese accanto al lavello',{'Ingressi':'due a 3 fori e una Schuko al centro','Dove':'a 94 cm dal gradino di 18 cm','Da terra':'111,5 cm, 23 sopra il piano'}],
   'imp-cuc-microonde':['Prese dietro il microonde',{'Ingressi':'una a 3 fori e una Schuko','Dove':'a 4 cm dal quadro elettrico','Da terra':'133 cm, 23 sopra il piano'}],

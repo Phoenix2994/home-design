@@ -18,3 +18,4 @@
 16. Misure di Filippo: presa del distributore del gatto a 26,5 da terra; tre orologi centrati sulla porta, larghi in tutto 79 (15 meno della porta con gli stipiti), bordo basso a 235 da terra. Stimati dal video: tenda nera con cerchio zen e scritta 氣はながく / 心はまるく, senza firma né sigilli.
 17. Quadri con le immagini vere (misure di Filippo): tela con i faraglioni 80 x 60, a 56 dal muro della TV e 140 da terra; tela con la scogliera 60 x 80, a 3,5 dalla prima e 130 da terra; quadro con cornice 53 x 64, centrato sul frigo e 13 più in alto. Toccandoli ci si mette davanti.
 18. Mattoncini tortora chiaro 7 x 28 (Filippo), nuvolati, con fuga crema di circa 4 mm, sfalsati di mezzo mattone.
+19. Interruttori (Filippo): accanto alla dispensa un tasto tra due spazi chiusi, a 5 dallo stipite e 130 da terra; sul muretto tre tasti a 13,5 dal forno e 86 da terra, quello al centro non comanda nulla.
