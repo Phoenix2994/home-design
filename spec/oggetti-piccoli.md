@@ -7,3 +7,4 @@
 5. Se si muove il dito, o con due dita, non succede nulla.
 6. Una lampada tolta si spegne, e "Buio" non la riaccende.
 7. Attraverso i vetri della vetrina si prendono gli oggetti all'interno.
+8. Gli oggetti fatti di più forme o appoggiati a terra sotto un mobile sono segnati a mano nel codice (pezzo) e si prendono interi, con il loro nome: racchetta sotto il gong, bottiglia coricata, piante della libreria, valigie e cappello dell'ingresso, disco di pietra, pattumiera, asciugamani, accappatoi, giacche, paletta e tappetino della lettiera.

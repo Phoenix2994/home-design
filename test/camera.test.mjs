@@ -14,5 +14,6 @@ const placche=await pg.evaluate(()=>{const out={};__t.scene.traverse(o=>{if(o.us
 const quante=t=>Object.values(placche).filter(p=>p[0]===t&&p[1]==='camera').length;
 check('7 quattro prese e quattro interruttori in camera',quante('presa')===4&&quante('interruttore')===4,JSON.stringify(placche));
 check('8 triangoli',await pg.evaluate(()=>{let t=0;__t.scene.traverse(o=>{if(!o.isMesh)return;let p=o;while(p&&p.userData.stanza!=='camera')p=p.parent;if(p)t+=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3});return t<70000}));
+check('3 azzurri solo i muri del letto e del quadro',await pg.evaluate(()=>{const a=[];__t.scene.traverse(o=>{if(o.userData.latoCamera!==undefined&&o.material.color.getHexString()==='628595')a.push(o.userData.latoCamera)});return a.sort().join()==='3,4'}));
 check('5 titolo',await pg.title()==='Camera da letto in 3D',await pg.title());
 await done();
