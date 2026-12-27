@@ -998,21 +998,21 @@ const pareteTeal=M('#628595',{emissive:'#0c171c',roughness:.95});let soffittoCam
   const zoc=(al,h,y)=>{const q=new THREE.Shape();q.absarc(cx,cz,ra+.004,Math.PI,Math.PI*1.5,false);q.lineTo(cx+.012,cz-ra-.004);q.lineTo(cx+.012,cz-ra+.008);q.lineTo(cx,cz-ra+al);q.absarc(cx,cz,ra-al,Math.PI*1.5,Math.PI,true);q.lineTo(cx-ra-.004,cz+.012);q.closePath();
     const e=new THREE.ExtrudeGeometry(q,{depth:h,bevelEnabled:false,curveSegments:14});e.rotateX(Math.PI/2);mesh(g,e,bianco,0,y,0);B(g,.012,h,cz-ra,bianco,cx+.006,y-h/2,(cz-ra)/2)};
   zoc(.02,.07,.08);zoc(.014,.018,.098);zoc(.02,.06,H-.005)}
- // finestre: tre a due ante (17-357 cm), cassonetto, maniglie scure, tenda bianca velata
+ // finestre: tre a due ante (17-357 cm), telaio da 87 a 263, sopra il cassonetto, maniglie scure, tenda bianca velata
  {const g=new THREE.Group();g.userData.info='finestre-camera';scene.add(g);const q=su(0,0,0);g.position.set(q.x,0,q.z);g.rotation.y=q.giro;
-  for(let k=0;k<3;k++){const l=3.4/3,x0=.17+k*l,xm=x0+l/2;const p=mesh(g,new THREE.PlaneGeometry(l-.04,1.54),fuori,xm,1.70,.006);p.castShadow=false;
-    for(const s of [-1,1]){const cx=xm+s*(l/4-.006),w=l/2-.02;R(g,w,.085,.05,.012,infisso,cx,.975,.03);R(g,w,.06,.05,.012,infisso,cx,2.445,.03);for(const e of [-1,1])R(g,.055,1.45,.05,.012,infisso,cx+e*(w/2-.0275),1.71,.03);
+  for(let k=0;k<3;k++){const l=3.4/3,x0=.17+k*l,xm=x0+l/2;const p=mesh(g,new THREE.PlaneGeometry(l-.04,1.72),fuori,xm,1.75,.006);p.castShadow=false;
+    for(const s of [-1,1]){const cx=xm+s*(l/4-.006),w=l/2-.02;R(g,w,.085,.05,.012,infisso,cx,.9125,.03);R(g,w,.06,.05,.012,infisso,cx,2.60,.03);for(const e of [-1,1])R(g,.055,1.75,.05,.012,infisso,cx+e*(w/2-.0275),1.75,.03);
       R(g,.022,.15,.022,.008,bronzo,xm+s*.032,1.07,.065)}
-    R(g,.05,1.6,.035,.008,infisso,x0+.005,1.71,.02)}
-  R(g,.05,1.6,.035,.008,infisso,3.565,1.71,.02);
-  R(g,3.46,.36,.07,.012,infisso,1.87,2.68,.035);
+    R(g,.05,1.76,.035,.008,infisso,x0+.005,1.75,.02).userData.telaio=true}
+  R(g,.05,1.76,.035,.008,infisso,3.565,1.75,.02);
+  R(g,3.46,.36,.07,.012,infisso,1.87,2.81,.035);
   // tenda: un telo ondulato
-  const telo=new THREE.PlaneGeometry(3.52,1.86,150,1),pos=telo.attributes.position;for(let i=0;i<pos.count;i++){const x=pos.getX(i);pos.setZ(i,Math.sin(x*48)*.022+Math.sin(x*11)*.008)}telo.computeVertexNormals();
+  const telo=new THREE.PlaneGeometry(3.52,1.82,150,1),pos=telo.attributes.position;for(let i=0;i<pos.count;i++){const x=pos.getX(i);pos.setZ(i,Math.sin(x*48)*.022+Math.sin(x*11)*.008)}telo.computeVertexNormals();
   const velo=M('#ffffff',{map:superficie('camera-tenda',6,1),transparent:true,opacity:.62,roughness:1,side:THREE.DoubleSide,emissive:'#4d493f',depthWrite:false});
-  const t=mesh(g,telo,velo,1.8,1.77,.135);t.castShadow=false;const orlo=mesh(g,telo,velo,1.8,.91,.137);orlo.scale.y=.07;orlo.castShadow=false;
+  const t=mesh(g,telo,velo,1.8,1.79,.135);t.castShadow=false;const orlo=mesh(g,telo,velo,1.8,.944,.137);orlo.scale.y=.07;orlo.castShadow=false;
   B(g,3.56,.025,.035,infisso,1.8,2.715,.13)}
  // mobile basso di ciliegio sotto le finestre: profondo 15 ai lati, 19 al centro, ante a riquadri
- {const g=cosa('mobile-finestre',0,0,0);
+ {const g=cosa('mobile-finestre',0,0,0);g.scale.y=.87/.902;   // alto 87
   for(const [x0,x1,d] of [[.02,.9,.15],[.9,2.7,.19],[2.7,3.58,.15]]){const w=x1-x0,x=(x0+x1)/2;B(g,w,.80,d,ciliegio,x,.47,d/2);R(g,w+.012,.07,d+.012,.008,ciliegio,x,.035,d/2);
     R(g,w+.006,.02,d+.022,.008,ciliegio,x,.875,(d+.022)/2);R(g,w+.014,.018,d+.04,.007,noceL,x,.893,(d+.04)/2);
     const n=w>1.2?4:2,l=w/n;for(let k=0;k<n;k++){const cx=x0+l*(k+.5);R(g,l-.02,.035,.012,.005,ciliegio,cx,.81,d+.006);R(g,l-.02,.035,.012,.005,ciliegio,cx,.12,d+.006);for(const s of [-1,1])R(g,.045,.66,.012,.005,ciliegio,cx+s*(l/2-.033),.465,d+.006);
@@ -1074,7 +1074,7 @@ const pareteTeal=M('#628595',{emissive:'#0c171c',roughness:.95});let soffittoCam
   for(const s of [-1,1])for(const z of [-.86,.88])Cy(g,.03,.022,.1,mogano,s*.78,.05,z,8);
   R(g,1.70,.27,1.86,.045,base,0,.235,.045);R(g,1.62,.14,1.80,.05,candido,0,.42,.04);
   inScala(R(g,1.74,.17,1.72,.075,damascato,0,.485,.10));for(const s of [-1,1])inScala(R(g,.035,.20,1.66,.014,damascato,s*.862,.44,.12));inScala(R(g,1.68,.20,.035,.014,damascato,0,.44,.955));
-  R(g,1.70,1.02,.075,.03,base,0,.54,-.93);for(const y of [.50,.72,.945])R(g,1.69,.21,.07,.034,base,0,y,-.895);
+  R(g,1.70,1.02,.075,.03,base,0,.54,-.93).userData.testiera=true;for(const y of [.50,.72,.945])R(g,1.69,.21,.07,.034,base,0,y,-.895);
   const righe=M('#ffffff',{map:tela(128,128,(k,r)=>{[['#dfe3ea',0,18],['#7288ad',18,30],['#c4cddd',48,12],['#3d5078',60,26],['#8fa3c4',86,20],['#e7e9ee',106,22]].forEach(([c,y,h])=>{k.fillStyle=c;k.fillRect(0,y,128,h)});for(let i=0;i<260;i++){k.globalAlpha=.25;k.fillStyle=r()>.5?'#fff':'#42557c';k.fillRect(r()*128,r()*128,6+r()*22,1.5)}}),roughness:1});
   for(const s of [-1,1]){R(g,.68,.40,.12,.058,M('#2a2830',{roughness:1}),s*.40,.74,-.82,-.30);R(g,.66,.38,.15,.074,righe,s*.40,.72,-.70,-.55)}
   // stuoia del gatto sull'angolo in fondo, lato baule
@@ -1122,7 +1122,7 @@ const pareteTeal=M('#628595',{emissive:'#0c171c',roughness:.95});let soffittoCam
   // racchetta per le zanzare sul ripiano
   pezzo(g,'Racchetta per le zanzare',()=>{To(g,.085,.012,M('#c22a22',{roughness:.4}),.03,.014,.04,Math.PI/2);Cy(g,.078,.078,.004,M('#6a6a6a',{metalness:.6,transparent:true,opacity:.6}),.03,.014,.04,20);Asta(g,[.09,.016,.1],[.2,.016,.2],.016,nero)})}
  // quadro: bambino in preghiera (dipinto rifatto a mano libera), cornice dorata larga
- {const g=cosa('quadro-camera',4,30,0),p=quadroVero('quadro-camera',.435,.52);p.position.set(0,1.6,.004);g.add(p)}
+ {const g=cosa('quadro-camera',4,31,0),p=quadroVero('quadro-camera',.46,.55);p.position.set(0,1.6,.004);g.add(p)}
  // telescopio riflettore su montatura equatoriale e treppiede bianco, nell'angolo delle finestre
  {const g=posa('telescopio',0,292,62),alu=M('#d9d5c8',{metalness:.45,roughness:.4}),lucido=M('#101013',{roughness:.12,metalness:.35});
   for(let i=0;i<3;i++){const a=i*2.094+1.57,c=Math.cos(a),s=Math.sin(a);Asta(g,[c*.05,.72,s*.05],[c*.33,.02,s*.33],.019,alu);Asta(g,[c*.19,.37,s*.19],[0,.37,0],.008,neroOpaco);Sf(g,.026,nero,c*.33,.026,s*.33)}
@@ -1149,16 +1149,16 @@ const pareteTeal=M('#628595',{emissive:'#0c171c',roughness:.95});let soffittoCam
   R(g,.33,.022,.085,.008,legnoC,0,.92,-.02);R(g,.45,.03,.035,.01,legnoC,0,.76,.035);for(const s of [-1,1])R(g,.028,.035,.1,.008,legnoC,s*.17,.76,0);R(g,.34,.022,.022,.007,legnoC,0,.22,-.04);
   const quadretti=M('#ffffff',{map:tela(64,64,k=>{k.fillStyle='#e8ebf2';k.fillRect(0,0,64,64);k.fillStyle='#5069a0';k.globalAlpha=.6;for(let i=0;i<64;i+=16){k.fillRect(i,0,8,64);k.fillRect(0,i,64,8)}},[4,6]),roughness:1});
   R(g,.26,.40,.022,.01,quadretti,0,.565,.064);R(g,.25,.30,.02,.009,quadretti,.004,.62,.008);R(g,.26,.03,.075,.012,quadretti,0,.775,.035)}
- // prese e interruttori visti nel video; posizioni stimate (le distanze esatte arriveranno)
+ // prese e interruttori: misure di Filippo (al centro della placca, larga 12; il letto va da 128 a 298)
  {const dietro=i=>()=>{const a=su(i,0,0),b=su(i,0,100);return (camera.position.x-a.x)*(b.x-a.x)+(camera.position.z-a.z)*(b.z-a.z)<0},
     placca=(k,tipo,i,t,h,moduli)=>{const q=su(i,t,0);posaImpianto(k,tipo,q.x,q.z,q.giro,h,moduli,dietro(i))},tre=['tasto','tasto','tasto'];
-  placca('imp-cam-porta-int','interruttore',9,233,1.05,tre);placca('imp-cam-porta-presa','presa',9,233,.25,['schuko',null,'tappo']);
-  placca('imp-cam-gong-int','interruttore',3,116,.90,tre);placca('imp-cam-gong-presa','presa',3,116,.42,['presa','tappo','presa']);
-  placca('imp-cam-baule-int','interruttore',3,314,.95,tre);placca('imp-cam-baule-presa','presa',3,314,.48,['presa','tappo','presa']);
-  placca('imp-cam-poltrona','presa',12,9,.34,['tappo','presa','tappo']);
-  placca('imp-cam-finestra','interruttore',1,20,1.05,['tappo','tasto','tappo']);   // comanda la serranda delle finestre
+  placca('imp-cam-porta-int','interruttore',9,233.5,1,tre);placca('imp-cam-porta-presa','presa',9,233.5,.30,['schuko',null,'tappo']);
+  placca('imp-cam-gong-int','interruttore',3,117.5,.71,tre);placca('imp-cam-gong-presa','presa',3,118.5,.32,['presa','tappo','presa']);
+  placca('imp-cam-baule-int','interruttore',3,307,.70,tre);placca('imp-cam-baule-presa','presa',3,306,.32,['presa','tappo','presa']);
+  placca('imp-cam-poltrona','presa',12,13,.30,['tappo','presa','tappo']);
+  placca('imp-cam-finestra','interruttore',1,22,1,['tappo','tasto','tappo']);   // comanda la serranda delle finestre
   // la spina luminosa vicino alla poltrona
-  const p=su(12,9,2.6),sp=new THREE.Mesh(new RoundedBoxGeometry(.05,.055,.035,2,.01),candido);sp.position.set(p.x,.38,p.z);sp.rotation.y=p.giro;scene.add(sp)}
+  const p=su(12,13,2.6),sp=new THREE.Mesh(new RoundedBoxGeometry(.05,.055,.035,2,.01),candido);sp.position.set(p.x,.34,p.z);sp.rotation.y=p.giro;scene.add(sp)}
  for(const o of scene.children.slice(s0))o.userData.stanza='camera';for(const o of furniture.children.slice(f0))o.userData.stanza='camera';
  // la porta: dietro non c'è più il vano buio, c'è la camera
  for(const v of porte['porta-camera'].vani)scene.remove(v);porte['porta-camera'].vani.length=0;
@@ -1342,7 +1342,7 @@ let soffittoCucina;
  // portafinestra a due ante sul terrazzo
  const luce=M('#dfeaf0',{emissive:'#a6bac6',roughness:.9});
  {const g=nel(1,89.5);g.userData.info='portafinestra-cucina';mesh(g,new THREE.PlaneGeometry(1.25,PF-.05),luce,0,PF/2,.004).castShadow=false;
-  for(const s of [-1,1]){B(g,.06,PF,.06,candido,s*.645,PF/2,.03);for(const x of [.05,.575])R(g,.075,PF-.1,.05,.008,candido,s*x,PF/2-.02,.03);for(const [y,h] of [[.2,.32],[.98,.08],[PF-.12,.09]])B(g,.46,h,.045,candido,s*.31,y,.03)}
+  for(const s of [-1,1]){B(g,.06,PF,.06,candido,s*.645,PF/2,.03);for(const x of [.05,.575])R(g,.075,PF-.07,.05,.008,candido,s*x,PF/2-.035,.03);for(const [y,h] of [[.045,.09],[.98,.08],[PF-.12,.09]])B(g,.46,h,.045,candido,s*.31,y,.03)}
   B(g,1.35,.06,.06,candido,0,PF-.03,.03);R(g,.025,.13,.015,.005,argento,.05,1.05,.062);R(g,.11,.018,.018,.006,argento,.095,1.07,.095);R(g,.018,.018,.04,.006,argento,.05,1.07,.08)}
  // finestra a un'anta fino a C, davanzale sopra l'incavo
  {const g=nel(1,301.5),h=FIN-DAV,y=(FIN+DAV)/2;g.userData.info='finestra-cucina';mesh(g,new THREE.PlaneGeometry(.8,h),luce,0,y,.004).castShadow=false;
@@ -1490,7 +1490,7 @@ let soffittoCucina;
    R(l,.22,.27,.028,.004,M('#3f5f8a',{roughness:.6}),0,.016,.012);R(l,.19,.10,.003,.001,M('#8a4a2a',{roughness:.8}),0,-.04,.0275);R(l,.09,.06,.003,.001,M('#e0c25a',{roughness:.8}),.04,.07,.0275);R(l,.13,.028,.003,.001,bianco,-.02,.12,.0275)}
   // --- tenda bianca della portafinestra
   {const g=cosaK('tenda-cucina',1),t=M('#f3f0e8',{transparent:true,opacity:.5,side:THREE.DoubleSide,depthWrite:false,roughness:1});
-   for(const x of [57,122]){const p=new THREE.PlaneGeometry(.54,2.1,18,1),v=p.attributes.position;for(let i=0;i<v.count;i++)v.setZ(i,Math.sin(v.getX(i)*55)*.012);p.computeVertexNormals();const o=mesh(g,p,t,...q(x,9,128),0,-PI/2,0);o.castShadow=false}
+   for(const x of [57,122]){const p=new THREE.PlaneGeometry(.54,2.28,18,1),v=p.attributes.position;for(let i=0;i<v.count;i++)v.setZ(i,Math.sin(v.getX(i)*55)*.012);p.computeVertexNormals();const o=mesh(g,p,t,...q(x,9,119),0,-PI/2,0);o.castShadow=false}
    for(const x of [57,122])asta(g,[x-28,9,233],[x+28,9,233],.006,inox)}
   // --- frigo 59 x 60 x 163 con le calamite, tra la portafinestra e la trave; sopra il vaso e il quadro
   const pezzoMobile=(nome,x,y,ry)=>{const [a,b]=mondo(x,y);return piece(nome,a,b,ry)};
@@ -1798,7 +1798,7 @@ const INFO={
   'mensole-cucina':['Mensole a giorno',{'Misure':'29 x 12, spesse 4, ricavate dalle foto'}],
   'pensile-microonde':['Pensile sopra il microonde',{'Misure':'circa 60 x 33 x 48, in cima a filo del pensile accanto','Finitura':'effetto cemento'}],
   'leggio-cucina':['Leggio di ghisa con ricettario',{'Posizione':'sul marmo'}],
-  'tenda-cucina':['Tende della portafinestra',{'Tessuto':'bianco leggero'}],
+  'tenda-cucina':['Tende della portafinestra',{'Tessuto':'bianco leggero','Lunghezza':'fino a 5 cm da terra'}],
   'frigo-cucina':['Frigorifero',{'Misure':'59 x 60 x 163 (misure di Filippo)'}],
   'quadro-cucina':['Quadro',{'Soggetto':'bottiglia e frutta davanti a una finestra sul mare','Misure':'53 × 64 cm, con la cornice','Dove':'13 cm sopra il frigo, centrato'}],
   'tavolo-cucina':['Tavolo di vetro',{'Misure':'162 x 90, alto 74, piano di vetro di 1 (misure di Filippo)'}],
@@ -1889,19 +1889,19 @@ const INFO={
   'porta-sgabuzzino':['Porta dello sgabuzzino',{'Larghezza':'63 cm con gli stipiti'}],'porta-camera':['Porta della camera',{'Larghezza':'93 cm con gli stipiti'}],
   'poldina':['Lampada Poldina',{'Dove':'sulla console del corridoio'}],'poldina-carrello':['Lampada Poldina',{'Dove':'sul carrellino'}],
   'lampada-salotto':['Lampada con paralume',{}],'lampada-bauli':['Lampada',{'Dove':'sopra i bauli'}],
-  'armadio-camera':['Armadio a muro',{'Misure':'220 × 62 cm, fino al soffitto'}],'mobile-finestre':['Mobile sotto le finestre',{'Profondità':'15 cm ai lati, 19 al centro'}],
-  'finestre-camera':['Finestre',{'Sono':'tre, a due ante','Larghezza':'340 cm in tutto'}],'termosifone-camera':['Termosifone',{'Misure':'130 cm, da 18 a 106 cm da terra'}],
+  'armadio-camera':['Armadio a muro',{'Misure':'220 × 62 cm, fino al soffitto'}],'mobile-finestre':['Mobile sotto le finestre',{'Altezza':'87 cm','Profondità':'15 cm ai lati, 19 al centro'}],
+  'finestre-camera':['Finestre',{'Sono':'tre, a due ante','Larghezza':'340 cm in tutto','Altezza':'176 cm, da 87 a 263 da terra'}],'termosifone-camera':['Termosifone',{'Misure':'130 cm, da 18 a 106 cm da terra'}],
   cassettone:['Cassettone con specchiera',{'Misure':'128,5 × 55 cm, alto 90','Specchiera':'84 × 118 cm'}],letto:['Letto matrimoniale',{'Misure':'170 × 195 cm, testiera alta 105'}],
-  'baule-camera':['Baule',{'Lunghezza':'90 cm'}],'tavolino-gong':['Gong su un tavolino',{}],poltrona:['Poltrona',{}],'quadro-camera':['Quadro',{'Soggetto':'bambino in preghiera','Misure':'circa 44 × 52 cm (stimate)'}],
+  'baule-camera':['Baule',{'Lunghezza':'90 cm'}],'tavolino-gong':['Gong su un tavolino',{}],poltrona:['Poltrona',{}],'quadro-camera':['Quadro',{'Soggetto':'bambino in preghiera','Misure':'46 × 55 cm con il passepartout','Dove':'a 10 cm dalla colonna'}],
    telescopio:['Telescopio',{'Tipo':'riflettore su treppiede'}],stiracamicie:['Stiracamicie',{}],servomuto:['Servomuto',{}],
-   'imp-cam-porta-int':['Interruttori',{'Tasti':'tre','Dove':'tra l’armadio e la porta (posizione stimata, da misurare)','Da terra':'circa 105 cm (stimata)'}],
-   'imp-cam-porta-presa':['Presa',{'Ingressi':'uno','Dove':'tra l’armadio e la porta (posizione stimata, da misurare)','Da terra':'circa 25 cm (stimata)'}],
-   'imp-cam-gong-int':['Interruttori',{'Tasti':'tre','Dove':'accanto al letto, lato finestre (posizione stimata, da misurare)','Da terra':'circa 90 cm (stimata)'}],
-   'imp-cam-gong-presa':['Prese',{'Ingressi':'due','Dove':'accanto al letto, lato finestre (posizione stimata, da misurare)','Da terra':'circa 42 cm (stimata)'}],
-   'imp-cam-baule-int':['Interruttori',{'Tasti':'tre','Dove':'accanto al letto, lato baule (posizione stimata, da misurare)','Da terra':'circa 95 cm (stimata)'}],
-   'imp-cam-baule-presa':['Prese',{'Ingressi':'due','Dove':'accanto al letto, lato baule (posizione stimata, da misurare)','Da terra':'circa 48 cm (stimata)'}],
-   'imp-cam-poltrona':['Presa',{'Ingressi':'uno','Dove':'a sinistra della poltrona (posizione stimata, da misurare)','Da terra':'circa 34 cm (stimata)'}],
-   'imp-cam-finestra':['Comando serranda',{'Tasti':'uno','Dove':'a destra della finestra (posizione stimata, da misurare)','Da terra':'circa 105 cm (stimata)'}],
+   'imp-cam-porta-int':['Interruttori',{'Tasti':'tre','Dove':'a 6,5 cm dallo stipite della porta','Da terra':'100 cm'}],
+   'imp-cam-porta-presa':['Presa',{'Ingressi':'uno','Dove':'a 6,5 cm dallo stipite della porta','Da terra':'30 cm'}],
+   'imp-cam-gong-int':['Interruttori',{'Tasti':'tre','Dove':'a 4,5 cm dal letto, lato finestre','Da terra':'71 cm'}],
+   'imp-cam-gong-presa':['Prese',{'Ingressi':'due','Dove':'a 3,5 cm dal letto, lato finestre','Da terra':'32 cm'}],
+   'imp-cam-baule-int':['Interruttori',{'Tasti':'tre','Dove':'a 3 cm dal letto, lato baule','Da terra':'70 cm'}],
+   'imp-cam-baule-presa':['Prese',{'Ingressi':'due','Dove':'a 2 cm dal letto, lato baule','Da terra':'32 cm'}],
+   'imp-cam-poltrona':['Presa',{'Ingressi':'uno','Dove':'a sinistra della poltrona, a 7 cm dall’angolo','Da terra':'30 cm'}],
+   'imp-cam-finestra':['Comando serranda',{'Tasti':'uno','Dove':'a destra della finestra, a 12 cm dallo spigolo','Da terra':'100 cm'}],
    
   'lampada-cassettone':['Lampada d’ottone',{'Dove':'sul cassettone'}],'lampada-camera':['Abat-jour',{'Dove':'sul baule'}],'lampada-globo':['Lampadina a globo',{'Dove':'sul tavolino'}],
   'lampada-ingresso':['Luce dell’ingresso',{'Posizione':'al centro, forma stimata'}],

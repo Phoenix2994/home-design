@@ -21,3 +21,4 @@
 19. Interruttori (Filippo): accanto alla dispensa un tasto tra due spazi chiusi, a 5 dallo stipite e 130 da terra; sul muretto tre tasti a 13,5 dal forno e 86 da terra, quello al centro non comanda nulla.
 20. Tra i pensili e il pensile aperto ci sono solo due mensole antracite, spesse 4 e profonde 12 (ricavate da due foto di Filippo), senza fianchi, schienale né ripiano in cima: una a filo del fondo dei pensili, l’altra a 179,5 da terra. Restano più arretrate delle ante. Sopra il barattolo della pasta, sotto il macinino e la tazza da mate. Un pannello effetto cemento largo 15 chiude l’angolo. Sul muro del lavello, da circa 257 al soffitto, il muro sporge di 4 (stima dalle foto).
 21. Tutti i pensili finiscono alla stessa altezza, 215,5 da terra (richiesta di Filippo); quelli alti 72 partono tutti da 143,5.
+22. La portafinestra è vetrata fin quasi a terra (Filippo): in basso ha solo un traverso di 9. Le tende scendono fino a 5 dal pavimento, asta a 233.
