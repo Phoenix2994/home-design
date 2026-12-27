@@ -5,3 +5,4 @@
 3. Luci, ombre e "Buio" agiscono anche su queste superfici.
 4. Il quarzo e i mattoncini sono in scala vera, non stirati.
 5. Pavimento (doghe 16 x 100), fronte del forno e quadranti degli orologi vengono dalle foto di Filippo. Dai vetri di forno e microonde e dal display si toglie il riflesso della stanza.
+6. In camera vengono da foto e video il parquet (15 stecche vere ricomposte a spina, trama di 112 cm senza giunte), il copriletto e la tenda, con le stesse regole dei punti 2 e 3. I ritagli sono 3d/materiali/camera-*.jpg.

@@ -1,5 +1,5 @@
 // spec: ../spec/camera.md
-import {apri,wait} from './comune.mjs';
+import fs from 'fs';import {apri,wait} from './comune.mjs';
 const {pg,check,view,done}=await apri();
 await pg.evaluate(()=>location.hash='#camera');await pg.reload();await pg.waitForFunction('window.__t',{timeout:60000});await wait(1500);
 const P=await pg.evaluate(()=>__camera),d=(a,b)=>Math.hypot(P[a][0]-P[b][0],P[a][1]-P[b][1])*100,circa=(v,x,t=5)=>Math.abs(v-x)<=t;
@@ -23,5 +23,20 @@ const siede=async(k,x)=>{await view('dentro');const q=await pg.evaluate((k,x)=>{
   return [t,await pg.evaluate(()=>__t.seduto?.userData.name),await pg.evaluate(()=>document.querySelector('#nomeVista').textContent)].join()};
 {const r=await siede('poltrona',0);check('sedersi 12 poltrona',r==='Siediti,poltrona,Seduto',r)}
 {const r=await siede('letto',-.4);check('sedersi 12 letto',r==='Sdraiati,letto,Sdraiato',r)}
+// battiscopa: dall'alto, ogni cm lungo ogni lato, a 0,7 cm dal muro, e su ogni spigolo; poi di fronte, fino a terra
+const bat=await pg.evaluate(()=>{const {THREE,scene}=__t,p=__camera,n=p.length,b=[];scene.updateMatrixWorld();scene.traverse(o=>{if(o.userData.battiscopa==='camera')b.push(o)});
+  const urto=(o,d)=>{const r=new THREE.Raycaster(new THREE.Vector3(...o),new THREE.Vector3(...d),0,.07);r.layers.enable(1);return r.intersectObjects(b,true).length>0},lati=[],spigoli=[];
+  const verso=i=>{const a=p[i],c=p[(i+1)%n],L=Math.hypot(c[0]-a[0],c[1]-a[1]);return [(c[0]-a[0])/L,(c[1]-a[1])/L,L*100]};
+  for(let i=0;i<n;i++){const [x,z,L]=verso(i),manca=[];let porta=0;for(let t=.5;t<L;t++){const c=urto([p[i][0]+x*t/100-z*.007,.1,p[i][1]+z*t/100+x*.007],[0,-1,0]);
+      if(i===9&&t>246&&t<339){if(c)porta++;continue}if(i===9&&t<222||i===8&&t>L-62)continue;if(!c)manca.push(t)}const m=i===9?350:i===8?16:L/2;if(!urto([p[i][0]+x*m/100-z*.05,.01,p[i][1]+z*m/100+x*.05],[z,0,-x]))manca.push('fronte');lati.push([i,Math.round(L),manca,porta]);
+    // sopra lo spigolo, 0,7 cm dentro la stanza sulla bisettrice
+    if(i!==9){const [u,w]=verso((i+n-1)%n),k=.7/(1+u*x+w*z)/100,q=[p[i][0]-(w+z)*k,.1,p[i][1]+(u+x)*k];spigoli.push([i,urto(q,[0,-1,0])])}}
+  return {n:b.length,lati,spigoli}});
+check('11 battiscopa in un pezzo solo',bat.n===1,bat.n);
+for(const [i,L,manca,porta] of bat.lati)check(`11 battiscopa lungo il lato ${i} (${L} cm)`,!manca.length&&!porta,`manca a ${manca} cm; davanti alla porta ${porta}`);
+for(const [i,c] of bat.spigoli)check('11 battiscopa chiuso allo spigolo '+i,c);
+const mat=await pg.evaluate(()=>{const o={};__t.scene.traverse(m=>{const t=m.isMesh&&!m.userData.fuso&&m.material.map,k=t&&t.userData.materiale;if(/^camera-/.test(k))(o[k]??=[]).push([t.image?.width||0,m.material.type])});return o});
+for(const k of ['parquet','copriletto','tenda']){const l=mat['camera-'+k]||[];check('12 '+k+' vero, caricato e sensibile alla luce',l.length>0&&l.every(v=>v[0]>200&&v[1]==='MeshStandardMaterial'),JSON.stringify(l));
+  check('12 '+k+' leggero',fs.statSync(new URL('../3d/materiali/camera-'+k+'.jpg',import.meta.url)).size<200e3)}
 check('5 titolo',await pg.title()==='Camera da letto in 3D',await pg.title());
 await done();
