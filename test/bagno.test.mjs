@@ -15,6 +15,8 @@ check('3 rivestimenti',await pg.evaluate(()=>{let n=0,h=0;__t.scene.traverse(o=>
 check('4 finestra 81 x 145 da 121',await pg.evaluate(()=>{let g;__t.scene.traverse(o=>{if(o.userData.info==='finestra-bagno')g=o});const c=[];g.children.forEach(o=>{if(o.position.z<.03){const b=new __t.THREE.Box3().setFromObject(o);c.push(b.min.y,b.max.y)}});return Math.abs(Math.min(...c)-1.21)<.01&&Math.abs(Math.max(...c)-2.66)<.01}));
 const c_e=k=>pg.evaluate(k=>{let n=0;__t.scene.traverse(o=>{if((o.userData.info===k||o.userData.name===k)&&!o.isLight)n++});return n>0},k);
 for(const k of ['finestra-bagno','wc','bidet','lavabo-bagno','specchio-bagno','doccia','termosifone-bagno','mobile-giallo','tavolino-bagno','lettiera','scala-asciugamani','portarotolo'])check('4-5 c’è '+k,await c_e(k));
+const lav=await pg.evaluate(()=>{const {THREE,scene}=__t;scene.updateMatrixWorld();const b=new THREE.Box3().setFromObject(scene.getObjectByName('piano-lavabo'));return [(b.max.x-b.min.x)*100,b.max.y*100]});
+check('5 lavabo largo 70, piano a 85',Math.abs(lav[0]-70)<=2&&Math.abs(lav[1]-85)<=2,lav.map(v=>v.toFixed(1)).join(' '));
 check('6 lampade',await pg.evaluate(()=>['lampada-bagno','lampada-specchio','lampada-tavolino'].every(k=>__lampade[k]?.luci.length>0)));
 check('7 titolo',await pg.title()==='Bagno in 3D',await pg.title());
 check('7 triangoli',await pg.evaluate(()=>{let t=0;__t.scene.traverse(o=>{if(!o.isMesh)return;let p=o;while(p&&p.userData.stanza!=='bagno')p=p.parent;if(p)t+=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1)});return t<50000}));

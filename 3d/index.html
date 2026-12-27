@@ -1021,7 +1021,7 @@ const pareteTeal=M('#628595',{emissive:'#0c171c',roughness:.95});let soffittoCam
   const otto=(p,w,h,c)=>{p.moveTo(-w/2+c,-h/2);p.lineTo(w/2-c,-h/2);p.lineTo(w/2,-h/2+c);p.lineTo(w/2,h/2-c);p.lineTo(w/2-c,h/2);p.lineTo(-w/2+c,h/2);p.lineTo(-w/2,h/2-c);p.lineTo(-w/2,-h/2+c);p.closePath();return p};
   const anello=(w,h,c,spess,prof,m,z)=>{const s=otto(new THREE.Shape(),w,h,c);s.holes.push(otto(new THREE.Path(),w-spess*2,h-spess*2,c-spess*.5));mesh(g,new THREE.ExtrudeGeometry(s,{depth:prof,bevelEnabled:true,bevelThickness:.008,bevelSize:.006,bevelSegments:2}),m,0,1.43,z)};
   anello(.83,.98,.15,.045,.018,oro,.004);anello(.75,.90,.125,.035,.012,oroScuro,.006);anello(.69,.84,.11,.028,.024,oro,.006);
-  const s=otto(new THREE.Shape(),.64,.79,.095);mesh(g,new THREE.ShapeGeometry(s),M('#aab4b8',{metalness:.95,roughness:.06,emissive:'#2c3438'}),0,1.43,.012);
+  const s=otto(new THREE.Shape(),.64,.79,.095);mesh(g,new THREE.ShapeGeometry(s),M('#cfd8dc',{metalness:.3,roughness:.06,emissive:'#56626a'}),0,1.43,.012);
   for(const x of [-1,1])for(const y of [-.14,.14])R(g,.03,.09,.02,.008,oro,x*.418,1.43+y,.018);
   // fastigio
   for(let i=-3;i<=3;i++){const a=i*.34;Sf(g,.03,oro,Math.sin(a)*.085,1.945+Math.cos(a)*.075,.02,.55,2.1,.45).rotation.z=-a}
@@ -1177,6 +1177,114 @@ let soffittoBagno;
   R(g,.81,.03,.17,.006,candido,0,1.195,.085);R(g,.81,.34,.12,.01,candido,0,2.83,.06);
   const c=su(2,5,0),k=new THREE.Group();k.position.set(c.x,0,c.z);k.rotation.y=c.giro;const n=scene.children.length;scene.add(k);dietroParete(scene,n,dietro(2));B(k,.022,1.5,.003,M('#b9b2a2',{roughness:1}),0,1.85,.004);R(k,.05,.17,.014,.006,candido,0,1.12,.008)}
  // oggetti del bagno
+ {
+ const ceramica=M('#eef0ee',{roughness:.12,metalness:.05}),cromo=M('#d6dadd',{metalness:.9,roughness:.14}),oroB=M('#c49a3c',{metalness:.5,roughness:.35,emissive:'#2c2006'}),oroBs=M('#94702a',{metalness:.45,roughness:.45,emissive:'#1c1404'}),
+   scuro=M('#3b241a',{roughness:.45}),nocino=M('#ffffff',{map:venature('#5c3a1e','#24130a'),roughness:.3}),plastica=M('#e8e6e0',{roughness:.45}),antracite=M('#2b2a2a',{roughness:.7}),
+   giallo=M('#f2c400',{roughness:.4}),rame=M('#b56f42',{metalness:.45,roughness:.36,emissive:'#1c0d05'}),spugna=M('#f3f0e8',{roughness:1}),rosaS=M('#c98d94',{roughness:1}),inox=M('#b9bcbf',{metalness:.85,roughness:.3}),
+   vetroD=M('#d7ecee',{transparent:true,opacity:.16,roughness:.03,metalness:.3,depthWrite:false,side:THREE.DoubleSide});
+ // profilo ovale estruso: per le ceramiche (davanti = z positivo)
+ const ovale=(g,w,dz,h,m,x,y,z,piatto=0,smusso=.012)=>{const s=new THREE.Shape(),a=w/2;s.moveTo(-a,-piatto);s.lineTo(a,-piatto);s.bezierCurveTo(a,dz*.62,a*.62,dz,0,dz);s.bezierCurveTo(-a*.62,dz,-a,dz*.62,-a,-piatto);
+   const e=new THREE.ExtrudeGeometry(s,{depth:Math.max(.001,h-2*smusso),bevelEnabled:true,bevelThickness:smusso,bevelSize:smusso,bevelSegments:2,curveSegments:10});e.rotateX(Math.PI/2);return mesh(g,e,m,x,y+h-smusso,z)};
+ // wc con cassetta, sul muro E-F vicino al pilastro
+ {const g=cosa('wc',7,52,0);R(g,.36,.40,.16,.04,ceramica,0,.62,.095);R(g,.38,.035,.175,.015,ceramica,0,.835,.095);Cy(g,.028,.028,.012,cromo,0,.858,.095,16);
+  R(g,.24,.34,.26,.07,ceramica,0,.19,.24);ovale(g,.36,.33,.11,ceramica,0,.29,.30,.12,.03);ovale(g,.37,.34,.028,ceramica,0,.40,.295,.10,.01);ovale(g,.355,.325,.025,ceramica,0,.428,.30,.09,.01);
+  Tubo(g,[[.19,.78,.08],[.23,.74,.05],[.23,.45,.04],[.2,.3,.03]],.008,cromo,16)}
+ // bidet
+ {const g=cosa('bidet',7,128,0);R(g,.24,.30,.24,.08,ceramica,0,.15,.24);ovale(g,.36,.36,.13,ceramica,0,.27,.20,.15,.035);
+  const conca=ovale(g,.27,.25,.012,M('#cfd4d4',{roughness:.1}),0,.392,.24,.02,.003);conca.castShadow=false;To(g,.018,.004,cromo,0,.407,.31,Math.PI/2);
+  Cy(g,.02,.024,.07,cromo,0,.435,.085,14);Asta(g,[0,.465,.085],[0,.45,.17],.012,cromo);Asta(g,[0,.475,.085],[0,.52,.06],.006,cromo);
+  Cy(g,.032,.032,.09,M('#d9d3bd',{roughness:.3}),.09,.445,.075,14);Cy(g,.008,.008,.04,cromo,.09,.51,.075,8)}
+ // lavabo sospeso asimmetrico col sifone, sapone e spazzolini
+ {const g=cosa('lavabo-bagno',1,326,0),s=new THREE.Shape();s.moveTo(-.38,0);s.lineTo(.34,0);s.bezierCurveTo(.36,.30,.26,.47,.04,.47);s.bezierCurveTo(-.20,.47,-.28,.30,-.38,.22);s.closePath();
+  const e=new THREE.ExtrudeGeometry(s,{depth:.045,bevelEnabled:true,bevelThickness:.018,bevelSize:.014,bevelSegments:2,curveSegments:12});e.rotateX(Math.PI/2);e.computeBoundingBox();{const b=e.boundingBox;e.scale(.70/(b.max.x-b.min.x),1,.46/(b.max.z-b.min.z));e.computeBoundingBox();e.translate(-(b.min.x+b.max.x)/2,.85-b.max.y,-b.min.z)}mesh(g,e,ceramica,0,0,0).name='piano-lavabo';
+  const v=mesh(g,G('conca-lav',()=>new THREE.SphereGeometry(.2,20,8,0,Math.PI*2,Math.PI/2,Math.PI/2)),ceramica,.02,.80,.23);v.scale.set(1.15,.72,.95);
+  const b=ovale(g,.46,.28,.006,M('#d5dada',{roughness:.08}),.01,.847,.12,.02,.002);b.castShadow=false;To(g,.02,.004,cromo,.02,.86,.22,Math.PI/2);
+  {const g=cosa('lavabo-bagno',1,326,0);Cy(g,.022,.026,.12,cromo,.02,.91,.07,14);Asta(g,[.02,.94,.07],[.02,.92,.19],.013,cromo);Asta(g,[.02,.97,.07],[.02,1.02,.055],.007,cromo)}
+  Cy(g,.016,.016,.20,cromo,.02,.56,.10,12);Cy(g,.032,.032,.08,cromo,.02,.43,.10,14);Asta(g,[.02,.45,.10],[.02,.45,0],.014,cromo);for(const x of [-.11,.15])Asta(g,[x,.72,0],[x,.72,.05],.012,cromo);
+  const gv=M('#c9b52a',{roughness:.25});for(const x of [-.24,.22]){Cy(g,.036,.032,.11,gv,x,.905,.08,16);Cy(g,.006,.006,.03,cromo,x,.975,.08,8)}
+  for(const [x,c,a] of [[-.25,'#f4f4f0',.16],[-.225,'#3a8fc0',-.12]])B(g,.011,.14,.011,M(c),x,1.007,.08,0,0,a);
+  Cy(g,.013,.017,.19,M('#22564e',{roughness:.3}),-.12,.945,.07,12);Cy(g,.006,.009,.04,plastica,-.12,1.058,.07,8)}
+ // pattumiera a pedale sotto il lavabo
+ {const g=cosa('lavabo-bagno',1,300,18);Cy(g,.095,.095,.25,inox,0,.145,0,24);Cy(g,.1,.1,.02,antracite,0,.012,0,24);const c=Sf(g,.095,inox,0,.27,0,1,.35,1);To(g,.096,.005,antracite,0,.27,0,Math.PI/2);R(g,.07,.015,.05,.005,antracite,0,.025,.11)}
+ // specchio con la cornice dorata intagliata, 80 x 92, da 115 cm
+ {const g=cosa('specchio-bagno',1,326,1),W=.82,H2=.69,yc=1.25+H2/2;
+  const rett=(p,w,h)=>{p.moveTo(-w/2,-h/2);p.lineTo(w/2,-h/2);p.lineTo(w/2,h/2);p.lineTo(-w/2,h/2);p.closePath();return p};
+  const anello=(w,h,sp,prof,m,z,sm=.008)=>{const s=rett(new THREE.Shape(),w,h);s.holes.push(rett(new THREE.Path(),w-2*sp,h-2*sp));mesh(g,new THREE.ExtrudeGeometry(s,{depth:prof,bevelEnabled:true,bevelThickness:sm,bevelSize:sm*.7,bevelSegments:1}),m,0,yc,z)};
+  anello(W-.012,H2-.012,.028,.022,oroB,.008);anello(W-.07,H2-.07,.075,.008,oroBs,.01);anello(W-.215,H2-.215,.022,.022,oroB,.01);
+  // intaglio: foglie a coppie lungo la fascia
+  const foglia=(x,y,a)=>{for(const s of [-1,1]){const o=Sf(g,.019,oroB,x+Math.cos(a+s*.9)*.012,y+Math.sin(a+s*.9)*.012,.028,1.5,.65,.55);o.rotation.z=a+s*.75}};
+  const xr=W/2-.064,yr=H2/2-.064;for(let i=0;i<11;i++){const t=-xr+i*(2*xr/10);foglia(t,yc+yr,0);foglia(t,yc-yr,Math.PI)}for(let i=1;i<8;i++){const t=-yr+i*(2*yr/8);foglia(xr,yc+t,Math.PI/2);foglia(-xr,yc+t,-Math.PI/2)}
+  mesh(g,new THREE.PlaneGeometry(W-.23,H2-.23),M('#cfd8dc',{metalness:.3,roughness:.06,emissive:'#56626a'}),0,yc,.012)}
+ // barra di luce cromata sopra lo specchio
+ {const g=cosa('specchio-bagno',1,326,0);R(g,.05,.10,.03,.008,cromo,0,2.0,.02);Asta(g,[0,2.03,.03],[0,2.05,.13],.008,cromo);R(g,.47,.026,.05,.01,cromo,0,2.05,.13);
+  const p=R(g,.44,.008,.036,.003,M('#fff8e6',{emissive:'#fff0cc'}),0,2.033,.13);brilla('lampada-specchio',p);lampada('lampada-specchio',g,0,1.98,.2,1.4,3)}
+ // scala di legno scuro appoggiata al muro, con gli asciugamani
+ {const g=cosa('scala-asciugamani',1,240,0);for(const s of [-1,1])Asta(g,[s*.22,0,.36],[s*.19,1.96,.035],.022,scuro);
+  for(let i=0;i<5;i++){const y=.3+i*.37,z=.36-y/1.96*.325;Asta(g,[-.215,y,z],[.215,y,z],.014,scuro)}
+  const telo=(x,y,h,w,m)=>{const z=.36-y/1.96*.325;const s=new THREE.PlaneGeometry(w,h,14,8),p=s.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.sin(p.getX(i)*44)*.014+Math.sin(p.getY(i)*9)*.008);s.computeVertexNormals();
+    const mm=m.clone();mm.side=THREE.DoubleSide;mesh(g,s,mm,x,y-h/2,z+.04);R(g,w,.04,.06,.018,m,x,y,z+.015)};
+  telo(-.02,1.41,.62,.28,spugna);telo(.05,1.04,.42,.24,spugna);telo(-.06,.67,.34,.24,M('#e6dcc4',{roughness:1}))}
+ // tavolino a tre ripiani con l'abat-jour
+ {const g=cosa('tavolino-bagno',1,395,21);for(const sx of [-1,1])for(const sz of [-1,1]){Tubo(g,[[sx*.26,.80,sz*.14],[sx*.262,.30,sz*.14],[sx*.25,.14,sz*.135],[sx*.285,.05,sz*.16],[sx*.28,0,sz*.155]],.018,nocino,12)}
+  for(const [y,h] of [[.805,.035],[.50,.022],[.20,.022]])R(g,.60,h,.34,.008,nocino,0,y,0);R(g,.54,.05,.29,.008,nocino,0,.765,0);
+  R(g,.22,.13,.17,.02,M('#8c7a5c',{roughness:1}),.11,.277,.02);R(g,.17,.05,.16,.02,M('#586b58',{roughness:1}),-.13,.237,.02);R(g,.09,.04,.06,.008,M('#d8607a'),.08,.533,.04);R(g,.07,.035,.05,.008,M('#e88a30'),.17,.53,.02);
+  Cy(g,.042,.042,.13,M('#2e5c40',{roughness:.3,metalness:.4}),-.19,.888,.02,16);Cy(g,.043,.043,.025,plastica,-.19,.96,.02,16);Sf(g,.07,M('#3d5474',{roughness:.6}),-.03,.868,.04,1,.75,.8);
+  Tornito(g,[[0,0],[.075,0],[.08,.02],[.045,.05],[.025,.09],[.045,.16],[.022,.22],[.018,.30],[.032,.33],[.012,.36],[0,.37]],M('#4a3a30',{metalness:.6,roughness:.4}),.17,.823,-.02,18).scale.y=1.6;
+  const pl=new THREE.CylinderGeometry(.11,.15,.24,28,1,true);const p=mesh(g,pl,paralume('#e5cfa0'),.17,1.50,-.02);brilla('lampada-tavolino',p);for(const [r,y] of [[.15,1.38],[.11,1.62]])To(g,r,.007,oroBs,.17,y,-.02,Math.PI/2);lampada('lampada-tavolino',g,.17,1.50,.03,1.6,3)}
+ // lettiera coperta con la paletta, e il tappetino con le zampette
+ {const g=cosa('lettiera',1,455,25);R(g,.55,.13,.43,.04,antracite,0,.065,0);R(g,.55,.27,.43,.11,plastica,0,.25,0);R(g,.58,.035,.46,.015,plastica,0,.135,0);
+  R(g,.24,.21,.02,.07,antracite,0,.215,.212);R(g,.26,.035,.025,.01,plastica,0,.325,.215);R(g,.18,.035,.14,.015,antracite,-.06,.40,0,0,.2);
+  const blu=M('#2a6fc4',{roughness:.35});R(g,.09,.015,.12,.006,blu,.12,.40,-.02,0,-.3);Asta(g,[.135,.40,.03],[.17,.40,.13],.011,blu);
+  const tp=M('#ffffff',{map:tela(256,192,(k,r)=>{k.fillStyle='#77736e';k.fillRect(0,0,256,192);for(let i=0;i<1400;i++){k.fillStyle=r()<.5?'#6a6660':'#85817b';k.fillRect(r()*256,r()*192,3,3)}k.fillStyle='#b9b5ae';for(const [x,y,a] of [[50,120,-.3],[95,90,.2],[150,130,-.1],[200,80,.4],[120,165,0]]){k.save();k.translate(x,y);k.rotate(a);k.beginPath();k.ellipse(0,6,10,8,0,0,7);k.fill();for(const [u,v] of [[-11,-6],[-4,-12],[4,-12],[11,-6]]){k.beginPath();k.arc(u,v,4,0,7);k.fill()}k.restore()}}),roughness:1});
+  R(g,.54,.012,.34,.005,tp,0,.008,.40)}
+ // cassa di legno davanti al termosifone
+ {const g=cosa('cassa-bagno',4,45,32),l=M('#ffffff',{map:venature('#5a3418','#24120a'),roughness:.4});R(g,.60,.36,.34,.012,l,0,.22,0);R(g,.63,.07,.36,.015,l,0,.435,0);for(const x of [-.27,.27])for(const z of [-.14,.14])Sf(g,.03,l,x,.025,z,1,.9,1);
+  for(const x of [-.28,.28])B(g,.025,.36,.006,M('#2e1a0c'),x,.22,.173);B(g,.04,.05,.006,ottone,0,.37,.174);for(const x of [-.303,.303])To(g,.04,.006,ottone,x,.27,0,0,Math.PI/2,0,Math.PI)}
+ // termosifone in ghisa color rame, 60 x 80, nell'incavo sotto la finestra
+ {const g=cosa('termosifone-bagno',4,40.5,0);for(let i=0;i<10;i++){const x=-.27+i*.06;for(const z of [.04,.10])Cy(g,.015,.015,.70,rame,x,.51,z,8);for(const y of [.17,.85]){R(g,.048,.075,.10,.02,rame,x,y,.07)}B(g,.018,.64,.045,rame,x,.51,.07)}
+  for(const y of [.17,.85])Asta(g,[-.29,y,.07],[.29,y,.07],.02,rame);for(const x of [-.27,.27])R(g,.04,.11,.07,.01,rame,x,.06,.07);
+  Cy(g,.022,.022,.05,M('#c9b88a',{roughness:.5}),-.33,.85,.07,12,0,0,Math.PI/2);Asta(g,[-.34,.85,.07],[-.36,.85,.07],.012,ottone);R(g,.035,.09,.018,.005,plastica,.03,.66,.122)}
+ // mobiletto giallo a cinque vani pieno di flaconi, contro il muretto I-M
+ {const g=cosa('mobile-giallo',11,16,0);for(const s of [-1,1])R(g,.022,1.33,.28,.006,giallo,s*.146,.70,.15);B(g,.29,1.31,.008,giallo,0,.70,.012);R(g,.36,.03,.31,.008,giallo,0,.02,.16);R(g,.34,.025,.30,.008,giallo,0,1.375,.16);
+  for(let k=1;k<5;k++)R(g,.28,.018,.27,.005,giallo,0,.03+k*.268,.15);
+  let q=23;const r=()=>(q=(q*16807)%2147483647)/2147483647,col=['#f2f0ea','#1c2430','#3a5f8a','#c9c2b4','#7a2f3a','#d8b25a','#5f8f7a','#222222'].map(c=>M(c,{roughness:.35}));
+  for(let k=0;k<5;k++)for(const z of [.10,.21]){let x=-.12;while(x<.11){const rr=.018+r()*.016,h=.06+r()*.14,m=col[(r()*8)|0],y=.04+k*.268;if(r()<.65){Cy(g,rr,rr,h,m,x+rr,y+h/2,z,10);Cy(g,rr*.5,rr*.5,.025,col[(r()*8)|0],x+rr,y+h+.012,z,8)}else R(g,rr*2,h*.8,.05,.006,m,x+rr,y+h*.4,z);x+=rr*2+.008}}
+  R(g,.15,.13,.12,.045,M('#b9793a',{roughness:.7}),-.06,1.455,.16);R(g,.06,.07,.035,.008,antracite,.04,1.425,.22);Cy(g,.028,.028,.17,plastica,.11,1.475,.13,12);Cy(g,.008,.008,.05,M('#3fa0c0'),.11,1.585,.13,8)}
+ // portarotolo a stelo con scopino, nell'angolo del pilastro
+ {const g=cosa('portarotolo',7,13,20);Cy(g,.095,.105,.018,cromo,0,.009,0,28);Cy(g,.011,.011,.72,cromo,-.03,.37,-.03,10);Asta(g,[-.03,.64,-.03],[.09,.64,.02],.008,cromo);Cy(g,.052,.052,.095,spugna,.055,.64,.006,18,0,.4,Math.PI/2);Cy(g,.022,.022,.097,antracite,.055,.64,.006,10,0,.4,Math.PI/2);
+  Cy(g,.047,.043,.20,cromo,.03,.12,.02,20);Cy(g,.008,.008,.20,cromo,.03,.32,.02,8);Sf(g,.016,cromo,.03,.43,.02)}
+ // tappeto davanti a bidet e doccia
+ {const g=cosa('tappeto-bagno',7,165,82),t=M('#ffffff',{map:tela(512,280,k=>{const forma=(m,c)=>{k.beginPath();k.moveTo(70+m,m);k.lineTo(442-m,m);k.quadraticCurveTo(442-m,55,512-m,80);k.lineTo(512-m,200);k.quadraticCurveTo(442-m,225,442-m,280-m);k.lineTo(70+m,280-m);k.quadraticCurveTo(70+m,225,m,200);k.lineTo(m,80);k.quadraticCurveTo(70+m,55,70+m,m);k.closePath()};
+     forma(0);k.fillStyle='#b8ac9c';k.fill();forma(22);k.strokeStyle='#efe9df';k.lineWidth=7;k.stroke();k.strokeStyle='#efe9df';k.lineWidth=6;for(let i=0;i<3;i++){k.beginPath();k.moveTo(130+i*90,140);k.bezierCurveTo(150+i*90,80,190+i*90,200,215+i*90,135);k.stroke()}}),transparent:true,alphaTest:.5,roughness:1});
+  const p=mesh(g,new THREE.PlaneGeometry(1.0,.55),t,0,.009,0,-Math.PI/2);p.castShadow=false}
+ // doccia: piatto, vetro fisso, colonna col soffione quadrato, miscelatore e accappatoi
+ {const g=cosa('doccia',9,83,0);R(g,1.64,.035,.66,.008,ceramica,0,.018,.335);B(g,.13,.004,.13,inox,-.45,.038,.33);
+  const vetro=mesh(g,new THREE.BoxGeometry(1.12,2.0,.008),vetroD,.265,1.04,.655);vetro.castShadow=false;B(g,1.12,.025,.02,cromo,.265,.045,.655);B(g,.02,2.0,.02,cromo,.822,1.04,.655);Asta(g,[-.24,2.02,.655],[-.24,2.02,.01],.008,cromo);
+  Asta(g,[.38,.9,.03],[.38,2.16,.03],.013,cromo);Asta(g,[.38,2.16,.03],[.38,2.16,.33],.011,cromo);R(g,.25,.016,.25,.005,cromo,.38,2.145,.34);
+  Cy(g,.02,.02,.20,cromo,.38,1.06,.045,12,0,0,Math.PI/2);R(g,.05,.14,.035,.012,cromo,.30,1.38,.055);Tubo(g,[[.30,1.31,.055],[.27,1.0,.07],[.27,.62,.08],[.33,.50,.09],[.40,.66,.08],[.40,.98,.05]],.008,inox,40);
+  Asta(g,[-.62,1.0,.03],[-.34,1.25,.03],.009,cromo);
+  for(const [x,m,h] of [[.10,rosaS,.95],[-.13,spugna,.82]]){const s=new THREE.CylinderGeometry(.07,.17,h,18,8,true),p=s.attributes.position;for(let i=0;i<p.count;i++){const px=p.getX(i),pz=p.getZ(i),a=Math.atan2(pz,px),kk=1+.16*Math.sin(a*6+p.getY(i)*5);p.setX(i,px*kk);p.setZ(i,pz*kk*.35)}s.computeVertexNormals();
+    const mm=m.clone();mm.side=THREE.DoubleSide;mesh(g,s,mm,x,1.60-h/2,.72);Sf(g,.055,m,x,1.63,.70,1,1,.6);Sf(g,.012,cromo,x,1.69,.665)}}
+ {const g=cosa('doccia',10,34,0);Cy(g,.075,.075,.012,cromo,0,1.10,.008,28,Math.PI/2);Cy(g,.03,.03,.04,cromo,0,1.10,.034,14,Math.PI/2);Asta(g,[0,1.10,.05],[.01,1.02,.075],.012,cromo)}
+ // quadri: cornici dorate vere, dipinti semplici fatti dal codice
+ const quadretto=(k,i,t,y,w,h,passe,dipinto)=>{const g=cosa(k,i,t,0),sp=Math.min(w,h)*.11;
+   for(const [m,d,z,ss,rid] of [[oroB,.035,.018,sp,0],[oroBs,.02,.012,sp*.5,sp],[oroB,.026,.014,sp*.28,sp*1.5]]){const W=w-rid*2,Hh=h-rid*2;for(const s of [-1,1]){R(g,W,ss,d,.006,m,0,y+s*(Hh-ss)/2,z);R(g,ss,Hh-2*ss,d,.006,m,s*(W-ss)/2,y,z)}}
+   const n=Math.round(w/.035),nh=Math.round(h/.035);for(let j=1;j<n;j++)for(const s of [-1,1])Sf(g,.008,oroB,-w/2+j*w/n,y+s*(h/2-sp*.35),.037);for(let j=1;j<nh;j++)for(const s of [-1,1])Sf(g,.008,oroB,s*(w/2-sp*.35),y-h/2+j*h/nh,.037);
+   const ww=w-sp*3.4,hh=h-sp*3.4;if(passe)B(g,ww,hh,.004,M('#e8e4da',{roughness:.9}),0,y,.012);
+   B(g,ww-passe*2,hh-passe*2,.004,M('#ffffff',{map:tela(256,Math.round(256*(hh-passe*2)/(ww-passe*2)),dipinto),roughness:.55}),0,y,.0155)};
+ const paese=(cielo,monte,terra)=>(k,r)=>{const W=k.canvas.width,Hh=k.canvas.height,f=k.createLinearGradient(0,0,0,Hh);f.addColorStop(0,cielo);f.addColorStop(1,'#d8c090');k.fillStyle=f;k.fillRect(0,0,W,Hh);
+   k.fillStyle=monte;k.beginPath();k.moveTo(0,Hh*.62);for(let x=0;x<=W;x+=W/8)k.lineTo(x,Hh*(.38+r()*.24));k.lineTo(W,Hh);k.lineTo(0,Hh);k.fill();k.fillStyle=terra;k.beginPath();k.moveTo(0,Hh*.72);k.quadraticCurveTo(W*.4,Hh*.62,W,Hh*.8);k.lineTo(W,Hh);k.lineTo(0,Hh);k.fill();
+   for(let i=0;i<700;i++){k.globalAlpha=.12;k.fillStyle=r()<.5?'#2a2010':'#f0e0b0';k.fillRect(r()*W,Hh*(.4+r()*.6),2+r()*6,1+r()*2)}};
+ quadretto('quadro-bagno-montagna',6,15.5,1.72,.28,.35,0,paese('#c9b070','#6a5a2a','#3a3014'));
+ quadretto('quadro-bagno-marina',7,130,1.80,1.0,.50,0,paese('#8fa0a0','#56605a','#2e2e24'));
+ quadretto('quadro-bagno-grande',12,95,1.83,.80,.44,.035,paese('#b8c0bc','#66705e','#3c3a26'));
+ // interruttori e prese
+ placca('imp-bag-porta','interruttore',1,13,1.06,['tappo','tasto','tappo']);
+ placca('imp-bag-lavabo','interruttore',1,379,1.62,['tasto','tasto','presa']);
+ // plafoniera tonda a soffitto
+ {const q=su(1,230,52),g=new THREE.Group();g.position.set(q.x,0,q.z);g.userData.info='lampada-bagno';furniture.add(g);
+  Cy(g,.16,.16,.025,ceramica,0,H-.0125,0,32);const p=Sf(g,.145,M('#fffaf0',{emissive:'#fff1da',roughness:.3}),0,H-.028,0,1,.42,1);brilla('lampada-bagno',p);To(g,.147,.006,cromo,0,H-.028,0,Math.PI/2);lampada('lampada-bagno',g,0,H-.4,0,4,4.5)}
+ }
  for(const o of scene.children.slice(s0))o.userData.stanza='bagno';for(const o of furniture.children.slice(f0))o.userData.stanza='bagno';
  // la porta: dietro non c'è più il vano buio, c'è il bagno
  for(const v of porte['porta-bagno'].vani)scene.remove(v);porte['porta-bagno'].vani.length=0;
@@ -1323,7 +1431,7 @@ for(const id of ['colore','tende'])$(id).addEventListener('click',ricorda);
 
 // Sedersi: si tocca una sedia, oppure "Siediti" passa da una sedia all'altra. Le frecce fanno rialzare.
 // Oggetti piccoli appoggiati sui mobili: si riconoscono da soli, dalle parti che si toccano. spec/oggetti-piccoli.md
-const CON_OGGETTI=new Set(['libreria','baule','cassapanca','console','tavolo','vetrina','carrello','tavolino vetro','vetrinetta','tavolino ovale','mobile TV','mobile-finestre','cassettone','letto','baule-camera','tavolino-gong']);
+const CON_OGGETTI=new Set(['libreria','baule','cassapanca','console','tavolo','vetrina','carrello','tavolino vetro','vetrinetta','tavolino ovale','mobile TV','mobile-finestre','cassettone','letto','baule-camera','tavolino-gong','tavolino-bagno','mobile-giallo','lavabo-bagno','cassa-bagno']);
 const mobileDi=m=>{let o=m;while(o&&o.parent!==furniture)o=o.parent;return o&&(CON_OGGETTI.has(o.userData.name)||CON_OGGETTI.has(o.userData.info))?o:null};
 function piccoliDi(g){if(g.userData.piccoli)return g.userData.piccoli;
   g.updateWorldMatrix(true,true);const inv=g.matrixWorld.clone().invert(),parti=[];
@@ -1451,6 +1559,27 @@ const INFO={
   'imp-cor-robot':['Presa',{'Ingressi':'uno','Dove':'sopra il robot, a 16,5 cm dallo spigolo','Da terra':'30 cm'}],
   'imp-cor-camera':['Interruttore',{'Dove':'a 12 cm dal muro della porta della camera','Da terra':'100 cm'}],
   'porta-salotto':['Porta del salotto',{'Tipo':'a due ante di vetro rigato'}],'porta-vetri':['Porta del corridoio',{'Tipo':'a due ante di vetro rigato'}],
+  'wc':['WC con cassetta',{'Posizione':'stimata dal video'}],
+  'bidet':['Bidet',{'Posizione':'stimata dal video'}],
+  'lavabo-bagno':['Lavabo sospeso',{'Misure':'70 × 46 cm, spesso 20','Da terra':'da 65 a 85 cm','Dove':'da 291 a 361 cm dal muro della porta','Vasca':'46 × 30 cm','Sotto':'sifone cromato da 39 cm, pattumiera'}],
+  'specchio-bagno':['Specchio',{'Cornice':'dorata intagliata','Sopra':'barra di luce cromata','Misure':'82 × 69 cm con la cornice','Da terra':'125 cm, 40 sopra il lavabo'}],
+  'doccia':['Doccia',{'Misure':'67 × 166 cm','Dentro':'piatto, vetro fisso, soffione quadrato e miscelatore (posizione stimata dal video)'}],
+  'termosifone-bagno':['Termosifone in ghisa',{'Misure':'largo 60 cm, alto 80','Colore':'rame'}],
+  'mobile-giallo':['Mobiletto giallo',{'Sono':'cinque ripiani di flaconi','Misure':'stimata dal video'}],
+  'tavolino-bagno':['Tavolino a tre ripiani',{'Misure':'stimata dal video'}],
+  'lettiera':['Lettiera coperta',{'Posizione':'stimata dal video'}],
+  'cassa-bagno':['Cassa di legno',{'Dove':'davanti al termosifone','Misure':'stimata dal video'}],
+  'scala-asciugamani':['Scala portasciugamani',{'Misure':'stimata dal video'}],
+  'portarotolo':['Portarotolo con scopino',{'Posizione':'stimata dal video'}],
+  'tappeto-bagno':['Tappeto',{'Misure':'stimata dal video'}],
+  'quadro-bagno-montagna':['Quadro',{'Soggetto':'paesaggio (dipinto semplificato)','Misure':'stimata dal video'}],
+  'quadro-bagno-marina':['Quadro',{'Soggetto':'marina (dipinto semplificato)','Misure':'stimata dal video'}],
+  'quadro-bagno-grande':['Quadro',{'Soggetto':'paesaggio (dipinto semplificato)','Misure':'stimata dal video'}],
+  'imp-bag-porta':['Interruttore',{'Tasti':'uno','Dove':'accanto alla porta (posizione stimata dal video)','Da terra':'circa 106 cm (stimata dal video)'}],
+  'imp-bag-lavabo':['Interruttori e presa',{'Tasti':'due, più una presa','Dove':'tra lo specchio e l’abat-jour (posizione stimata dal video)','Da terra':'circa 162 cm (stimata dal video)'}],
+  'lampada-bagno':['Plafoniera',{'Forma':'tonda','Posizione':'stimata dal video'}],
+  'lampada-specchio':['Luce dello specchio',{'Forma':'barra cromata'}],
+  'lampada-tavolino':['Abat-jour',{'Dove':'sul tavolino del bagno'}],
   'finestra-bagno':['Finestra del bagno',{'Misure':'81 × 145 cm con il telaio','Davanzale':'a 121 cm da terra'}],
   'porta-cucina':['Porta della cucina',{'Tipo':'a un’anta di vetro rigato'}],'porta-studio':['Porta dello studio',{'Larghezza':'93,5 cm con gli stipiti'}],'porta-bagno':['Porta del bagno',{'Larghezza':'84 cm con gli stipiti'}],
   'porta-sgabuzzino':['Porta dello sgabuzzino',{'Larghezza':'63 cm con gli stipiti'}],'porta-camera':['Porta della camera',{'Larghezza':'93 cm con gli stipiti'}],
