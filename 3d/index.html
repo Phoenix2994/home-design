@@ -955,9 +955,13 @@ const pareteTeal=M('#628595',{emissive:'#0c171c',roughness:.95});let soffittoCam
  const cosa=(k,i,t,d)=>{const q=su(i,t,d),g=new THREE.Group();g.position.set(q.x,0,q.z);g.rotation.y=q.giro;g.userData.info=k;furniture.add(g);return g};
  // battiscopa di legno lungo i muri (la porta resta libera)
  for(let i=0;i<P_.length;i++){const a=P_[i],b=P_[(i+1)%P_.length],L=Math.hypot(b[0]-a[0],b[1]-a[1])*100;
-   for(const [da,al] of i===9?[[339,363]]:[[0,L]]){if(al-da<1)continue;const q=su(i,(da+al)/2,.8),o=box((al-da)/100,.06,.014,faggio,q.x,.03,q.z);o.rotation.y=q.giro;o.castShadow=false}}
+   for(const [da,al] of i===9?[[221.5,245.5],[339,363]]:[[0,L]]){if(al-da<1)continue;const q=su(i,(da+al)/2,.8),o=box((al-da)/100,.06,.014,faggio,q.x,.03,q.z);o.rotation.y=q.giro;o.castShadow=false}}
  // armadio a muro bianco e oro: 220 x 62 fino al soffitto, fianco curvo verso la porta, 4 ante sotto e 4 sopra
- {const g=cosa('armadio-camera',9,0,0),f=new THREE.Shape();f.moveTo(0,0);f.lineTo(2.2,0);f.lineTo(2.2,.34);f.quadraticCurveTo(2.2,.62,1.92,.62);f.lineTo(0,.62);f.closePath();
+ {const g=cosa('armadio-camera',9,0,0),f=new THREE.Shape();f.moveTo(0,0);f.lineTo(2.2,0);
+  // l'angolo verso la porta rientra a quarto di cerchio, con 32 cannette verticali e un dentino ai due capi
+  const cx=2.2,cz=.62,ra=.26,nc=32,rc=ra*Math.PI/4/nc;f.lineTo(2.2,cz-ra);
+  for(let k=0;k<nc;k++){const t=(k+.5)/nc*Math.PI/2,x=cx-Math.sin(t)*ra,z=cz-Math.cos(t)*ra,ux=(cx-x)/ra,uz=(cz-z)/ra;for(let j=0;j<=4;j++){const b=Math.PI*j/4,l=Math.cos(b)*rc,e=Math.sin(b)*rc;f.lineTo(x+uz*l+ux*e,z-ux*l+uz*e)}}
+  f.lineTo(cx-ra,cz);f.lineTo(0,.62);f.closePath();
   const corpo=new THREE.ExtrudeGeometry(f,{depth:H-.004,bevelEnabled:false,curveSegments:12});corpo.rotateX(Math.PI/2);mesh(g,corpo,bianco,0,H-.002,0);
   // cornicetta dorata con gli angoli incavati
   const sagoma=(p,w,h,c)=>{p.moveTo(-w/2+c,-h/2);p.lineTo(w/2-c,-h/2);p.quadraticCurveTo(w/2-c,-h/2+c,w/2,-h/2+c);p.lineTo(w/2,h/2-c);p.quadraticCurveTo(w/2-c,h/2-c,w/2-c,h/2);p.lineTo(-w/2+c,h/2);p.quadraticCurveTo(-w/2+c,h/2-c,-w/2,h/2-c);p.lineTo(-w/2,-h/2+c);p.quadraticCurveTo(-w/2+c,-h/2+c,-w/2+c,-h/2);return p};
@@ -968,8 +972,12 @@ const pareteTeal=M('#628595',{emissive:'#0c171c',roughness:.95});let soffittoCam
     // chiavi: a metà di ogni coppia di ante
     if(k%2)for(const y of [1.02,2.52]){const xm=x-l/2+.035;Cy(g,.012,.012,.012,ottone,xm,y,.638,10,Math.PI/2);Tubo(g,[[xm,y,.645],[xm+.012,y-.002,.655],[xm+.045,y+.006,.655]],.005,bronzo,8);Cy(g,.006,.006,.006,bronzo,xm-.05,y,.633,8,Math.PI/2)}}
   R(g,1.9,.05,.022,.008,bianco,.97,2.17,.627);for(const y of [2.147,2.193])B(g,1.89,.006,.006,oroScuro,.97,y,.64);
-  for(const x of [1.925,1.945])B(g,.006,H-.16,.006,x>1.93?oroScuro:oro,x,H/2,.624);
-  B(g,1.92,.07,.012,bianco,.96,.045,.626)}
+  for(const x of [1.912,1.93])B(g,.006,H-.16,.006,x>1.92?oroScuro:oro,x,H/2,.624);
+  B(g,1.94,.07,.012,bianco,.97,.045,.626);
+  // zoccolo modanato che segue la curva e il fianco, in basso e in alto
+  const zoc=(al,h,y)=>{const q=new THREE.Shape();q.absarc(cx,cz,ra+.004,Math.PI,Math.PI*1.5,false);q.lineTo(cx+.012,cz-ra-.004);q.lineTo(cx+.012,cz-ra+.008);q.lineTo(cx,cz-ra+al);q.absarc(cx,cz,ra-al,Math.PI*1.5,Math.PI,true);q.lineTo(cx-ra-.004,cz+.012);q.closePath();
+    const e=new THREE.ExtrudeGeometry(q,{depth:h,bevelEnabled:false,curveSegments:14});e.rotateX(Math.PI/2);mesh(g,e,bianco,0,y,0);B(g,.012,h,cz-ra,bianco,cx+.006,y-h/2,(cz-ra)/2)};
+  zoc(.02,.07,.08);zoc(.014,.018,.098);zoc(.02,.06,H-.005)}
  // finestre: tre a due ante (17-357 cm), cassonetto, maniglie scure, tenda bianca velata
  {const g=new THREE.Group();g.userData.info='finestre-camera';scene.add(g);const q=su(0,0,0);g.position.set(q.x,0,q.z);g.rotation.y=q.giro;
   for(let k=0;k<3;k++){const l=3.4/3,x0=.17+k*l,xm=x0+l/2;const p=mesh(g,new THREE.PlaneGeometry(l-.04,1.54),fuori,xm,1.70,.006);p.castShadow=false;
@@ -1122,7 +1130,7 @@ const pareteTeal=M('#628595',{emissive:'#0c171c',roughness:.95});let soffittoCam
  // prese e interruttori visti nel video; posizioni stimate (le distanze esatte arriveranno)
  {const dietro=i=>()=>{const a=su(i,0,0),b=su(i,0,100);return (camera.position.x-a.x)*(b.x-a.x)+(camera.position.z-a.z)*(b.z-a.z)<0},
     placca=(k,tipo,i,t,h,moduli)=>{const q=su(i,t,0);posaImpianto(k,tipo,q.x,q.z,q.giro,h,moduli,dietro(i))},tre=['tasto','tasto','tasto'];
-  placca('imp-cam-porta-int','interruttore',9,233,1.05,tre);placca('imp-cam-porta-presa','presa',9,233,.25,['presa','tappo','tappo']);
+  placca('imp-cam-porta-int','interruttore',9,233,1.05,tre);placca('imp-cam-porta-presa','presa',9,233,.25,['schuko',null,'tappo']);
   placca('imp-cam-gong-int','interruttore',3,116,.90,tre);placca('imp-cam-gong-presa','presa',3,116,.42,['presa','tappo','presa']);
   placca('imp-cam-baule-int','interruttore',3,314,.95,tre);placca('imp-cam-baule-presa','presa',3,314,.48,['presa','tappo','presa']);
   placca('imp-cam-poltrona','presa',12,9,.34,['tappo','presa','tappo']);
@@ -1487,16 +1495,18 @@ el.addEventListener('pointerdown',e=>{fermaLunga();if(!e.isPrimary||moving)retur
 el.addEventListener('pointermove',e=>{if(lunga&&tocco&&Math.hypot(e.clientX-tocco[0],e.clientY-tocco[1])>10)fermaLunga()});
 for(const t of ['pointerup','pointercancel'])addEventListener(t,fermaLunga);
 let seduto=null, posto=0, tocco=null;
-// posti del divano nelle sue coordinate: [x, z, direzione x, direzione z] (due verso la TV, due sul lato lungo, il puff)
-const POSTI_DIVANO=[[0,.63,0,1],[.72,.63,0,1],[-.8,.61,1,0],[-.8,1.31,1,0],[-.9,1.96,1,0]];
+// dove ci si siede o ci si sdraia. p = posti nelle coordinate del mobile: [x, z, direzione x, direzione z]; sul divano due verso la TV, due sul lato lungo, il puff
+const POSTI={sedia:{p:[[0,0,0,1]],occhi:1.2,su:.06,indietro:.08,dove:'sulla sedia'},
+  divano:{p:[[0,.63,0,1],[.72,.63,0,1],[-.8,.61,1,0],[-.8,1.31,1,0],[-.9,1.96,1,0]],occhi:1.1,su:-.1,indietro:.1,dove:'sul divano'},
+  poltrona:{p:[[0,0,0,1]],occhi:1.2,su:-.04,indietro:.08,dove:'sulla poltrona',stanza:'camera'},
+  letto:{p:[[-.4,-.52,0,1],[.4,-.52,0,1]],occhi:.97,su:.17,indietro:0,dove:'sul letto',stanza:'camera',sdraiato:true}};
 const nelMondo=(o,x,z)=>o.localToWorld(new THREE.Vector3(x,0,z));
-function siedi(o,i=0){setView('dentro');seduto=o;posto=i;o.updateMatrixWorld();const divano=o.userData.name==='divano';
-  const [x,z,dx,dz]=divano?POSTI_DIVANO[i]:[0,0,0,1],qui=nelMondo(o,x,z),avanti=nelMondo(o,x+dx,z+dz).sub(qui).normalize(),dietroDi=divano?.1:.08;
-  eye.set(qui.x-avanti.x*dietroDi,divano?1.1:1.2,qui.z-avanti.z*dietroDi);yaw=Math.atan2(-avanti.x,-avanti.z);pitch=divano?-.1:.06;camera.fov=innerWidth<innerHeight?84:66;camera.updateProjectionMatrix();
-  document.querySelector('[data-v=dentro]').classList.remove('on');document.getElementById('siedi').classList.add('on');chiama('Seduto');suggerisci('Sei seduto '+(divano?'sul divano':'sulla sedia')+'. Trascina per guardarti intorno, la leva sinistra per alzarti.')}
-// dove ci si può sedere: prima le sedie, poi i posti del divano
-const posti=()=>{if(!furniture.visible)return [];const vivi=n=>movable.filter(o=>o.userData.name===n&&o.visible);
-  return [...vivi('sedia').map(o=>({o,i:0})),...vivi('divano').flatMap(o=>POSTI_DIVANO.map((_,i)=>({o,i})))]};
+function siedi(o,i=0){setView('dentro');seduto=o;posto=i;o.updateMatrixWorld();const P=POSTI[o.userData.name],
+  [x,z,dx,dz]=P.p[i],qui=nelMondo(o,x,z),avanti=nelMondo(o,x+dx,z+dz).sub(qui).normalize();
+  eye.set(qui.x-avanti.x*P.indietro,P.occhi,qui.z-avanti.z*P.indietro);yaw=Math.atan2(-avanti.x,-avanti.z);pitch=P.su;camera.fov=innerWidth<innerHeight?84:66;camera.updateProjectionMatrix();
+  document.querySelector('[data-v=dentro]').classList.remove('on');document.getElementById('siedi').classList.add('on');chiama(P.sdraiato?'Sdraiato':'Seduto');suggerisci((P.sdraiato?'Sei sdraiato ':'Sei seduto ')+P.dove+'. Trascina per guardarti intorno, la leva sinistra per alzarti.')}
+// il giro del pulsante "Seduto": i posti della stanza aperta
+const posti=()=>furniture.visible?Object.entries(POSTI).filter(([,P])=>(P.stanza||'salotto')===STANZA).flatMap(([n,P])=>movable.filter(o=>o.userData.name===n&&o.visible).flatMap(o=>P.p.map((_,i)=>({o,i})))):[];
 document.getElementById('siedi').onclick=()=>{const l=posti();if(!l.length)return;const p=l[(l.findIndex(p=>p.o===seduto&&p.i===posto)+1)%l.length];siedi(p.o,p.i)};
 el.addEventListener('pointerdown',e=>tocco=[e.clientX,e.clientY]);
 // toccando un quadro ci si mette davanti: tutto intero sopra la scheda, guardato dritto
@@ -1517,14 +1527,13 @@ function davanti(k,o){let q;o.traverse(m=>{if(!q&&m.userData.foto)q=m});if(!q)re
 // il dito non è preciso: se sotto il tocco non c'è un posto, si cerca in un cerchio di 8 e poi 14 px
 function postoVicino(px,py){for(const d of [0,8,14])for(let k=0;k<(d?8:1);k++){const a=k*Math.PI/4;setRay({clientX:px+d*Math.cos(a),clientY:py+d*Math.sin(a)});
   const h=ray.intersectObjects(movable.filter(m=>m.visible),true)[0];if(!h)continue;let o=h.object;while(!movable.includes(o))o=o.parent;
-  if(o.userData.name==='sedia')return {o,i:0};
-  if(o.userData.name==='divano'){o.updateMatrixWorld();const dist=POSTI_DIVANO.map(([x,z])=>{const v=nelMondo(o,x,z);return Math.hypot(v.x-h.point.x,v.z-h.point.z)});return {o,i:dist.indexOf(Math.min(...dist))}}}}
+  const P=POSTI[o.userData.name];if(P){o.updateMatrixWorld();const dist=P.p.map(([x,z])=>{const v=nelMondo(o,x,z);return Math.hypot(v.x-h.point.x,v.z-h.point.z)});return {o,i:dist.indexOf(Math.min(...dist))}}}}
 el.addEventListener('pointerup',e=>{if(!tocco||multi||moving||Math.hypot(e.clientX-tocco[0],e.clientY-tocco[1])>12)return;
   setRay(e);const acceso=ray.intersectObjects(segnali.filter(s=>s.visible))[0];
   if(acceso){const o=acceso.object.parent;apriScheda(o.userData.info,o);return}
   const t=toccato(e.clientX,e.clientY);
   // su una sedia o sul divano, o appena accanto (anche sul tavolo), vale il posto; altrimenti l'oggetto toccato
-  const p=!t||t.k==='sedia'||t.k==='divano'||t.k==='tavolo'?postoVicino(e.clientX,e.clientY):null;
+  const p=!t||POSTI[t.k]||t.k==='tavolo'?postoVicino(e.clientX,e.clientY):null;
   if(p)apriScheda(p.o.userData.name,p.o,p);else if(t)/^(quadro|stampa)/.test(t.k)?davanti(t.k,t.o):apriScheda(t.k,t.o);else chiudiScheda()});
 
 // Schede degli oggetti. L'app è pubblica: solo marca, modello e misure (niente seriali, date o prezzi).
@@ -1629,7 +1638,7 @@ function apriScheda(k,o,seduta){if(o&&mobileDi(o)&&!localStorage.getItem('casa.p
   const [nome,righe]=INFO[k]||[k,s?{'Misure':`${Math.round(s.w*100)} × ${Math.round(s.d*100)} cm, alto ${Math.round(s.h*100)} cm`}:{}];
   $('infoNome').textContent=nome;const dl=$('infoRighe');dl.replaceChildren();
   for(const [a,b] of Object.entries(righe)){const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=a;d.textContent=b;dl.append(t,d)}
-  daSedere=seduta||null;$('infoSiedi').hidden=!daSedere;$('infoSposta').hidden=!mobile;$('infoRuota').hidden=!mobile||!!o.userData.parete;$('infoElimina').hidden=!s;$('infoNascondi').hidden=k.startsWith('imp-')||!!porte[k]||(!!lampade[k]&&k!=='lampadario'&&k!=='tv');
+  daSedere=seduta||null;$('infoSiedi').hidden=!daSedere;if(daSedere)$('infoSiedi').querySelector('span').textContent=POSTI[k]?.sdraiato?'Sdraiati':'Siediti';$('infoSposta').hidden=!mobile;$('infoRuota').hidden=!mobile||!!o.userData.parete;$('infoElimina').hidden=!s;$('infoNascondi').hidden=k.startsWith('imp-')||!!porte[k]||(!!lampade[k]&&k!=='lampadario'&&k!=='tv');
   $('infoLuce').hidden=!lampade[k];if(lampade[k])scriviLuce(k);
   $('infoPorta').hidden=!porte[k];if(porte[k])scriviPorta(k);
   scegli(mobile?o:null);scheda.hidden=false;foglio()}
@@ -1697,7 +1706,7 @@ try{for(const [k,si] of Object.entries(JSON.parse(localStorage.getItem('casa.lam
 const altra=[...scene.children.filter(o=>o!==furniture&&o!==ombreSoffitto&&!o.isLight&&!o.target&&!(o.userData.porta&&o.userData.porta===STANZA)),...furniture.children].filter(o=>{const b=new THREE.Box3().setFromObject(o);if(b.isEmpty())return false;const c=b.getCenter(new THREE.Vector3());
   return (o.userData.stanza||(/^imp-cor/.test(o.userData.info)?'corridoio':c.x>5.76?'ingresso':'salotto'))!==STANZA});
 function separa(){for(const o of altra){if(view==='alto'){o.userData.era??=o.visible;o.visible=false}else if(o.userData.era!==undefined){o.visible=o.userData.era;delete o.userData.era}}}
-if(STANZA!=='salotto'){document.title=({ingresso:'Ingresso',corridoio:'Corridoio',camera:'Camera da letto',bagno:'Bagno'})[STANZA]+' in 3D';for(const id of ['siedi'])$(id).hidden=true;for(const id of ['colore','tende'])$(id).closest('.voce').hidden=true}
+if(STANZA!=='salotto'){document.title=({ingresso:'Ingresso',corridoio:'Corridoio',camera:'Camera da letto',bagno:'Bagno'})[STANZA]+' in 3D';$('siedi').hidden=STANZA!=='camera';for(const id of ['colore','tende'])$(id).closest('.voce').hidden=true}
 const clock=new THREE.Clock();applicaImp();setView(imp.vista);try{localStorage.removeItem(CHIAVE+'.ora')}catch{}
 {const n=leggi('.scelta',''),d=leggi('.salvate',{})[n];applica(d||null);elenco(d?n:'');sospeso(false)}document.getElementById('msg').remove();
 renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);

@@ -1,6 +1,6 @@
 // spec: ../spec/camera.md
 import {apri,wait} from './comune.mjs';
-const {pg,check,done}=await apri();
+const {pg,check,view,done}=await apri();
 await pg.evaluate(()=>location.hash='#camera');await pg.reload();await pg.waitForFunction('window.__t',{timeout:60000});await wait(1500);
 const P=await pg.evaluate(()=>__camera),d=(a,b)=>Math.hypot(P[a][0]-P[b][0],P[a][1]-P[b][1])*100,circa=(v,x,t=5)=>Math.abs(v-x)<=t;
 for(const [a,b,cm] of [[0,1,360],[1,2,40],[2,3,12],[3,4,442],[4,5,64],[6,7,30],[8,9,94],[10,11,130],[11,12,8],[12,0,316]])check(`1 lato ${a}-${b} = ${cm}`,circa(d(a,b),cm),d(a,b).toFixed(1));
@@ -15,5 +15,13 @@ const quante=t=>Object.values(placche).filter(p=>p[0]===t&&p[1]==='camera').leng
 check('7 quattro prese e quattro interruttori in camera',quante('presa')===4&&quante('interruttore')===4,JSON.stringify(placche));
 check('8 triangoli',await pg.evaluate(()=>{let t=0;__t.scene.traverse(o=>{if(!o.isMesh)return;let p=o;while(p&&p.userData.stanza!=='camera')p=p.parent;if(p)t+=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3});return t<70000}));
 check('3 azzurri solo i muri del letto e del quadro',await pg.evaluate(()=>{const a=[];__t.scene.traverse(o=>{if(o.userData.latoCamera!==undefined&&o.material.color.getHexString()==='628595')a.push(o.userData.latoCamera)});return a.sort().join()==='3,4'}));
+check('10 angolo rientrante dell’armadio',await pg.evaluate(()=>{const {THREE,scene}=__t;let g;scene.traverse(o=>{if(o.userData.info==='armadio-camera'&&!g)g=o});scene.updateMatrixWorld();
+  const a=g.localToWorld(new THREE.Vector3(2.06,1,.9)),r=(x,z)=>{const o=g.localToWorld(new THREE.Vector3(x,1,1.2)),d=g.localToWorld(new THREE.Vector3(x,1,0)).sub(o).normalize();const h=new THREE.Raycaster(o,d).intersectObject(g,true)[0];return h?1.2-h.distance:0};
+  const z=[1.5,1.97,2.05,2.12,2.18].map(x=>r(x));return Math.abs(z[0]-.63)<.02&&z[1]<.53&&z[1]>z[2]&&z[2]>z[3]&&z[3]>=z[4]-.01&&z[4]>.33&&z[4]<.40}));
+const siede=async(k,x)=>{await view('dentro');const q=await pg.evaluate((k,x)=>{const {THREE,scene,camera,movable}=__t,o=movable.find(m=>m.userData.name===k);const c=o.localToWorld(new THREE.Vector3(x,.5,.2)),d=o.localToWorld(new THREE.Vector3(x*.6,1.6,1.7));__t.renderer.setAnimationLoop(null);camera.position.copy(d);camera.lookAt(c);camera.updateMatrixWorld();c.project(camera);return [(c.x+1)/2*innerWidth,(1-c.y)/2*innerHeight]},k,x);
+  await pg.touchscreen.tap(...q);await wait(400);const t=await pg.evaluate(()=>{const b=document.querySelector('#infoSiedi');return b.checkVisibility()?b.textContent.trim():''});await pg.evaluate(()=>document.querySelector('#infoSiedi').click());await wait(300);
+  return [t,await pg.evaluate(()=>__t.seduto?.userData.name),await pg.evaluate(()=>document.querySelector('#nomeVista').textContent)].join()};
+{const r=await siede('poltrona',0);check('sedersi 12 poltrona',r==='Siediti,poltrona,Seduto',r)}
+{const r=await siede('letto',-.4);check('sedersi 12 letto',r==='Sdraiati,letto,Sdraiato',r)}
 check('5 titolo',await pg.title()==='Camera da letto in 3D',await pg.title());
 await done();

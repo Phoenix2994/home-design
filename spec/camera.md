@@ -9,3 +9,4 @@
 7. Prese e interruttori visti nel video: tra armadio e porta, ai due lati del letto, a sinistra della poltrona e a destra della finestra (il comando della serranda). La scheda dice che la posizione è stimata.
 8. Gli oggetti sono modellati sui video (modanature, maniglie, pieghe); nel modello non ci sono foto né persone: stoffe e legni sono disegnati dal codice, il quadro è il ritaglio della sola cornice dal video. La camera sta entro 70.000 triangoli.
 9. Sono azzurri solo il muro del letto e il tratto del quadro; il pilastro e il tratto tra pilastro e armadio sono bianchi.
+10. L'angolo dell'armadio verso la porta rientra a quarto di cerchio (raggio circa 26 cm, stimato dalla foto), con cannette verticali e zoccolo curvo; dall'altro lato l'angolo è retto. La presa tra armadio e porta ha un ingresso Schuko e un posto chiuso.
