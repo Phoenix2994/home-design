@@ -17,6 +17,10 @@ check('1 si gira attorno al muretto fino al forno',await pg.evaluate(()=>{const 
 for(const k of ['portafinestra-cucina','finestra-cucina','porta-tenda','muretto-cucina','termosifone-cucina','lampada-cucina'])check('5 c’è '+k,await pg.evaluate(k=>{let n=0;__t.scene.traverse(o=>{if(o.userData.info===k)n++});return n>0},k));
 const f=await b('portafinestra-cucina');check('1 portafinestra 135 a 22 da B',vicino(f[1][2]-f[0][2],135,1)&&vicino(f[0][2]-P[1][1]*100,22,1),JSON.stringify(f));
 check('7 portafinestra alta 262',vicino(f[1][1],262));
+// pezzi pieni larghi un'anta (i traversi): sotto il metro ce n'è uno solo a terra, alto 9
+const traversi=await pg.evaluate(()=>{const {THREE,scene}=__t,o=[];scene.traverse(g=>{if(g.userData.info==='portafinestra-cucina')for(const c of g.children){const b=new THREE.Box3().setFromObject(c),s=b.getSize(new THREE.Vector3());if(s.z>.4&&s.z<.7)o.push([b.min.y*100,b.max.y*100])}});return o.filter(v=>v[0]<90)});
+check('22 vetro fin quasi a terra',traversi.length===2&&traversi.every(v=>vicino(v[0],0)&&vicino(v[1],9)),JSON.stringify(traversi));
+const tende=await b("tenda-cucina");check('22 tende da 5 a 233',vicino(tende[0][1],5)&&vicino(tende[1][1],233,1),JSON.stringify(tende));
 const w=await b('finestra-cucina');check('7 finestra da 120,5 a 265,5, fino a C',vicino(w[1][1],265.5)&&vicino(w[0][1],120.5,3.2)&&vicino(w[1][2]-P[2][1]*100,85,1),JSON.stringify(w));
 const d=await pg.evaluate(()=>{const {THREE,scene}=__t;let g;scene.traverse(o=>{if(o.userData.info==='porta-tenda'&&!g)g=o});const q=g.children.filter(c=>c.geometry.parameters.height===2.12||c.geometry.parameters.width===.735).map(c=>new THREE.Box3().setFromObject(c));return [Math.min(...q.map(v=>v.min.x)),Math.max(...q.map(v=>v.max.x))].map(v=>(v-__cucina[0][0])*100)});
 check('7 dispensa 73,5 a 256 da A',vicino(d[0],256)&&vicino(d[1]-d[0],73.5),d.join(' '));
