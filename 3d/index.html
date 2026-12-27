@@ -1158,7 +1158,7 @@ let soffittoBagno;
  const lungo=i=>Math.hypot(P_[(i+1)%13][0]-P_[i][0],P_[(i+1)%13][1]-P_[i][1]);
  const rosso=tela(512,512,(g,r)=>{g.fillStyle='#cdbfae';g.fillRect(0,0,512,512);for(let j=0;j<8;j++)for(let k=-1;k<4;k++){const x=k*128+(j%2)*64,y=j*64,t=Math.floor(r()*4);if(k===3&&j%2)continue;
    for(const dx of j%2&&k===-1?[0,512]:[0]){g.fillStyle=['#9a3d2c','#a64634','#8f3727','#ad503b'][t];g.fillRect(x+dx+2.5,y+2.5,123,59);g.globalAlpha=.16;g.fillStyle=t%2?'#d0705a':'#5a1a10';for(let n=0;n<4;n++){g.beginPath();g.ellipse(x+dx+20+n*28,y+18+((n*37+t*11)%26),16,7,.3*n,0,7);g.fill()}g.globalAlpha=1}}},[1,1]);
- const legnoDoccia=doghe(['#6e5844','#75604b','#66513e','#7c6650'],'#4a3a2c');legnoDoccia.rotation=Math.PI/2;
+ // nella doccia lo stesso gres del pavimento
  const rivesti=(i,da,al,alto,mappa,pu,pv,m0={})=>{const w=al-da,t=mappa.clone();t.needsUpdate=true;t.repeat.set(1,1);t.rotation=0;const geo=new THREE.PlaneGeometry(w,alto),uv=geo.attributes.uv,q=su(i,(da+al)*50,.45);
    for(let n=0;n<uv.count;n++){const x=(da+uv.getX(n)*w)/pu,y=uv.getY(n)*alto/pv;m0.gira?uv.setXY(n,y,x):uv.setXY(n,x,y)}
    const o=new THREE.Mesh(geo,M('#ffffff',{map:t,roughness:m0.r??.22}));o.position.set(q.x,alto/2,q.z);o.rotation.y=q.giro;o.receiveShadow=true;o.userData.zona='rivestimento-bagno';scene.add(o);
@@ -1168,7 +1168,7 @@ let soffittoBagno;
  for(let i=0;i<13;i++){const p=P_[i],q=P_[(i+1)%13],L=lungo(i),da=-sporge(i),al=L+sporge(i+1);
    if(i===0){wall(p,q,0,H,muro,0,.045);wall(p,q,HP,H,muro,.045,.885);wall(p,q,0,H,muro,.885);rivesti(0,0,.045,1.5,rosso,.6,.6);rivesti(0,.885,L,1.5,rosso,.6,.6);continue}
    wall(p,q,0,H,muro);
-   if(i>=8&&i<=10)rivesti(i,da,al,2.15,legnoDoccia,1.6,2.4,{gira:true,r:.5});else rivesti(i,da,al,i===4?1.18:1.5,rosso,.6,.6)}
+   if(i>=8&&i<=10)rivesti(i,da,al,2.15,tp,1.28,2,{gira:true,r:.45});else rivesti(i,da,al,i===4?1.18:1.5,rosso,.6,.6)}
  // trave larga 15 a 261 da terra, dal pilastro al muretto, parallela ad A-B; in Panoramica sparisce con il soffitto
  {const t=box(2.74,H-2.61,.15,muroDentro,XB+3.33,(H+2.61)/2,ZB+1.005);t.name='trave-bagno';t.castShadow=false;soffittoBagno.updateMatrixWorld();soffittoBagno.attach(t)}
  // finestra a un'anta con vetro satinato, davanzale, cassonetto e cinghia della tapparella

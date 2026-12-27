@@ -2,7 +2,7 @@
 
 1. La pianta segue le misure di Filippo (cm): A-B 521, muretto della cinghia 10, incavo profondo 13 sotto la finestra (parete della finestra 91 in tutto), pilastro 65,5, faccia D-E 31, E-F 220, doccia rettangolare 67 x 166 in linea con E-F, muretto I-M 32, M-L 196, porta A-L 93. Le due misure ridondanti (M-L e l'angolo in E, circa 128 gradi) si accordano entro 2 cm.
 2. La porta coincide con quella del corridoio; si passa solo a porta aperta.
-3. Mattoncini rossi 7,5 x 15 fino a 150 cm, nella doccia doghe effetto legno fino a 215, sopra bianco; pavimento in gres effetto legno scuro, doghe 16 x 100 lungo A-B.
+3. Mattoncini rossi 7,5 x 15 fino a 150 cm, nella doccia lo stesso gres del pavimento, doghe in orizzontale, fino a 215, sopra bianco; pavimento in gres effetto legno scuro, doghe 16 x 100 lungo A-B.
 4. Finestra a un'anta 81 x 145 con vetro satinato, davanzale a 121 cm; cinghia della tapparella sul muretto.
 5. Ci sono wc, bidet, lavabo, specchio, doccia, termosifone (60 x 80), mobiletto giallo, tavolino, lettiera, scala portasciugamani e portarotolo.
 6. Le lampade si accendono e si spengono.
