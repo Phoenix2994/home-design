@@ -5,7 +5,7 @@ const stato=k=>pg.evaluate(k=>{const {THREE,camera,scene}=__t;let o,q;scene.trav
   const b=q.geometry.boundingBox||(q.geometry.computeBoundingBox(),q.geometry.boundingBox),pt=[[b.min.x,b.min.y],[b.max.x,b.min.y],[b.min.x,b.max.y],[b.max.x,b.max.y]].map(([x,y])=>new THREE.Vector3(x,y,.02).applyMatrix4(q.matrixWorld).project(camera));
   const xs=pt.map(v=>(v.x+1)/2),ys=pt.map(v=>(1-v.y)/2),s=document.querySelector('#infoNome').closest('[id]:not(#infoNome)'),card=document.querySelector('#infoChiudi').closest('#scheda,.scheda')||s;
   const r=card.getBoundingClientRect();return {x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys),sopra:r.top/innerHeight,aperta:!card.hidden,cx:(Math.min(...xs)+Math.max(...xs))/2}},k);
-for(const k of ['quadro','quadro-nave','quadro-giardino','quadro-citta','quadro-fiori','quadro-pescatori','stampa-dottore','quadro-frutta','quadro-camera']){
+for(const k of ['quadro','quadro-nave','quadro-giardino','quadro-citta','quadro-fiori','quadro-pescatori','stampa-dottore','quadro-frutta','quadro-camera','quadro-cucina','tela-baia','tela-scogliera']){
   await pg.evaluate(k=>__davanti(k),k);await wait(700);const s=await stato(k);
   check(`${k}: intero, al centro, sopra la scheda`,s.aperta&&s.x0>=0&&s.x1<=1&&s.y0>=0&&s.y1<=s.sopra+.02&&Math.abs(s.cx-.5)<.05&&s.x1-s.x0>.4,JSON.stringify(s,(_,v)=>typeof v==='number'?+v.toFixed(2):v));
   if(process.env.FOTO)await pg.screenshot({path:`${process.env.FOTO}/q-${k}.png`});}
