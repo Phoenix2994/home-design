@@ -12,6 +12,7 @@ const m=(...i)=>i.map(i=>P[i]).reduce((a,p)=>[a[0]+p[0]/i.length,a[1]+p[1]/i.len
 check('2 si entra nella doccia',await dentro(...m(8,9,10,11)));check('2 non si attraversa il muretto',!await dentro(P[12][0]-.5,P[12][1]+.3));
 check('2 si cammina dal corridoio stretto alla finestra',await pg.evaluate(()=>{const [L,A]=__bagno;for(let x=.3;x<4.6;x+=.1)if(!__inside(L[0]+x,A[1]+.45))return false;return true}));
 check('3 rivestimenti',await pg.evaluate(()=>{let n=0,h=0;__t.scene.traverse(o=>{if(o.userData.zona==='rivestimento-bagno'){n++;h=Math.max(h,o.geometry.parameters.height)}});return n>=13&&Math.abs(h-2.15)<.01}));
+check('4 finestra 81 x 145 da 121',await pg.evaluate(()=>{let g;__t.scene.traverse(o=>{if(o.userData.info==='finestra-bagno')g=o});const c=[];g.children.forEach(o=>{if(o.position.z<.03){const b=new __t.THREE.Box3().setFromObject(o);c.push(b.min.y,b.max.y)}});return Math.abs(Math.min(...c)-1.21)<.01&&Math.abs(Math.max(...c)-2.66)<.01}));
 const c_e=k=>pg.evaluate(k=>{let n=0;__t.scene.traverse(o=>{if((o.userData.info===k||o.userData.name===k)&&!o.isLight)n++});return n>0},k);
 for(const k of ['finestra-bagno','wc','bidet','lavabo-bagno','specchio-bagno','doccia','termosifone-bagno','mobile-giallo','tavolino-bagno','lettiera','scala-asciugamani','portarotolo'])check('4-5 c’è '+k,await c_e(k));
 check('6 lampade',await pg.evaluate(()=>['lampada-bagno','lampada-specchio','lampada-tavolino'].every(k=>__lampade[k]?.luci.length>0)));

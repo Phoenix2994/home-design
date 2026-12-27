@@ -1168,13 +1168,13 @@ let soffittoBagno;
  for(let i=0;i<13;i++){const p=P_[i],q=P_[(i+1)%13],L=lungo(i),da=-sporge(i),al=L+sporge(i+1);
    if(i===0){wall(p,q,0,H,muro,0,.045);wall(p,q,HP,H,muro,.045,.885);wall(p,q,0,H,muro,.885);rivesti(0,0,.045,1.5,rosso,.6,.6);rivesti(0,.885,L,1.5,rosso,.6,.6);continue}
    wall(p,q,0,H,muro);
-   if(i>=8&&i<=10)rivesti(i,da,al,2.15,legnoDoccia,1.6,2.4,{gira:true,r:.5});else rivesti(i,da,al,i===4?1.22:1.5,rosso,.6,.6)}
+   if(i>=8&&i<=10)rivesti(i,da,al,2.15,legnoDoccia,1.6,2.4,{gira:true,r:.5});else rivesti(i,da,al,i===4?1.18:1.5,rosso,.6,.6)}
  // finestra a un'anta con vetro satinato, davanzale, cassonetto e cinghia della tapparella
  {const g=new THREE.Group(),q=su(4,40.5,0);g.position.set(q.x,0,q.z);g.rotation.y=q.giro;g.userData.info='finestra-bagno';const da=scene.children.length;scene.add(g);dietroParete(scene,da,dietro(4));
-  const vetro=mesh(g,new THREE.PlaneGeometry(.66,1.22),M('#e4edf0',{emissive:'#a9bcc6',roughness:.9}),0,1.925,.014);vetro.castShadow=false;
-  for(const x of [-1,1]){R(g,.05,1.37,.05,.01,candido,x*.379,1.925,.026);R(g,.055,1.27,.045,.012,candido,x*.33,1.925,.04)}for(const y of [1.265,2.585])R(g,.80,.05,.05,.01,candido,0,y,.026);for(const y of [1.315,2.535])R(g,.66,.055,.045,.012,candido,0,y,.04);
+  const vetro=mesh(g,new THREE.PlaneGeometry(.67,1.32),M('#e4edf0',{emissive:'#a9bcc6',roughness:.9}),0,1.935,.014);vetro.castShadow=false;
+  for(const x of [-1,1]){R(g,.05,1.45,.05,.01,candido,x*.38,1.935,.026);R(g,.055,1.35,.045,.012,candido,x*.332,1.935,.04)}for(const y of [1.235,2.635])R(g,.81,.05,.05,.01,candido,0,y,.026);for(const y of [1.285,2.585])R(g,.665,.055,.045,.012,candido,0,y,.04);
   R(g,.022,.05,.012,.004,argento,-.33,1.88,.068);R(g,.018,.018,.05,.006,argento,-.33,1.88,.09);R(g,.11,.018,.018,.006,argento,-.285,1.88,.112);
-  R(g,.81,.03,.17,.006,candido,0,1.235,.085);R(g,.81,.38,.12,.01,candido,0,2.80,.06);
+  R(g,.81,.03,.17,.006,candido,0,1.195,.085);R(g,.81,.34,.12,.01,candido,0,2.83,.06);
   const c=su(2,5,0),k=new THREE.Group();k.position.set(c.x,0,c.z);k.rotation.y=c.giro;const n=scene.children.length;scene.add(k);dietroParete(scene,n,dietro(2));B(k,.022,1.5,.003,M('#b9b2a2',{roughness:1}),0,1.85,.004);R(k,.05,.17,.014,.006,candido,0,1.12,.008)}
  // oggetti del bagno
  for(const o of scene.children.slice(s0))o.userData.stanza='bagno';for(const o of furniture.children.slice(f0))o.userData.stanza='bagno';
@@ -1451,7 +1451,7 @@ const INFO={
   'imp-cor-robot':['Presa',{'Ingressi':'uno','Dove':'sopra il robot, a 16,5 cm dallo spigolo','Da terra':'30 cm'}],
   'imp-cor-camera':['Interruttore',{'Dove':'a 12 cm dal muro della porta della camera','Da terra':'100 cm'}],
   'porta-salotto':['Porta del salotto',{'Tipo':'a due ante di vetro rigato'}],'porta-vetri':['Porta del corridoio',{'Tipo':'a due ante di vetro rigato'}],
-  'finestra-bagno':['Finestra del bagno',{'Misure':'circa 80 × 135 cm, da 125 cm da terra','Posizione':'stimata dal video'}],
+  'finestra-bagno':['Finestra del bagno',{'Misure':'81 × 145 cm con il telaio','Davanzale':'a 121 cm da terra'}],
   'porta-cucina':['Porta della cucina',{'Tipo':'a un’anta di vetro rigato'}],'porta-studio':['Porta dello studio',{'Larghezza':'93,5 cm con gli stipiti'}],'porta-bagno':['Porta del bagno',{'Larghezza':'84 cm con gli stipiti'}],
   'porta-sgabuzzino':['Porta dello sgabuzzino',{'Larghezza':'63 cm con gli stipiti'}],'porta-camera':['Porta della camera',{'Larghezza':'93 cm con gli stipiti'}],
   'poldina':['Lampada Poldina',{'Dove':'sulla console del corridoio'}],'poldina-carrello':['Lampada Poldina',{'Dove':'sul carrellino'}],
