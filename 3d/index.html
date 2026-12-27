@@ -1305,7 +1305,7 @@ let soffittoCucina;
  const pav=piano(M('#ffffff',{map:legno,roughness:.5,side:THREE.DoubleSide}),.001);pav.receiveShadow=true;pav.userData.zona='pavimento-cucina';
  soffittoCucina=piano(soffittoDentro,H);soffittoCucina.userData.muro=true;
  // muri bianchi; aperture: portafinestra 135 a 22 da B, finestra 85 fino a C, porta 94 a 19 dalla colonna
- const PF=2.62,DAV=1.22,FIN=2.67,w=(i,y0=0,y1=H,...r)=>wall(P_[i],P_[(i+1)%N_],y0,y1,muro,...r);
+ const PF=2.62,DAV=1.205,FIN=2.655,w=(i,y0=0,y1=H,...r)=>wall(P_[i],P_[(i+1)%N_],y0,y1,muro,...r);
  w(0);w(1,0,H,0,.22);w(1,PF,H,.22,1.57);w(1,0,H,1.57);
  w(2,0,DAV);w(3,0,DAV);wall(mondo(344,-16),mondo(344,0),0,DAV);wall(mondo(344,0),P_[5],0,H);wall(mondo(259,0),mondo(344,0),FIN,H);
  for(let i=5;i<13;i++)w(i);
@@ -1647,7 +1647,7 @@ const INFO={
   'lampada-specchio':['Luce dello specchio',{'Forma':'barra cromata'}],
   'lampada-tavolino':['Abat-jour',{'Dove':'sul tavolino del bagno'}],
   'portafinestra-cucina':['Portafinestra del terrazzo',{'Larghezza':'135 cm con gli stipiti','Altezza':'262 cm con stipite e trave','Dove':'a 22 cm dall’angolo'}],
-  'finestra-cucina':['Finestra della cucina',{'Larghezza':'85 cm con lo stipite','Altezza':'145 cm con stipiti e trave','Davanzale':'a 122 cm da terra, 32 sopra il piano','Sotto':'incavo di 16 cm'}],
+  'finestra-cucina':['Finestra della cucina',{'Larghezza':'85 cm con lo stipite','Altezza':'145 cm con stipiti e trave','Davanzale':'a 120,5 cm da terra, 32 sopra il piano','Sotto':'incavo di 16 cm'}],
   'porta-tenda':['Porta della dispensa',{'Larghezza':'73,5 cm con gli stipiti','Dove':'a 256 cm dall’angolo della porta d’ingresso','Davanti':'tenda nera'}],
   'muretto-cucina':['Muretto con piano di marmo',{'Marmo':'80 × 30 cm, spesso 3','Da terra':'110 cm','Muretto':'spesso 11,5 cm'}],
   'termosifone-cucina':['Termosifone in ghisa',{'Misure':'lungo 63 cm, alto circa 105','Dove':'a 5 cm dal muro della porta'}],
