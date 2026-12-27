@@ -8,7 +8,7 @@ const stato=k=>pg.evaluate(k=>{const {THREE,camera,scene}=__t;let o,q;scene.trav
 for(const k of ['quadro','quadro-nave','quadro-giardino','quadro-citta','quadro-fiori','quadro-pescatori','stampa-dottore','quadro-frutta']){
   await pg.evaluate(k=>__davanti(k),k);await wait(700);const s=await stato(k);
   check(`${k}: intero, al centro, sopra la scheda`,s.aperta&&s.x0>=0&&s.x1<=1&&s.y0>=0&&s.y1<=s.sopra+.02&&Math.abs(s.cx-.5)<.05&&s.x1-s.x0>.4,JSON.stringify(s,(_,v)=>typeof v==='number'?+v.toFixed(2):v));
-  await pg.screenshot({path:`/tmp/sh/q-${k}.png`});}
+  if(process.env.FOTO)await pg.screenshot({path:`${process.env.FOTO}/q-${k}.png`});}
 // il tocco vero, dalla vista d'insieme
 await pg.evaluate(()=>{__t.setView('tv')});await pg.evaluate(()=>__davanti('quadro-nave'));await wait(500);
 await pg.evaluate(()=>document.querySelector('#infoChiudi').click());await wait(300);

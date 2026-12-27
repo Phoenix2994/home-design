@@ -8,7 +8,7 @@ export const wait=t=>new Promise(r=>setTimeout(r,t));
 export async function apri(){
   const page=fs.readFileSync(root+'/3d/index.html','utf8').replaceAll('https://cdn.jsdelivr.net/npm/three@0.160.0/','/three/').replace('window.__setView=setView;',hook);
   const srv=http.createServer((q,r)=>{const u=q.url.split('?')[0];try{const js=u.startsWith('/three/');r.setHeader('content-type',js?'text/javascript':'text/html');r.end(js?fs.readFileSync(mods+'/three/'+u.slice(7)):u==='/'?page:'')}catch{r.statusCode=404;r.end()}}).listen(0);
-  const b=await puppeteer.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
+  const b=await puppeteer.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:[...(process.env.GPU?['--ignore-gpu-blocklist','--enable-gpu']:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']),'--no-sandbox']});
   const pg=await b.newPage(), errors=[];pg.on('pageerror',e=>errors.push(e.message));
   await pg.setViewport({width:390,height:760,hasTouch:true,isMobile:true});
   await pg.goto('http://localhost:'+srv.address().port+'/');await pg.waitForFunction('window.__t',{timeout:60000});

@@ -8,7 +8,7 @@ const pubblica=v=>{fs.writeFileSync(tmp+'/3d/index.html',src.replace('<title>',`
 const tipi={'.html':'text/html','.js':'text/javascript','.png':'image/png','.webmanifest':'application/manifest+json'};
 const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u.endsWith('/'))u+='index.html';try{const d=fs.readFileSync(tmp+'/app'+u);r.writeHead(200,{'content-type':tipi[path.extname(u)],'cache-control':'max-age=600'});r.end(d)}catch{r.writeHead(404);r.end()}});
 await new Promise(ok=>srv.listen(0,ok));const url=`http://localhost:${srv.address().port}/salotto.html`;
-const b=await puppeteer.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
+const b=await puppeteer.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:[...(process.env.GPU?['--ignore-gpu-blocklist','--enable-gpu']:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']),'--no-sandbox']});
 const wait=t=>new Promise(r=>setTimeout(r,t));let fail=0,n=0;const errors=[];const check=(name,ok,info='')=>{n++;if(!ok){fail++;console.log('FAIL',name,info)}};
 const apri=async()=>{const p=await b.newPage();p.on('pageerror',e=>errors.push(e.message));await p.goto(url);await p.evaluate(()=>navigator.serviceWorker.ready);await wait(4000);return p};
 const versione=p=>p.$eval('meta[name=prova]',e=>e.content).catch(()=>'?');
