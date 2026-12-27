@@ -1312,11 +1312,16 @@ let soffittoCucina;
  w(13,0,H,0,.19);w(13,HP,H,.19,1.13);w(13,0,H,1.13);
  // trave larga 10 a 240 da terra, a filo della colonna dal lato della porta, fino al muro delle finestre
  {const t=box(3.68,H-2.4,.1,muroDentro,XK+2.04,(H+2.4)/2,ZK+2.41);t.name='trave-cucina';t.castShadow=false;soffittoCucina.updateMatrixWorld();soffittoCucina.attach(t)}
- // mattoncini tortora 7,5 x 30 opachi sulla parete del lavello e sul fianco del gradino, dal piano ai pensili, fino alla cappa dietro i fornelli
- {const t0=tela(512,512,(g,r)=>{g.fillStyle='#cfc6b8';g.fillRect(0,0,512,512);for(let j=0;j<8;j++){const s=j%2?-128:0;for(let k=0;k<3;k++){const x=s+k*256;if(x>=512)continue;const n=((j*3+(k%2)*5)%4);
-     g.fillStyle=['#a99b89','#b1a492','#a19382','#b6aa99'][n];g.beginPath();g.roundRect(x+2.5,j*64+2.5,251,59,5);g.fill();for(let q=0;q<26;q++){const a=((q*53+n*31)%230),b=((q*29+n*17)%46);g.globalAlpha=.07;g.fillStyle=q%2?'#5d5348':'#c0b5a4';g.beginPath();g.ellipse(x+14+a,j*64+9+b,15,5,0,0,7);g.fill()}g.globalAlpha=1}}},[1,1]);
-  for(const [i,a,L,y0,y1] of [[5,0,.4,.935,1.435],[6,0,2.53,.935,1.435],[6,.125,.9,1.435,1.61],[7,0,.18,.935,1.435]]){const h=y1-y0,t=t0.clone();t.needsUpdate=true;t.repeat.set(L/.6,h/.6);t.offset.set(a/.6+(i===7?.5:0),(y0-.935)/.6);const q=su(i,(a+L/2)*100,.5),o=new THREE.Mesh(new THREE.PlaneGeometry(L,h),M('#ffffff',{map:t,roughness:.85}));
-   o.position.set(q.x,y0+h/2,q.z);o.rotation.y=q.giro;o.receiveShadow=true;o.userData.zona='rivestimento-cucina';const da=scene.children.length;scene.add(o);dietroParete(scene,da,dietro(i))}}
+ // mattoncini tortora 7 x 28 (fuga crema di 4 mm, sfalsati di mezzo) sulla parete del lavello e sul fianco del gradino, dal piano ai pensili, fino alla cappa dietro i fornelli
+ {const PX=.568,PY=.592,t0=tela(1024,1024,(g,r)=>{g.fillStyle='#e2dbcc';g.fillRect(0,0,1024,1024);const W=512,A=128,f=3.5;   // 2 x 8 mattoncini
+     for(let j=0;j<8;j++)for(let k=0;k<2;k++){const base=['#b9afa5','#b3a89d','#beb4a9','#b6aca3','#afa59b'][(j*3+k*2)%5],punti=[],semi=r()*9;
+       for(let n=0;n<=24;n++)punti.push([f+7+(W-2*f-14)*n/24,f+Math.sin(n*.9+semi)*.9+r()*.9]);for(let n=0;n<=5;n++)punti.push([W-f-r()*1.4,f+7+(A-2*f-14)*n/5]);
+       for(let n=24;n>=0;n--)punti.push([f+7+(W-2*f-14)*n/24,A-f-Math.sin(n*.8+semi)*.9-r()*.9]);for(let n=5;n>=0;n--)punti.push([f+r()*1.4,f+7+(A-2*f-14)*n/5]);
+       const nuvole=[];for(let n=0;n<110;n++)nuvole.push([r()*W,r()*A,14+r()*55,6+r()*20,r()<.45,.02+r()*.035]);for(let n=0;n<160;n++)nuvole.push([r()*W,r()*A,.6+r()*2.2,.5+r()*1.4,r()<.6,.12+r()*.16]);
+       for(const giro of j%2&&k===1?[0,-1024]:[0]){g.save();g.translate(k*W+(j%2?W/2:0)+giro,j*A);g.beginPath();punti.forEach(p=>g.lineTo(...p));g.closePath();g.fillStyle=base;g.fill();g.clip();
+         for(const [x,y,a,b,scuro,al] of nuvole){g.globalAlpha=al;g.fillStyle=scuro?'#6f655c':'#e6ded4';g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill()}g.globalAlpha=1;g.restore()}}},[1,1]);t0.anisotropy=8;
+  for(const [i,a,L,y0,y1] of [[5,0,.4,.935,1.435],[6,0,2.53,.935,1.435],[6,.125,.9,1.435,1.61],[7,0,.18,.935,1.435]]){const h=y1-y0,t=t0.clone();t.needsUpdate=true;t.repeat.set(L/PX,h/PY);t.offset.set(a/PX+(i===7?.5:0),(y0-.935)/PY);t.userData={mattone:[PX/2-.004,PY/8-.004]};const q=su(i,(a+L/2)*100,.5),o=new THREE.Mesh(new THREE.PlaneGeometry(L,h),M('#ffffff',{map:t,roughness:.85}));
+   o.position.set(q.x,y0+h/2,q.z);o.rotation.y=q.giro;o.receiveShadow=true;o.material.color.setScalar(1.7);o.name='mattoncini-cucina';o.userData.zona='rivestimento-cucina';const da=scene.children.length;scene.add(o);dietroParete(scene,da,dietro(i))}}
  // portafinestra a due ante sul terrazzo
  const luce=M('#dfeaf0',{emissive:'#a6bac6',roughness:.9});
  {const g=nel(1,89.5);g.userData.info='portafinestra-cucina';mesh(g,new THREE.PlaneGeometry(1.25,PF-.05),luce,0,PF/2,.004).castShadow=false;

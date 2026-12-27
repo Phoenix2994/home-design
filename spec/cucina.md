@@ -4,7 +4,7 @@
 2. La porta coincide con quella dell'ingresso: 94 con gli stipiti, a 19 dalla colonna; si passa solo a porta aperta.
 3. Incavo profondo 16 sotto la finestra.
 4. Muretto spesso 11,5 con marmo 80 x 30 x 3, piano a 110 da terra, dalla colonna verso la stanza; il marmo sporge verso la porta e copre in parte il termosifone (lungo 63, a 5 dal muro della porta, alto 105). Non si attraversa.
-5. Stimati dal video finché non arrivano le misure: altezza della porta della dispensa, fascia di mattoncini 7,5 x 30, lampadario.
+5. Stimati dal video finché non arrivano le misure: altezza della porta della dispensa, altezza della fascia di mattoncini.
 6. La cucina è una voce a parte (salotto.html#cucina). Entro 60.000 triangoli.
 7. Portafinestra alta 262 e finestra 145 da 120,5, stipiti e trave compresi; porta della dispensa, con la tenda nera, larga 73,5 a 256 da A.
 8. Piano di quarzo grigio a 88,5 da terra (85 di base + 3,5 di quarzo), profondo 62,5 dal muro E-F, a L fino al muro della rientranza. Alzatina dello stesso quarzo 5 x 2 lungo ogni muro e sulla colonna. Sul muro del forno il piano è rialzato a 110, a filo del marmo, da circa 320 di pianta fino al marmo. Contando dal muro del forno (F) verso E: 66,5 liberi, lavello 85,5 x 50 (a 6,5 dal muro e 6 dal bordo, due vasche nere larghe 37, 42,5 dal davanti al muro, fonde 19,5), 70 liberi, piano cottura 74 x 51 sotto la cappa, 20 fino a E.
@@ -17,3 +17,4 @@
 15. Prese (misure di Filippo): interruttore e presa a 5,5 dalla porta e 130 da terra; presa del distributore del gatto a 10 dall'angolo A; due a 3 fori con una Schuko in mezzo a 94 dal gradino di 18 e 23 sopra il piano, rubinetto del gas 15 più a sinistra; quadro elettrico largo 29,5 a 9 dalla colonna e, a 4 da lì, una presa a 3 fori e una Schuko a 23 sopra il piano. Frigo, lavastoviglie e piano cottura hanno prese nascoste in posizione indicativa. Stimati dal video: interruttori accanto alla dispensa e sul muretto.
 16. Misure di Filippo: presa del distributore del gatto a 26,5 da terra; tre orologi centrati sulla porta, larghi in tutto 79 (15 meno della porta con gli stipiti), bordo basso a 235 da terra. Stimati dal video: tenda nera con cerchio zen e scritta 氣はながく / 心はまるく, senza firma né sigilli.
 17. Quadri con le immagini vere (misure di Filippo): tela con i faraglioni 80 x 60, a 56 dal muro della TV e 140 da terra; tela con la scogliera 60 x 80, a 3,5 dalla prima e 130 da terra; quadro con cornice 53 x 64, centrato sul frigo e 13 più in alto. Toccandoli ci si mette davanti.
+18. Mattoncini tortora chiaro 7 x 28 (Filippo), nuvolati, con fuga crema di circa 4 mm, sfalsati di mezzo mattone.
