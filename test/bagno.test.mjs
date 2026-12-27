@@ -34,5 +34,13 @@ check('3 doghe della doccia alte 16 e lunghe 100',ds.length===3&&ds.every(d=>Mat
 check('6 lampade',await pg.evaluate(()=>['lampada-bagno','lampada-specchio','lampada-tavolino'].every(k=>__lampade[k]?.luci.length>0)));
 check('7 titolo',await pg.title()==='Bagno in 3D',await pg.title());
 check('7 triangoli',await pg.evaluate(()=>{let t=0;__t.scene.traverse(o=>{if(!o.isMesh)return;let p=o;while(p&&p.userData.stanza!=='bagno')p=p.parent;if(p)t+=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1)});return t<50000}));
+for(const k of ['quadro-bagno-montagna','quadro-bagno-marina','quadro-bagno-grande']){
+  await pg.evaluate(k=>__davanti(k),k);await wait(700);
+  const s=await pg.evaluate(k=>{const {THREE,camera,scene}=__t;let g,q;scene.traverse(m=>{if(!g&&m.userData.info===k)g=m});g.traverse(m=>{if(!q&&m.userData.foto)q=m});camera.updateMatrixWorld();q.updateWorldMatrix(true,false);
+    const c=q.getWorldPosition(new THREE.Vector3()).applyMatrix4(new THREE.Matrix4());const box=new THREE.Box3().setFromObject(q),p=box.getCenter(c).clone().project(camera);
+    return {cx:(p.x+1)/2,aperta:!document.querySelector('#info').hidden,nome:document.querySelector('#infoNome').textContent}},k);
+  check('8 '+k+': toccandolo si va davanti',s.aperta&&s.nome==='Quadro'&&Math.abs(s.cx-.5)<.06,JSON.stringify(s));
+  if(process.env.FOTO)await pg.screenshot({path:process.env.FOTO+'/'+k+'.png'})}
+await pg.evaluate(()=>document.querySelector('#infoChiudi').click());
 await view('alto');check('7 in Panoramica il corridoio non si vede',await pg.evaluate(()=>{let v=false;__t.scene.traverse(o=>{if(o.userData.zona==='pavimento-corridoio')v=o.visible});return !v}));
 await done();
