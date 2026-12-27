@@ -1,0 +1,21 @@
+// spec: ../spec/bagno.md
+import {apri,wait} from './comune.mjs';
+const {pg,check,view,done}=await apri();
+await pg.evaluate(()=>location.hash='#bagno');await pg.reload();await pg.waitForFunction('window.__t',{timeout:60000});await wait(1500);
+const P=await pg.evaluate(()=>__bagno),lato=i=>{const a=P[i],b=P[(i+1)%P.length];return Math.hypot(b[0]-a[0],b[1]-a[1])*100};
+[93,521,10,13,81,65.5,31,220,67,166,67,32,196].forEach((cm,i)=>check('1 lato '+i+' = '+cm,Math.abs(lato(i)-cm)<=2.1,lato(i).toFixed(1)));
+const dentro=(x,z)=>pg.evaluate((x,z)=>__inside(x,z),x,z);
+const passaggio=()=>pg.evaluate(()=>{const [L,A]=__bagno,z=(L[1]+A[1])/2;return [-.6,-.3,-.1,0,.1,.3,.8].every(d=>__inside(L[0]+d,z))});
+check('2 porta chiusa: non si passa',!await passaggio());
+await pg.evaluate(()=>{__porte3d['porta-bagno'].aperta=true});check('2 porta aperta: si passa',await passaggio());await pg.evaluate(()=>{__porte3d['porta-bagno'].aperta=false});
+const m=(...i)=>i.map(i=>P[i]).reduce((a,p)=>[a[0]+p[0]/i.length,a[1]+p[1]/i.length],[0,0]);
+check('2 si entra nella doccia',await dentro(...m(8,9,10,11)));check('2 non si attraversa il muretto',!await dentro(P[12][0]-.5,P[12][1]+.3));
+check('2 si cammina dal corridoio stretto alla finestra',await pg.evaluate(()=>{const [L,A]=__bagno;for(let x=.3;x<4.6;x+=.1)if(!__inside(L[0]+x,A[1]+.45))return false;return true}));
+check('3 rivestimenti',await pg.evaluate(()=>{let n=0,h=0;__t.scene.traverse(o=>{if(o.userData.zona==='rivestimento-bagno'){n++;h=Math.max(h,o.geometry.parameters.height)}});return n>=13&&Math.abs(h-2.15)<.01}));
+const c_e=k=>pg.evaluate(k=>{let n=0;__t.scene.traverse(o=>{if((o.userData.info===k||o.userData.name===k)&&!o.isLight)n++});return n>0},k);
+for(const k of ['finestra-bagno','wc','bidet','lavabo-bagno','specchio-bagno','doccia','termosifone-bagno','mobile-giallo','tavolino-bagno','lettiera','scala-asciugamani','portarotolo'])check('4-5 c’è '+k,await c_e(k));
+check('6 lampade',await pg.evaluate(()=>['lampada-bagno','lampada-specchio','lampada-tavolino'].every(k=>__lampade[k]?.luci.length>0)));
+check('7 titolo',await pg.title()==='Bagno in 3D',await pg.title());
+check('7 triangoli',await pg.evaluate(()=>{let t=0;__t.scene.traverse(o=>{if(!o.isMesh)return;let p=o;while(p&&p.userData.stanza!=='bagno')p=p.parent;if(p)t+=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1)});return t<50000}));
+await view('alto');check('7 in Panoramica il corridoio non si vede',await pg.evaluate(()=>{let v=false;__t.scene.traverse(o=>{if(o.userData.zona==='pavimento-corridoio')v=o.visible});return !v}));
+await done();
