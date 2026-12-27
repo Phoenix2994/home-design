@@ -1310,8 +1310,8 @@ let soffittoCucina;
  w(2,0,DAV);w(3,0,DAV);wall(mondo(344,-16),mondo(344,0),0,DAV);wall(mondo(344,0),P_[5],0,H);wall(mondo(259,0),mondo(344,0),FIN,H);
  for(let i=5;i<13;i++)w(i);
  w(13,0,H,0,.19);w(13,HP,H,.19,1.13);w(13,0,H,1.13);
- // trave larga 10 a 240 da terra, dal centro della colonna al muro delle finestre
- {const t=box(3.68,H-2.4,.1,muroDentro,XK+2.04,(H+2.4)/2,ZK+2.465);t.name='trave-cucina';t.castShadow=false;soffittoCucina.updateMatrixWorld();soffittoCucina.attach(t)}
+ // trave larga 10 a 240 da terra, a filo della colonna dal lato della porta, fino al muro delle finestre
+ {const t=box(3.68,H-2.4,.1,muroDentro,XK+2.04,(H+2.4)/2,ZK+2.41);t.name='trave-cucina';t.castShadow=false;soffittoCucina.updateMatrixWorld();soffittoCucina.attach(t)}
  // mattoncini tortora 7,5 x 30 opachi sulla parete del lavello e sul fianco del gradino, dal piano ai pensili (stimati)
  {const t0=tela(512,512,(g,r)=>{g.fillStyle='#cfc6b8';g.fillRect(0,0,512,512);for(let j=0;j<8;j++){const s=j%2?-128:0;for(let k=0;k<3;k++){const x=s+k*256;if(x>=512)continue;const n=((j*3+(k%2)*5)%4);
      g.fillStyle=['#8f8272','#978a79','#877b6c','#9c907f'][n];g.beginPath();g.roundRect(x+2.5,j*64+2.5,251,59,5);g.fill();for(let q=0;q<26;q++){const a=((q*53+n*31)%230),b=((q*29+n*17)%46);g.globalAlpha=.07;g.fillStyle=q%2?'#5d5348':'#c0b5a4';g.beginPath();g.ellipse(x+14+a,j*64+9+b,15,5,0,0,7);g.fill()}g.globalAlpha=1}}},[1,1]);

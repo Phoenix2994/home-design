@@ -7,4 +7,4 @@
 5. Stimati dal video finché non arrivano le misure: altezza della porta della dispensa, fascia di mattoncini 7,5 x 30, lampadario.
 6. La cucina è una voce a parte (salotto.html#cucina). Entro 50.000 triangoli.
 7. Portafinestra alta 262 e finestra 145 da 120,5, stipiti e trave compresi; porta della dispensa, con la tenda nera, larga 73,5 a 256 da A.
-8. Trave larga 10, bordo basso a 240 da terra, dalla colonna al muro delle finestre (posizione al centro della colonna, stimata).
+8. Trave larga 10, bordo basso a 240 da terra, dalla colonna al muro delle finestre, a filo del lato verso la porta.
