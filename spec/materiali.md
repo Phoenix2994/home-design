@@ -5,3 +5,4 @@
 3. Luci, ombre e "Buio" agiscono anche su queste superfici.
 4. Il quarzo e i mattoncini sono in scala vera, non stirati.
 5. Pavimento (doghe 16 x 100), fronte del forno e quadranti degli orologi vengono dalle foto di Filippo. Dai vetri di forno e microonde e dal display si toglie il riflesso della stanza.
+6. Bagno: mattoncini lucidi 7,5 x 15 (28 pezzi veri rimessi in griglia, riquadro 90 x 90 cm) e gres 16 x 100 (riquadro 128 x 200 cm), lo stesso a terra e nella doccia. Nessuna giunta visibile, un'unica immagine per tutti i muri.
