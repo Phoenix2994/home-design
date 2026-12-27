@@ -29,11 +29,11 @@ for(const k of ['cucina-basi','forno','microonde','cappa-cucina','mensole-cucina
 const ls=await b('lavastoviglie');check('10 lavastoviglie 59,5',vicino(ls[1][0]-ls[0][0],59,1.5),JSON.stringify(ls));
 await pg.evaluate(()=>{__t.scene.traverse(o=>{if(o.userData.name==='tavolo-cucina')o.name='tavolo-cucina'})});const tv=await b('tavolo-cucina');check('11 tavolo 162 x 90, alto 74',vicino(tv[1][0]-tv[0][0],162,1)&&vicino(tv[1][2]-tv[0][2],90,1)&&vicino(tv[1][1],74,1),JSON.stringify(tv));
 const mw=await b('microonde');check('8 microonde sul piano del forno a 110',vicino(mw[0][1],110,1),JSON.stringify(mw));
-const pm=await b('pensile-microonde');check('9 pensile grigio alto 48, in cima a filo del pensile aperto',vicino(pm[0][1],168.5,1)&&vicino(pm[1][1],216.5,1),JSON.stringify(pm));
+const pm=await b('pensile-microonde');check('9 pensile grigio alto 48, in cima a filo del pensile aperto',vicino(pm[0][1],167.5,.3)&&vicino(pm[1][1],215.5,.3),JSON.stringify(pm));
 {const me=await pg.evaluate(()=>{const o=[];__t.scene.traverse(g=>{if(g.userData.info==='mensole-cucina')for(const c of g.children)if(c.isMesh){const b=new __t.THREE.Box3().setFromObject(c),s=b.getSize(new __t.THREE.Vector3());if(s.x>.28&&s.z>.1)o.push([s.z*100,s.y*100,s.x*100,b.min.y*100,b.min.z*100])}});return o.sort((a,b)=>a[3]-b[3])});
 check('20 due sole mensole, spesse 4 e profonde 12',me.length===2&&me.every(m=>vicino(m[0],12,.6)&&vicino(m[1],4,.6)),JSON.stringify(me));check('20 mensole più arretrate delle ante dei pensili',me.every(m=>m[4]>pe[0][2]+2),JSON.stringify([me,pe]));
 check('20 il muro in alto sporge',await pg.evaluate(()=>!!__t.scene.getObjectByName('scalino-muro')))}
-const pa=await b('pensile-angolo');check('9 pensile d’angolo da 144,5, alto 72',vicino(pa[0][1],144.5,1)&&vicino(pa[1][1],216.5,1),JSON.stringify(pa));
+const pa=await b('pensile-angolo');check('21 pensili tutti alla stessa altezza',[pm,pa,pe].every(v=>Math.abs(v[1][1]-pe[1][1])<.3)&&Math.abs(pa[0][1]-pe[0][1])<.3,JSON.stringify([pm,pa,pe]));check('9 pensile d’angolo da 143,5, alto 72',vicino(pa[0][1],143.5,.3)&&vicino(pa[1][1],215.5,.3),JSON.stringify(pa));
 const tr=await b('trave-cucina');check('14 trave a 240, larga 10, a filo della colonna verso la porta',vicino(tr[0][2],P[12][1]*100)&&vicino(tr[0][1],240)&&vicino(tr[1][2]-tr[0][2],10),JSON.stringify(tr));
 const imp=await pg.evaluate(()=>{const {THREE,scene}=__t,o={};scene.updateMatrixWorld();scene.traverse(g=>{const k=g.userData.info;if(!/^imp-cuc|^quadro-el/.test(k)||o[k])return;const q=new THREE.Box3();g.children.forEach(m=>m.isMesh&&q.expandByObject(m));o[k]=[q.min,q.max].map(v=>v.toArray().map(n=>n*100))});return o});
 check('15 nove placche',Object.keys(imp).filter(k=>/^imp/.test(k)).length===9,Object.keys(imp).join());

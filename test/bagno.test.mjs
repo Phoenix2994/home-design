@@ -1,5 +1,5 @@
 // spec: ../spec/bagno.md
-import {apri,wait} from './comune.mjs';
+import fs from 'fs';import {apri,wait} from './comune.mjs';
 const {pg,check,view,done}=await apri();
 await pg.evaluate(()=>location.hash='#bagno');await pg.reload();await pg.waitForFunction('window.__t',{timeout:60000});await wait(1500);
 const P=await pg.evaluate(()=>__bagno),lato=i=>{const a=P[i],b=P[(i+1)%P.length];return Math.hypot(b[0]-a[0],b[1]-a[1])*100};
@@ -31,6 +31,17 @@ const dg=await pg.evaluate(()=>{let r;__t.scene.traverse(o=>{if(o.userData.zona=
 check('3 nella doccia lo stesso gres del pavimento',await pg.evaluate(()=>{let p,n=0;__t.scene.traverse(o=>{if(o.userData.zona==='pavimento-bagno')p=o.material.map.source});__t.scene.traverse(o=>{if(o.userData.zona==='rivestimento-bagno'&&o.material.map.source===p)n++});return n===3}));
 const ds=await pg.evaluate(()=>{const p=[];__t.scene.traverse(o=>{if(o.userData.zona==='rivestimento-bagno'&&o.geometry.parameters.height===2.15){const g=o.geometry,u=g.attributes.uv,q=g.parameters;p.push([q.height*100/Math.abs(u.getX(0)-u.getX(2))/8,q.width*100/Math.abs(u.getY(1)-u.getY(0))/2])}});return p});
 check('3 doghe della doccia alte 16 e lunghe 100',ds.length===3&&ds.every(d=>Math.abs(d[0]-16)<.1&&Math.abs(d[1]-100)<.5),JSON.stringify(ds));
+// 10: ogni tratto di muro è rivestito fino a terra (niente muro nudo in basso, niente fessure agli angoli)
+const terra=await pg.evaluate(()=>{const {THREE,scene}=__t,P=__bagno,ray=new THREE.Raycaster(),R=[],out=[];scene.updateMatrixWorld();scene.traverse(o=>{if(o.userData.zona==='rivestimento-bagno')R.push(o)});
+  P.forEach((a,i)=>{const b=P[(i+1)%P.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]),x=(b[0]-a[0])/L,z=(b[1]-a[1])/L;let n=0,buchi=[];
+    for(let t=.001;t<L;t=t<L-.02?t+.02:t<L-.0011?L-.001:L){if(i===0&&t>.045&&t<.885)continue;for(const y of [.002,.04,.08,.6,1.1]){n++;ray.set(new THREE.Vector3(a[0]+x*t-z*.1,y,a[1]+z*t+x*.1),new THREE.Vector3(z,0,-x));const h=ray.intersectObjects(R,false)[0];if(!h||h.distance>.1)buchi.push([+t.toFixed(3),y])}}
+    out.push([n,buchi.slice(0,3)])});return out});
+terra.forEach(([n,b],i)=>check('10 tratto '+i+' rivestito fino a terra',n>0&&!b.length,JSON.stringify(b)));
+// materiali veri: caricati, leggeri, in scala, una sola immagine per tutti i muri
+const mat=await pg.evaluate(()=>{const o={};__t.scene.traverse(m=>{if(!/^(rivestimento|pavimento)-bagno$/.test(m.userData.zona))return;const t=m.material.map,k=t.userData.materiale;(o[k]??={w:t.image?.width||0,tipo:m.material.type,fonti:new Set()}).fonti.add(t.source);
+  if(k==='bagno-mattoncini'){const g=m.geometry,u=g.attributes.uv,q=g.parameters;(o[k].passo??=[]).push([q.width*100/Math.abs(u.getX(1)-u.getX(0))/6,q.height*100/Math.abs(u.getY(0)-u.getY(2))/12]);o[k].lucido=m.material.roughness<=.25}});for(const k in o)o[k].fonti=o[k].fonti.size;return o});
+for(const k of ['bagno-mattoncini','bagno-pavimento']){const v=mat[k];check('3 '+k+' vero, reagisce alla luce, una sola immagine',v?.w===1024&&v.tipo==='MeshStandardMaterial'&&v.fonti===1,JSON.stringify(v));check('3 '+k+' leggero',fs.statSync(new URL('../3d/materiali/'+k+'.jpg',import.meta.url)).size<200e3)}
+check('3 mattoncini lucidi, 7,5 x 15',mat['bagno-mattoncini']?.lucido&&mat['bagno-mattoncini'].passo.every(p=>Math.abs(p[0]-15)<.05&&Math.abs(p[1]-7.5)<.05),JSON.stringify(mat['bagno-mattoncini']?.passo));
 check('6 lampade',await pg.evaluate(()=>['lampada-bagno','lampada-specchio','lampada-tavolino'].every(k=>__lampade[k]?.luci.length>0)));
 check('7 titolo',await pg.title()==='Bagno in 3D',await pg.title());
 check('7 triangoli',await pg.evaluate(()=>{let t=0;__t.scene.traverse(o=>{if(!o.isMesh)return;let p=o;while(p&&p.userData.stanza!=='bagno')p=p.parent;if(p)t+=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1)});return t<50000}));
