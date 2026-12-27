@@ -20,6 +20,7 @@ check('7 portafinestra alta 262',vicino(f[1][1],262));
 const w=await b('finestra-cucina');check('7 finestra da 122 a 267, fino a C',vicino(w[1][1],267)&&vicino(w[0][1],122,3.2)&&vicino(w[1][2]-P[2][1]*100,85,1),JSON.stringify(w));
 const d=await pg.evaluate(()=>{const {THREE,scene}=__t;let g;scene.traverse(o=>{if(o.userData.info==='porta-tenda'&&!g)g=o});const q=g.children.filter(c=>c.geometry.parameters.height===2.12||c.geometry.parameters.width===.735).map(c=>new THREE.Box3().setFromObject(c));return [Math.min(...q.map(v=>v.min.x)),Math.max(...q.map(v=>v.max.x))].map(v=>(v-__cucina[0][0])*100)});
 check('7 dispensa 73,5 a 256 da A',vicino(d[0],256)&&vicino(d[1]-d[0],73.5),d.join(' '));
+const tr=await b('trave-cucina');check('8 trave a 240, larga 10',vicino(tr[0][1],240)&&vicino(tr[1][2]-tr[0][2],10),JSON.stringify(tr));
 check('6 titolo',await pg.title()==='Cucina in 3D',await pg.title());
 check('6 triangoli',await pg.evaluate(()=>{let t=0;__t.scene.traverse(o=>{if(!o.isMesh)return;let p=o;while(p&&p.userData.stanza!=='cucina')p=p.parent;if(p)t+=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3});return t>500&&t<50000}));
 await view('alto');check('6 Panoramica: soffitto e trave spariscono',await pg.evaluate(()=>{for(let p=__t.scene.getObjectByName('trave-cucina');p;p=p.parent)if(!p.visible)return true;return false}));
