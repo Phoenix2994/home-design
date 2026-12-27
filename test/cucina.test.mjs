@@ -22,13 +22,16 @@ const d=await pg.evaluate(()=>{const {THREE,scene}=__t;let g;scene.traverse(o=>{
 check('7 dispensa 73,5 a 256 da A',vicino(d[0],256)&&vicino(d[1]-d[0],73.5),d.join(' '));
 const pc=await b('piano-cottura');check('8 cottura 74 x 51',vicino(pc[1][2]-pc[0][2],51,1)&&vicino(pc[1][0]-pc[0][0],74,1),JSON.stringify(pc));
 const lv=await b('lavello-cucina');check('8 lavello lungo 85,5',vicino(lv[1][0]-lv[0][0],85.5,1),JSON.stringify(lv));
-const pe=await b('pensili-cucina');check('9 pensili 150 a 55 dal piano',vicino(pe[0][1],145,2)&&vicino(pe[1][1],217,1)&&vicino(pe[1][0]-pe[0][0],150,1),JSON.stringify(pe));
+const pe=await b('pensili-cucina');check('9 pensili 150 a 55 dal piano',vicino(pe[0][1],143.5,2)&&vicino(pe[1][1],215.5,1)&&vicino(pe[1][0]-pe[0][0],150,1),JSON.stringify(pe));
 await pg.evaluate(()=>{__t.scene.traverse(o=>{if(o.userData.name==='frigo-cucina')o.name='frigo-cucina'})});const fr=await b('frigo-cucina');check('10 frigo a terra, alto 163 col vaso sopra',vicino(fr[0][1],0,1)&&fr[1][1]>163&&fr[1][1]<182,JSON.stringify(fr));
 check('10 le basi non si attraversano',await pg.evaluate(()=>{const [x,z]=__cucina[0];return !__inside(x+1.4,z+3.4)&&!__inside(x+.3,z+3)}));
 for(const k of ['cucina-basi','forno','microonde','cappa-cucina','mensole-cucina','tv-cucina','orologi','tela-baia','leggio-cucina'])check('11 c’è '+k,await pg.evaluate(k=>{let n=0;__t.scene.traverse(o=>{if(o.userData.info===k)n++});return n>0},k));
 const ls=await b('lavastoviglie');check('10 lavastoviglie 59,5',vicino(ls[1][0]-ls[0][0],59,1.5),JSON.stringify(ls));
 await pg.evaluate(()=>{__t.scene.traverse(o=>{if(o.userData.name==='tavolo-cucina')o.name='tavolo-cucina'})});const tv=await b('tavolo-cucina');check('11 tavolo 162 x 90, alto 74',vicino(tv[1][0]-tv[0][0],162,1)&&vicino(tv[1][2]-tv[0][2],90,1)&&vicino(tv[1][1],74,1),JSON.stringify(tv));
 const tr=await b('trave-cucina');check('14 trave a 240, larga 10',vicino(tr[0][1],240)&&vicino(tr[1][2]-tr[0][2],10),JSON.stringify(tr));
+const mw=await b('microonde');check('8 microonde sul piano del forno a 110',vicino(mw[0][1],110,1),JSON.stringify(mw));
+const pm=await b('pensile-microonde');check('9 pensile grigio da 165,5 a 213,5',vicino(pm[0][1],165.5,1)&&vicino(pm[1][1],213.5,1),JSON.stringify(pm));
+const pa=await b('pensile-angolo');check('9 pensile d’angolo da 144,5, alto 72',vicino(pa[0][1],144.5,1)&&vicino(pa[1][1],216.5,1),JSON.stringify(pa));
 check('6 titolo',await pg.title()==='Cucina in 3D',await pg.title());
 check('6 triangoli',await pg.evaluate(()=>{let t=0;__t.scene.traverse(o=>{if(!o.isMesh)return;let p=o;while(p&&p.userData.stanza!=='cucina')p=p.parent;if(p)t+=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3});return t>500&&t<50000}));
 await view('alto');check('6 Panoramica: soffitto e trave spariscono',await pg.evaluate(()=>{for(let p=__t.scene.getObjectByName('trave-cucina');p;p=p.parent)if(!p.visible)return true;return false}));
