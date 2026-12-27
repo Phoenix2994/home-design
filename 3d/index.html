@@ -1145,12 +1145,12 @@ let soffittoBagno;
  const posa=(nome,i,t,d)=>{const q=su(i,t,d);return piece(nome,q.x,q.z,q.giro)};
  const cosa=(k,i,t,d)=>{const q=su(i,t,d),g=new THREE.Group();g.position.set(q.x,0,q.z);g.rotation.y=q.giro;g.userData.info=k;const da=furniture.children.length;furniture.add(g);if(/^(quadro|specchio)/.test(k))dietroParete(furniture,da,dietro(i));return g};
  const placca=(k,tipo,i,t,h,moduli)=>{const q=su(i,t,0);posaImpianto(k,tipo,q.x,q.z,q.giro,h,moduli,dietro(i))};
- // gres effetto legno scuro a doghe lungo il bagno, 20 x 120
+ // gres effetto legno scuro a doghe lungo il bagno, 16 x 100 (la tela ne contiene 8 x 2)
  const doghe=(basi,fuga)=>tela(1024,1024,(g,r)=>{for(let c=0;c<8;c++){const sf=r()*512,due=[0,1].map(()=>basi[Math.floor(r()*basi.length)]);
    for(let k=-1;k<2;k++){g.fillStyle=due[(k+2)%2];g.fillRect(c*128,k*512+sf,128,512)}
    g.strokeStyle='#1c120c';for(let n=0;n<60;n++){g.globalAlpha=.05+r()*.13;g.lineWidth=.6+r()*2;const x=c*128+r()*128;g.beginPath();g.moveTo(x,0);g.bezierCurveTo(x+r()*8-4,340,x+r()*8-4,680,x,1024);g.stroke()}g.globalAlpha=1;
    g.fillStyle=fuga;g.fillRect(c*128,0,2.5,1024);for(const k of [0,1])g.fillRect(c*128,sf+k*512,128,2.5)}},[1,1]);
- const tp=doghe(['#5a4032','#614738','#54392b','#664b3a'],'#2e211a');tp.repeat.set(1/1.6,1/2.4);tp.rotation=Math.PI/2;
+ const tp=doghe(['#5a4032','#614738','#54392b','#664b3a'],'#2e211a');tp.repeat.set(1/1.28,1/2);tp.rotation=Math.PI/2;
  const piano=(mat,y)=>{const m=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(P_.map(p=>new THREE.Vector2(...p)))),mat);m.rotation.x=Math.PI/2;m.position.y=y;scene.add(m);return m};
  const pav=piano(M('#ffffff',{map:tp,roughness:.45,side:THREE.DoubleSide}),.001);pav.receiveShadow=true;pav.userData.zona='pavimento-bagno';
  soffittoBagno=piano(soffittoDentro,H);soffittoBagno.userData.muro=true;

@@ -27,6 +27,7 @@ const varco=da=>pg.evaluate(da=>{const P=__bagno,F=P[8],I=P[11],G=P[9],L=Math.hy
 check('8 si entra dal lato aperto',await varco(25));check('8 il vetro non si attraversa',!await varco(100));
 const tr=await pg.evaluate(()=>{const b=new __t.THREE.Box3().setFromObject(__t.scene.getObjectByName('trave-bagno'));return [b.min.y,b.max.z-b.min.z,b.min.x-__bagno[12][0],__bagno[6][0]-b.max.x]});
 check('9 trave a 261, larga 15, dal pilastro al muretto',Math.abs(tr[0]-2.61)<.005&&Math.abs(tr[1]-.15)<.005&&Math.abs(tr[2])<.02&&Math.abs(tr[3])<.02,tr.map(v=>v.toFixed(3)).join(' '));
+const dg=await pg.evaluate(()=>{let r;__t.scene.traverse(o=>{if(o.userData.zona==='pavimento-bagno'){const t=o.material.map;r=[100/t.repeat.x/8,100/t.repeat.y/2]}});return r});check('3 doghe 16 x 100',Math.abs(dg[0]-16)<.01&&Math.abs(dg[1]-100)<.01,dg.join(' '));
 check('6 lampade',await pg.evaluate(()=>['lampada-bagno','lampada-specchio','lampada-tavolino'].every(k=>__lampade[k]?.luci.length>0)));
 check('7 titolo',await pg.title()==='Bagno in 3D',await pg.title());
 check('7 triangoli',await pg.evaluate(()=>{let t=0;__t.scene.traverse(o=>{if(!o.isMesh)return;let p=o;while(p&&p.userData.stanza!=='bagno')p=p.parent;if(p)t+=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1)});return t<50000}));
