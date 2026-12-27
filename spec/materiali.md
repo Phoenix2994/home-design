@@ -4,4 +4,4 @@
 2. Prima dell'uso si raddrizzano, si tolgono le sfumature di luce e si riducono; nessun ritaglio supera 200 KB. Mai fotogrammi interi, persone, documenti o scritte personali.
 3. Luci, ombre e "Buio" agiscono anche su queste superfici.
 4. Il quarzo e i mattoncini sono in scala vera, non stirati.
-5. Restano disegnati finché non c'è un'immagine buona: pavimento, forno, orologi.
+5. Pavimento (doghe 16 x 100), fronte del forno e quadranti degli orologi vengono dalle foto di Filippo. Dai vetri di forno e microonde e dal display si toglie il riflesso della stanza.
