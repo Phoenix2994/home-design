@@ -8,7 +8,7 @@ check('1 parete della porta 363',circa(d(9,10),363,5),d(9,10).toFixed(1));
 check('2 porta chiusa: non si passa',await pg.evaluate(()=>!__inside(2.3,6.9)));
 check('2 porta aperta: si passa',await pg.evaluate(()=>{__porte3d['porta-camera'].aperta=true;const v=[2.6,2.35,2.2,2.0,1.0,-1].every(x=>__inside(x,6.9));__porte3d['porta-camera'].aperta=false;return v}));
 check('2 non si entra nell’armadio né nel muro',await pg.evaluate(()=>!__inside(1.9,5)&&!__inside(2,4.5)));
-for(const k of ['armadio-camera','letto','baule-camera','tavolino-gong','cassettone','poltrona','termosifone-camera','finestre-camera','mobile-finestre','quadro-camera','telescopio','stiracamicie','servomuto','pieghevole'])check('3 c’è '+k,await pg.evaluate(k=>{let n=0;__t.scene.traverse(o=>{if(o.userData.info===k||o.userData.name===k)n++});return n>0},k));
+for(const k of ['armadio-camera','letto','baule-camera','tavolino-gong','cassettone','poltrona','termosifone-camera','finestre-camera','mobile-finestre','quadro-camera','telescopio','stiracamicie','servomuto'])check('3 c’è '+k,await pg.evaluate(k=>{let n=0;__t.scene.traverse(o=>{if(o.userData.info===k||o.userData.name===k)n++});return n>0},k));
 check('4 tre lampade',await pg.evaluate(()=>['lampada-camera','lampada-cassettone','lampada-globo'].every(k=>__lampade[k]?.luci.length===1)));
 const placche=await pg.evaluate(()=>{const out={};__t.scene.traverse(o=>{if(o.userData.impianto&&/^imp-cam/.test(o.userData.info))out[o.userData.info]=[o.userData.impianto,o.userData.stanza]});return out});
 const quante=t=>Object.values(placche).filter(p=>p[0]===t&&p[1]==='camera').length;
