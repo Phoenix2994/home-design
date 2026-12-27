@@ -10,7 +10,7 @@ await pg.reload();await pg.waitForFunction('window.__t',{timeout:60000});await w
 await pg.evaluate(()=>document.querySelector('#sera').click());await wait(1500);const f=await stato();check('5 torna il giorno',f.accese===0&&f.cielo===g.cielo,JSON.stringify(f));
 await view('alto');check('3 niente ombre del soffitto in Panoramica',await pg.evaluate(()=>{let v=0;__t.scene.traverse(o=>{if(o.userData.ombra&&o.rotation&&o.parent&&o.parent.type==='Group'&&!o.parent.parent?.isGroup){let ok=true;for(let p=o;p;p=p.parent)if(!p.visible)ok=false;if(ok&&Math.abs(o.position.y-2.998)<.001)v++}});return v===0}));
 const lum=()=>pg.evaluate(()=>Object.fromEntries(Object.entries(__lampade).map(([k,q])=>[k,q.accesa&&q.luci.every(l=>l.visible)])));
-check('9 sette interruttori',Object.keys(await lum()).sort().join()==='lampada-bauli,lampada-corridoio,lampada-ingresso,lampada-salotto,lampadario,poldina,poldina-carrello',Object.keys(await lum()).join());
+check('9 sette lampade e la TV',Object.keys(await lum()).sort().join()==='lampada-bauli,lampada-corridoio,lampada-ingresso,lampada-salotto,lampadario,poldina,poldina-carrello,tv',Object.keys(await lum()).join());
 check('10 corridoio: due luci insieme',await pg.evaluate(()=>__lampade['lampada-corridoio'].luci.length===2));
 await view('dentro');
 await pg.evaluate(()=>{const {camera,renderer,scene}=__t;renderer.setAnimationLoop(null);camera.position.set(6.6,1.5,5.245);camera.lookAt(7.155,1.22,5.245);camera.fov=45;camera.updateProjectionMatrix();renderer.render(scene,camera)});
@@ -21,4 +21,11 @@ check('9 scheda Poldina',await testo()==='Lampada Poldina,Accendi',await testo()
 await pg.evaluate(()=>document.querySelector('#infoLuce').click());await wait(300);
 const d=await lum();check('9 si accende da sola, di giorno',d.poldina&&!d.lampadario&&await testo()==='Lampada Poldina,Spegni',JSON.stringify(d));
 await pg.reload();await pg.waitForFunction('window.__t',{timeout:60000});await wait(1500);check('9 resta accesa alla riapertura',(await lum()).poldina===true);
+await pg.evaluate(()=>{__luce(false);__luce(true)});check('12 Buio non accende la TV',(await lum()).tv===false);
+await pg.evaluate(()=>__t.setView('tv'));await wait(600);
+const q=await pg.evaluate(()=>{const {THREE,camera}=__t;camera.updateMatrixWorld();const v=__lampade.tv.parti[0].getWorldPosition(new THREE.Vector3()).project(camera);return {x:(v.x+1)/2*innerWidth,y:(1-v.y)/2*innerHeight}});
+await pg.touchscreen.tap(q.x,q.y);await wait(600);
+check('12 scheda TV',await testo()==='TV,Accendi',await testo());
+await pg.evaluate(()=>document.querySelector('#infoLuce').click());await wait(300);
+check('12 la TV si accende',await pg.evaluate(()=>__lampade.tv.accesa&&__lampade.tv.parti[0].visible&&!!__lampade.tv.parti[0].material.map.image));
 await done();
