@@ -29,6 +29,8 @@ const tr=await pg.evaluate(()=>{const b=new __t.THREE.Box3().setFromObject(__t.s
 check('9 trave a 261, larga 15, dal pilastro al muretto',Math.abs(tr[0]-2.61)<.005&&Math.abs(tr[1]-.15)<.005&&Math.abs(tr[2])<.02&&Math.abs(tr[3])<.02,tr.map(v=>v.toFixed(3)).join(' '));
 const dg=await pg.evaluate(()=>{let r;__t.scene.traverse(o=>{if(o.userData.zona==='pavimento-bagno'){const t=o.material.map;r=[100/t.repeat.x/8,100/t.repeat.y/2]}});return r});check('3 doghe 16 x 100',Math.abs(dg[0]-16)<.01&&Math.abs(dg[1]-100)<.01,dg.join(' '));
 check('3 nella doccia lo stesso gres del pavimento',await pg.evaluate(()=>{let p,n=0;__t.scene.traverse(o=>{if(o.userData.zona==='pavimento-bagno')p=o.material.map.source});__t.scene.traverse(o=>{if(o.userData.zona==='rivestimento-bagno'&&o.material.map.source===p)n++});return n===3}));
+const ds=await pg.evaluate(()=>{const p=[];__t.scene.traverse(o=>{if(o.userData.zona==='rivestimento-bagno'&&o.geometry.parameters.height===2.15){const g=o.geometry,u=g.attributes.uv,q=g.parameters;p.push([q.height*100/Math.abs(u.getX(0)-u.getX(2))/8,q.width*100/Math.abs(u.getY(1)-u.getY(0))/2])}});return p});
+check('3 doghe della doccia alte 16 e lunghe 100',ds.length===3&&ds.every(d=>Math.abs(d[0]-16)<.1&&Math.abs(d[1]-100)<.5),JSON.stringify(ds));
 check('6 lampade',await pg.evaluate(()=>['lampada-bagno','lampada-specchio','lampada-tavolino'].every(k=>__lampade[k]?.luci.length>0)));
 check('7 titolo',await pg.title()==='Bagno in 3D',await pg.title());
 check('7 triangoli',await pg.evaluate(()=>{let t=0;__t.scene.traverse(o=>{if(!o.isMesh)return;let p=o;while(p&&p.userData.stanza!=='bagno')p=p.parent;if(p)t+=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1)});return t<50000}));
