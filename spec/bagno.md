@@ -9,3 +9,4 @@
 7. Il bagno è una voce a parte (salotto.html#bagno). Entro 50.000 triangoli.
 8. Doccia: piatto alto 8, vetro fisso largo 120 dal lato del muretto e alto fino a 203 da terra, lato aperto a sinistra (46 cm, verso E-F); gli accappatoi pendono dentro. Il vetro non si attraversa.
 9. Trave larga 15 a 261 cm da terra, dal pilastro al muretto.
+- Quadri e specchio: i tre quadri e la cornice intagliata dello specchio vengono dai fotogrammi del video, con misure dei quadri stimate; nel vetro dello specchio c'è un riflesso calcolato, mai la foto. Toccando un quadro ci si va davanti.
