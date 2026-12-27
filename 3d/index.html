@@ -1084,7 +1084,8 @@ const pareteTeal=M('#628595',{emissive:'#0c171c',roughness:.95});let soffittoCam
      e('#d9c7a2',116,196,52,62,.2);e('#c9ad83',96,166,44,18,-.5);e('#e8d9ba',130,150,26,40,.3);e('#c98f68',108,98,24,30,-.3);e('#2a160b',120,84,30,26,.4);e('#2a160b',132,108,17,28);e('#d9a077',80,150,11,22,.5);e('#e0ad84',70,132,7,14,.4);e('#9a7a58',100,236,80,22);
      for(let i=0;i<900;i++){k.globalAlpha=.1;k.fillStyle=r()>.5?'#f0d9a8':'#120a05';k.fillRect(r()*192,r()*256,2+r()*7,1+r()*2)}}),roughness:.55});
   const cornice=(w,h,sp,prof,m,z)=>{for(const s of [-1,1]){R(g,w,sp,prof,.008,m,0,1.6+s*(h-sp)/2,z);R(g,sp,h-sp*2,prof,.008,m,s*(w-sp)/2,1.6,z)}};
-  cornice(.42,.52,.045,.035,oro,.02);cornice(.335,.435,.02,.02,oroScuro,.02);cornice(.30,.40,.018,.03,oro,.022);B(g,.27,.37,.008,dip,0,1.6,.012)}
+  cornice(.42,.52,.045,.035,oro,.02);cornice(.335,.435,.02,.02,oroScuro,.02);cornice(.30,.40,.018,.03,oro,.022);B(g,.27,.37,.008,dip,0,1.6,.012);
+  const tutto=new THREE.Mesh(new THREE.PlaneGeometry(.42,.52),new THREE.MeshBasicMaterial({visible:false}));tutto.position.set(0,1.6,.03);tutto.userData.foto='quadro-camera';g.add(tutto)}   // serve per mettersi davanti
  // telescopio riflettore su montatura equatoriale e treppiede bianco, nell'angolo delle finestre
  {const g=posa('telescopio',0,292,62),alu=M('#d9d5c8',{metalness:.45,roughness:.4}),lucido=M('#101013',{roughness:.12,metalness:.35});
   for(let i=0;i<3;i++){const a=i*2.094+1.57,c=Math.cos(a),s=Math.sin(a);Asta(g,[c*.05,.72,s*.05],[c*.33,.02,s*.33],.019,alu);Asta(g,[c*.19,.37,s*.19],[0,.37,0],.008,neroOpaco);Sf(g,.026,nero,c*.33,.026,s*.33)}
