@@ -28,10 +28,10 @@ check('10 le basi non si attraversano',await pg.evaluate(()=>{const [x,z]=__cuci
 for(const k of ['cucina-basi','forno','microonde','cappa-cucina','mensole-cucina','tv-cucina','orologi','tela-baia','leggio-cucina'])check('11 c’è '+k,await pg.evaluate(k=>{let n=0;__t.scene.traverse(o=>{if(o.userData.info===k)n++});return n>0},k));
 const ls=await b('lavastoviglie');check('10 lavastoviglie 59,5',vicino(ls[1][0]-ls[0][0],59,1.5),JSON.stringify(ls));
 await pg.evaluate(()=>{__t.scene.traverse(o=>{if(o.userData.name==='tavolo-cucina')o.name='tavolo-cucina'})});const tv=await b('tavolo-cucina');check('11 tavolo 162 x 90, alto 74',vicino(tv[1][0]-tv[0][0],162,1)&&vicino(tv[1][2]-tv[0][2],90,1)&&vicino(tv[1][1],74,1),JSON.stringify(tv));
-const tr=await b('trave-cucina');check('14 trave a 240, larga 10',vicino(tr[0][1],240)&&vicino(tr[1][2]-tr[0][2],10),JSON.stringify(tr));
 const mw=await b('microonde');check('8 microonde sul piano del forno a 110',vicino(mw[0][1],110,1),JSON.stringify(mw));
 const pm=await b('pensile-microonde');check('9 pensile grigio da 165,5 a 213,5',vicino(pm[0][1],165.5,1)&&vicino(pm[1][1],213.5,1),JSON.stringify(pm));
 const pa=await b('pensile-angolo');check('9 pensile d’angolo da 144,5, alto 72',vicino(pa[0][1],144.5,1)&&vicino(pa[1][1],216.5,1),JSON.stringify(pa));
+const tr=await b('trave-cucina');check('14 trave a 240, larga 10, a filo della colonna verso la porta',vicino(tr[0][2],P[12][1]*100)&&vicino(tr[0][1],240)&&vicino(tr[1][2]-tr[0][2],10),JSON.stringify(tr));
 check('6 titolo',await pg.title()==='Cucina in 3D',await pg.title());
 check('6 triangoli',await pg.evaluate(()=>{let t=0;__t.scene.traverse(o=>{if(!o.isMesh)return;let p=o;while(p&&p.userData.stanza!=='cucina')p=p.parent;if(p)t+=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3});return t>500&&t<50000}));
 await view('alto');check('6 Panoramica: soffitto e trave spariscono',await pg.evaluate(()=>{for(let p=__t.scene.getObjectByName('trave-cucina');p;p=p.parent)if(!p.visible)return true;return false}));

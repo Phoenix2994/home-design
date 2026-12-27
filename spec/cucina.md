@@ -13,4 +13,4 @@
 11. Tavolo di vetro 162 x 90, alto 74, piano spesso 1.
 12. Frigo 59 x 60 x 163 tra portafinestra e trave. Forno subito sotto il piano rialzato, microonde sopra; quattro sedie (ci si siede). Frigo, tavolo, sedie e piante appese si spostano. Le basi non si attraversano.
 13. Stimati dal video: forno, microonde, sedie, TV, orologi, quadri e oggetti sul piano.
-14. Trave larga 10, bordo basso a 240 da terra, dalla colonna al muro delle finestre (posizione al centro della colonna, stimata).
+14. Trave larga 10, bordo basso a 240 da terra, dalla colonna al muro delle finestre, a filo del lato verso la porta.
