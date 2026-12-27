@@ -1219,12 +1219,12 @@ function crea(sp,id){const g=piece(sp.nome,sp.x??(STANZA==='camera'?.2:STANZA===
   const m=M(sp.colore,{roughness:.6}),w=sp.w/100,d=sp.d/100,h=sp.h/100,y=sp.y/100+h/2;
   if(sp.forma==='cyl'){const c=cyl(.5,.5,h,m,0,y,0,g,40);c.scale.set(w,1,d)}else box(w,h,d,m,0,y,0,g);return g}
 function togliOggetto(o){furniture.remove(o);movable.splice(movable.indexOf(o),1)}
-const stato=()=>({fissi:[...fissoNascosto],colore:ci,tende:curtains.visible,pezzi:movable.map(o=>({id:o.userData.id,x:+o.position.x.toFixed(3),y:+o.position.y.toFixed(3),z:+o.position.z.toFixed(3),r:+o.rotation.y.toFixed(4),n:!!o.userData.nascosto,spec:o.userData.spec}))});
+const stato=()=>({fissi:[...fissoNascosto],colore:ci,tende:curtains.visible,piccoli:statoPiccoli(),pezzi:movable.map(o=>({id:o.userData.id,x:+o.position.x.toFixed(3),y:+o.position.y.toFixed(3),z:+o.position.z.toFixed(3),r:+o.rotation.y.toFixed(4),n:!!o.userData.nascosto,spec:o.userData.spec}))});
 function applica(s){for(const o of movable.filter(o=>o.userData.spec))togliOggetto(o);
   for(const o of movable){o.position.copy(o.userData.casa);o.rotation.y=o.userData.giro;mostrare(o,true)}
   for(const k of Object.keys(fissi))nascondiFisso(k,!!s?.fissi?.includes(k));
   for(const p of s?.pezzi||[]){const o=p.spec?crea(p.spec,p.id):movable.find(m=>m.userData.id===p.id);if(!o)continue;o.position.set(p.x,p.y||0,p.z);o.rotation.y=p.r;mostrare(o,!p.n)}
-  setColore(s?.colore||0);curtains.visible=s?.tende??true;$('tende').classList.toggle('on',curtains.visible);scegli(null)}
+  applicaPiccoli(s?.piccoli);setColore(s?.colore||0);curtains.visible=s?.tende??true;$('tende').classList.toggle('on',curtains.visible);scegli(null)}
 // le modifiche restano solo con "Salva": alla riapertura torna l'ultima disposizione salvata o scelta
 const sospeso=si=>{window.daSalvare=si;$('nonsalvato').hidden=!si};
 const ricorda=()=>sospeso(true);
@@ -1240,7 +1240,7 @@ window.__sposta=n=>sposta(movable.find(o=>o.userData.name===n));
 function sposta(o){chiudiScheda();sel=o;alone.setFromObject(o);moving=true;$('fatto').hidden=false;suggerisci(HINTS.move)}
 function fineSposta(){if(!moving)return;moving=false;drag=null;sel=null;$('fatto').hidden=true;orbit.enabled=view==='alto'}
 $('fatto').onclick=()=>{const o=sel;fineSposta();apriScheda(o.userData.name,o)};
-$('mostra').onclick=()=>{movable.forEach(o=>mostrare(o,true));[...fissoNascosto].forEach(k=>nascondiFisso(k,false));ricorda()};
+$('mostra').onclick=()=>{movable.forEach(o=>mostrare(o,true));[...fissoNascosto].forEach(k=>nascondiFisso(k,false));rimettiPiccoli();ricorda()};
 $('originale').onclick=()=>{applica(null);ricorda();elenco()};
 document.querySelectorAll('[data-chiudi]').forEach(b=>b.onclick=()=>b.closest('dialog').close(b.dataset.chiudi));
 $('aggiungi').onclick=()=>{$('dObj').returnValue='';$('dObj').showModal()};
@@ -1256,6 +1256,55 @@ $('togli').onclick=()=>{const d=leggi('.salvate',{});delete d[$('disp').value];s
 for(const id of ['colore','tende'])$(id).addEventListener('click',ricorda);
 
 // Sedersi: si tocca una sedia, oppure "Siediti" passa da una sedia all'altra. Le frecce fanno rialzare.
+// Oggetti piccoli appoggiati sui mobili: si riconoscono da soli, dalle parti che si toccano. spec/oggetti-piccoli.md
+const CON_OGGETTI=new Set(['libreria','baule','cassapanca','console','tavolo','vetrina','carrello','tavolino vetro','vetrinetta','tavolino ovale','mobile TV','mobile-finestre','cassettone','letto','baule-camera','tavolino-gong']);
+const mobileDi=m=>{let o=m;while(o&&o.parent!==furniture)o=o.parent;return o&&(CON_OGGETTI.has(o.userData.name)||CON_OGGETTI.has(o.userData.info))?o:null};
+function piccoliDi(g){if(g.userData.piccoli)return g.userData.piccoli;
+  g.updateWorldMatrix(true,true);const inv=g.matrixWorld.clone().invert(),parti=[];
+  g.traverse(m=>{if(!m.isMesh)return;const con=m.isInstancedMesh?m:m.geometry;con.computeBoundingBox();const b=con.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,m.matrixWorld)),s=b.getSize(new THREE.Vector3());if(s.x+s.y+s.z<1e-6)return;parti.push({m,b,s})});
+  const tutto=new THREE.Box3();for(const p of parti)tutto.union(p.b);const T=tutto.getSize(new THREE.Vector3());
+  // fa parte del mobile ciò che è grande, in assoluto o rispetto al mobile
+  const luce=new Set(Object.keys(lampade).filter(k=>k!=='tv').flatMap(k=>lampade[k].parti)),grande=g.userData.name==='letto'?.75:.5;
+  for(const p of parti)p.base=!luce.has(p.m)&&(Math.max(p.s.x,p.s.y,p.s.z)>grande||p.s.x>T.x*.4&&p.s.z>T.z*.4||p.s.y<.0045&&Math.max(p.s.x,p.s.z)>.03);
+  const base=parti.filter(p=>p.base),pic=parti.filter(p=>!p.base),su=pic.map((_,i)=>i),trova=i=>{while(su[i]!==i)i=su[i]=su[su[i]];return i};
+  const tocca=(a,b)=>a.min.x<b.max.x-.002&&b.min.x<a.max.x-.002&&a.min.z<b.max.z-.002&&b.min.z<a.max.z-.002&&a.min.y<b.max.y+.004&&b.min.y<a.max.y+.004;
+  // i pezzi sottili (quadranti, etichette, manici) si attaccano a ciò che sfiorano
+  const sottile=p=>Math.min(p.s.x,p.s.y,p.s.z)<.008,sfiora=(p,q)=>{const e=p.b.clone().expandByScalar(.004),c=p.b.getCenter(new THREE.Vector3());return e.intersectsBox(q.b)&&(q.b.clone().expandByScalar(.001).containsPoint(c)||!sottile(q)&&q.s.x>.06&&q.s.z>.06&&q.b.clone().expandByScalar(.012).containsPoint(c))};
+  for(let i=0;i<pic.length;i++)for(let j=0;j<i;j++)if(tocca(pic[i].b,pic[j].b)||sottile(pic[i])&&sfiora(pic[i],pic[j])||sottile(pic[j])&&sfiora(pic[j],pic[i]))su[trova(i)]=trova(j);
+  const gruppi=new Map();pic.forEach((p,i)=>{const k=trova(i);let q=gruppi.get(k);if(!q)gruppi.set(k,q={parti:[],b:new THREE.Box3(),mobile:g});q.parti.push(p.m);q.b.union(p.b)});
+  // un oggetto è appoggiato sopra una parte del mobile; maniglie, piedi e cornici no
+  const minimo={'baule-camera':.3,'tavolino-gong':.3,vetrinetta:.55,libreria:.95}[chiaveMobile(g)]||0,largo=chiaveMobile(g)==='libreria'?.05:0,misura=q=>q.b.getSize(new THREE.Vector3()),mezzo=q=>q.b.getCenter(new THREE.Vector3());
+  const tutti=[...gruppi.values()],buoni=[],resto=[];
+  for(const q of tutti){const c=mezzo(q),s=misura(q),y=q.b.min.y,m=Math.max(s.x,s.y,s.z);
+    (m<.95&&q.parti.some(m=>luce.has(m))||m<.95&&m>.03&&s.y>.006&&y>=minimo&&base.some(p=>Math.abs(p.b.max.y-y)<.03&&c.x>p.b.min.x-largo&&c.x<p.b.max.x+largo&&c.z>p.b.min.z&&c.z<p.b.max.z)?buoni:resto).push(q)}
+  // ciò che non poggia su nulla ma sta addosso a un oggetto (foglie, manici, coperchi) è parte di quell'oggetto
+  for(let giro=0;giro<3;giro++)for(let i=resto.length-1;i>=0;i--){const r=resto[i],s=misura(r);if(Math.max(s.x,s.y,s.z)>.6)continue;const e=r.b.clone().expandByScalar(.015),c=mezzo(r);
+    const q=buoni.filter(q=>q.b.intersectsBox(e)&&c.y>q.b.min.y).sort((a,b)=>mezzo(a).distanceTo(c)-mezzo(b).distanceTo(c))[0];if(q){q.parti.push(...r.parti);q.b.union(r.b);resto.splice(i,1)}}
+  // un pezzo dentro una lampada è della lampada
+  for(const l of buoni.filter(q=>q.parti.some(m=>luce.has(m))))for(let i=buoni.length-1;i>=0;i--){const q=buoni[i];if(q!==l&&l.b.containsBox(q.b.clone().expandByScalar(-.03))&&l.b.containsPoint(mezzo(q))){l.parti.push(...q.parti);l.b.union(q.b);buoni.splice(i,1)}}
+  g.userData.resto=resto;return g.userData.piccoli=buoni}
+window.__piccoli=piccoliDi;
+// tolti e rimessi: si ricordano con il mobile e il punto in cui stanno
+const tolti=new Set(),centro=q=>q.b.getCenter(new THREE.Vector3()).toArray().map(v=>+v.toFixed(3)),lampadaDi=q=>Object.keys(lampade).find(k=>k!=='tv'&&lampade[k].parti.some(m=>q.parti.includes(m)));
+function togliPiccolo(q,via=true){via?tolti.add(q):tolti.delete(q);for(const m of q.parti)m.visible=!via;const k=lampadaDi(q);if(k){lampade[k].tolta=via;accendi(k,!via&&diSera)}}
+const rimettiPiccoli=()=>{for(const q of [...tolti])togliPiccolo(q,false)};
+const chiaveMobile=g=>g.userData.name||g.userData.info;
+const statoPiccoli=()=>[...tolti].map(q=>({m:chiaveMobile(q.mobile),c:centro(q)}));
+function applicaPiccoli(l){rimettiPiccoli();for(const {m,c} of l||[])for(const g of furniture.children)if(chiaveMobile(g)===m&&mobileDi(g)){const q=piccoliDi(g).find(q=>Math.hypot(...centro(q).map((v,i)=>v-c[i]))<.02);if(q){togliPiccolo(q);break}}}
+// quale oggetto piccolo c'è sotto il dito: attraverso i vetri, e con un po' di tolleranza
+function piccoloSotto(px,py){for(const d of [0,8,14])for(let k=0;k<(d?8:1);k++){const a=k*Math.PI/4;setRay({clientX:px+d*Math.cos(a),clientY:py+d*Math.sin(a)});
+  for(const h of ray.intersectObjects(scene.children,true)){const m=h.object;if(!m.isMesh||!visto(m)||m.material.visible===false)continue;
+    const g=mobileDi(m),q=g&&piccoliDi(g).find(q=>q.parti.includes(m));if(q)return q;if(!m.material.transparent)break}}}
+let segnoPiccolo=null;const segnaPiccolo=q=>{segnoPiccolo?.removeFromParent();segnoPiccolo=null;if(q){segnoPiccolo=new THREE.Box3Helper(q.b.clone().expandByScalar(.004),'#ffd24a');q.mobile.add(segnoPiccolo)}};
+function apriPiccolo(q){try{localStorage.setItem('casa.pressione','1')}catch{}const k=lampadaDi(q);apriScheda(k||'oggetto-piccolo',q.parti[0]);
+  if(!k){$('infoNome').textContent='Oggetto';const t=document.createElement('dt'),d=document.createElement('dd');t.textContent='Dove';d.textContent=(INFO[chiaveMobile(q.mobile)]||[chiaveMobile(q.mobile)])[0];$('infoRighe').replaceChildren(t,d)}
+  inScheda.piccolo=q;$('infoNascondi').hidden=false;$('infoNascondi').querySelector('span').textContent='Togli';scegli(null);segnaPiccolo(q);foglio()}
+// pressione lunga: mezzo secondo fermi con un dito solo
+let lunga=0;const fermaLunga=()=>{clearTimeout(lunga);lunga=0};
+el.addEventListener('contextmenu',e=>e.preventDefault());
+el.addEventListener('pointerdown',e=>{fermaLunga();if(!e.isPrimary||moving)return;const x=e.clientX,y=e.clientY;lunga=setTimeout(()=>{lunga=0;if(multi||moving)return;const q=piccoloSotto(x,y);if(!q)return;tocco=null;last=null;try{navigator.vibrate?.(25)}catch{}apriPiccolo(q)},500)});
+el.addEventListener('pointermove',e=>{if(lunga&&tocco&&Math.hypot(e.clientX-tocco[0],e.clientY-tocco[1])>10)fermaLunga()});
+for(const t of ['pointerup','pointercancel'])addEventListener(t,fermaLunga);
 let seduto=null, posto=0, tocco=null;
 // posti del divano nelle sue coordinate: [x, z, direzione x, direzione z] (due verso la TV, due sul lato lungo, il puff)
 const POSTI_DIVANO=[[0,.63,0,1],[.72,.63,0,1],[-.8,.61,1,0],[-.8,1.31,1,0],[-.9,1.96,1,0]];
@@ -1371,9 +1420,9 @@ const INFO={
   'imp-tv-prese':['Prese della TV',{'Ingressi':'tre a tre fori','Dove':'a destra della TV','Da terra':'39 cm'}],
   'imp-tv-dati':['Ethernet e antenna',{'Ingressi':'rete (forse non alimentata) e antenna','Dove':'a destra della TV','Da terra':'39 cm'}]};
 const scheda=document.getElementById('info');let daSedere=null;
-const chiudiScheda=()=>{scheda.hidden=true;if(!moving)sel=null;foglio()};
+const chiudiScheda=()=>{scheda.hidden=true;segnaPiccolo(null);if(!moving)sel=null;foglio()};
 let inScheda=null;
-function apriScheda(k,o,seduta){inScheda={k,o};apriStanza(false);const s=o?.userData.spec,mobile=movable.includes(o);
+function apriScheda(k,o,seduta){if(o&&mobileDi(o)&&!localStorage.getItem('casa.pressione')){suggerisci('Tieni premuto su un oggetto piccolo per toglierlo.')}inScheda={k,o};segnaPiccolo(null);$('infoNascondi').querySelector('span').textContent='Nascondi';apriStanza(false);const s=o?.userData.spec,mobile=movable.includes(o);
   const [nome,righe]=INFO[k]||[k,s?{'Misure':`${Math.round(s.w*100)} × ${Math.round(s.d*100)} cm, alto ${Math.round(s.h*100)} cm`}:{}];
   $('infoNome').textContent=nome;const dl=$('infoRighe');dl.replaceChildren();
   for(const [a,b] of Object.entries(righe)){const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=a;d.textContent=b;dl.append(t,d)}
@@ -1387,7 +1436,7 @@ $('infoLuce').onclick=()=>{const {k}=inScheda;accendi(k,!lampade[k].accesa);rico
 function scriviPorta(k){$('infoPorta').querySelector('span').textContent=porte[k].aperta?'Chiudi':'Apri'}
 $('infoPorta').onclick=()=>{const {k}=inScheda;porte[k].aperta=!porte[k].aperta;scriviPorta(k)};
 for(const [id,tipo] of [['vediPrese','presa'],['vediInterruttori','interruttore']])$(id).onclick=()=>{const si=accesi[tipo]=!accesi[tipo];$(id).classList.toggle('on',si);$(id).setAttribute('aria-pressed',si);for(const s of segnali)if(s.userData.segna===tipo)s.visible=si};
-$('infoNascondi').onclick=()=>{const {k,o}=inScheda;if(movable.includes(o))mostrare(o,false);else nascondiFisso(k,true);ricorda();chiudiScheda()};
+$('infoNascondi').onclick=()=>{const {k,o,piccolo}=inScheda;if(piccolo){togliPiccolo(piccolo);suggerisci('Tolto. Per riaverlo: Annulla, oppure Stanza, Mostra nascosti.')}else if(movable.includes(o))mostrare(o,false);else nascondiFisso(k,true);ricorda();chiudiScheda()};
 $('infoElimina').onclick=()=>{togliOggetto(inScheda.o);ricorda();chiudiScheda()};
 $('infoSposta').onclick=()=>sposta(inScheda.o);
 $('infoRuota').onclick=()=>{inScheda.o.rotation.y+=Math.PI/4;ricorda()};
@@ -1422,7 +1471,7 @@ for(const [sel,[nome,d]] of Object.entries(ICONE)){const b=document.querySelecto
 
 // Giorno o Sera: di sera resta solo la luce delle lampade, le finestre sono buie
 let diSera=false;
-function accendi(k,si){const q=lampade[k];q.accesa=si;for(const l of q.luci)l.visible=si;for(const o of q.parti)if(o.userData.schermo)o.visible=si;else o.material.emissive.copy(si?o.userData.acceso:new THREE.Color(0))}
+function accendi(k,si){const q=lampade[k];si=si&&!q.tolta;q.accesa=si;for(const l of q.luci)l.visible=si;for(const o of q.parti)if(o.userData.schermo)o.visible=si;else o.material.emissive.copy(si?o.userData.acceso:new THREE.Color(0))}
 const ricordaLampade=()=>{try{localStorage.setItem('casa.lampade',JSON.stringify(Object.fromEntries(Object.entries(lampade).map(([k,q])=>[k,q.accesa]))))}catch{}};
 window.__lampade=lampade;
 function luce(sera){diSera=sera;

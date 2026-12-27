@@ -1,0 +1,9 @@
+# Oggetti piccoli
+
+1. Tenendo premuto mezzo secondo su un oggetto appoggiato su un mobile (libri, vasi, soprammobili, lampade, telecomandi) si apre la sua scheda, con il riquadro giallo attorno e il nome del mobile.
+2. Il tocco breve resta com'era: apre la scheda del mobile.
+3. "Togli" lo fa sparire; "Annulla" o "Mostra nascosti" lo riportano; "Salva" lo ricorda.
+4. Maniglie, piedi, cornici e il mobile stesso non sono oggetti piccoli.
+5. Se si muove il dito, o con due dita, non succede nulla.
+6. Una lampada tolta si spegne, e "Buio" non la riaccende.
+7. Attraverso i vetri della vetrina si prendono gli oggetti all'interno.
