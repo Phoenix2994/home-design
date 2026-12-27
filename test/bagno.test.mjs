@@ -17,6 +17,10 @@ const c_e=k=>pg.evaluate(k=>{let n=0;__t.scene.traverse(o=>{if((o.userData.info=
 for(const k of ['finestra-bagno','wc','bidet','lavabo-bagno','specchio-bagno','doccia','termosifone-bagno','mobile-giallo','tavolino-bagno','lettiera','scala-asciugamani','portarotolo'])check('4-5 c’è '+k,await c_e(k));
 const lav=await pg.evaluate(()=>{const {THREE,scene}=__t;scene.updateMatrixWorld();const b=new THREE.Box3().setFromObject(scene.getObjectByName('piano-lavabo'));return [(b.max.x-b.min.x)*100,b.max.y*100]});
 check('5 lavabo largo 70, piano a 85',Math.abs(lav[0]-70)<=2&&Math.abs(lav[1]-85)<=2,lav.map(v=>v.toFixed(1)).join(' '));
+// ingombro lungo il muro E-F (cm da E) e sporgenza dal muro
+const ing=k=>pg.evaluate(k=>{const {THREE,scene}=__t,g=[];scene.updateMatrixWorld();scene.traverse(o=>{if(o.userData.info===k&&!g.length)g.push(o)});const E=__bagno[7],F=__bagno[8],L=Math.hypot(F[0]-E[0],F[1]-E[1]),u=[(F[0]-E[0])/L,(F[1]-E[1])/L],r=[9e9,-9e9,-9e9,-9e9],v=new THREE.Vector3();
+  g[0].traverse(o=>{if(!o.isMesh||o.geometry.type==='TubeGeometry')return;const p=o.geometry.attributes.position;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);const x=v.x-E[0],z=v.z-E[1],t=(x*u[0]+z*u[1])*100,d=(-x*u[1]+z*u[0])*100;r[0]=Math.min(r[0],t);r[1]=Math.max(r[1],t);r[2]=Math.max(r[2],d);r[3]=Math.max(r[3],v.y*100)}});return r},k);
+for(const [k,...q] of [['wc',31,63,67,87],['bidet',112,145,56]]){const r=await ing(k);check('5 misure '+k,q.every((x,i)=>Math.abs(x-r[i])<=1.2),r.map(x=>x.toFixed(1)).join(' '))}
 check('6 lampade',await pg.evaluate(()=>['lampada-bagno','lampada-specchio','lampada-tavolino'].every(k=>__lampade[k]?.luci.length>0)));
 check('7 titolo',await pg.title()==='Bagno in 3D',await pg.title());
 check('7 triangoli',await pg.evaluate(()=>{let t=0;__t.scene.traverse(o=>{if(!o.isMesh)return;let p=o;while(p&&p.userData.stanza!=='bagno')p=p.parent;if(p)t+=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1)});return t<50000}));
