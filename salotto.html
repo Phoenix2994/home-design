@@ -58,6 +58,7 @@
   dialog input[type=range]{padding:0;border:0}dialog input[type=checkbox]{width:22px;height:22px}
 #listaQuadri{display:grid;gap:8px;margin:12px 0;max-height:60vh;overflow:auto}#listaQuadri button{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:8px 12px}#listaQuadri img{height:84px;max-width:110px;object-fit:contain;border-radius:3px}#listaQuadri small{display:block;opacity:.75;margin-top:3px}
 #tuttaCasa{width:100%;margin-top:8px}#nomi button{position:fixed;left:0;top:0;z-index:1;background:rgba(28,30,35,.86);border-color:#ffffff55;padding:9px 13px;font-size:14px;font-weight:600;white-space:nowrap}
+#guide{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;fill:none}#guide line{stroke:#e9c46a;stroke-width:2}#guide .asse{stroke-dasharray:7 5}#guide rect{fill:#1c1e23e8;stroke:none}#guide text{fill:#fff;stroke:none;font:600 13px system-ui,sans-serif;text-anchor:middle}
 </style>
 </head>
 <body>
@@ -1994,15 +1995,15 @@ el.addEventListener('pointerdown',e=>{apriPannello(false);document.getElementByI
   if(dita.size>1){multi=true;last=null;if(drag){drag=null;ricorda()}torce=moving&&dita.size===2&&!sel.userData.parete?angolo():null;if(moving)orbit.enabled=false;pizzico=torce===null&&view!=='alto'&&dita.size===2?{d:distanza(),t:Math.tan(camera.fov*Math.PI/360)}:null;return}
   last={id:e.pointerId,x:e.clientX,y:e.clientY};
   if(moving&&furniture.visible&&sel.userData.piccolo){afferra(e);return}
-  if(moving&&furniture.visible){setRay(e);const q=sel.userData.parete;piano=q?.dir?new THREE.Plane().setFromNormalAndCoplanarPoint(new THREE.Vector3(q.dir[1],0,-q.dir[0]),alMuro(sel)):q?new THREE.Plane(new THREE.Vector3(q.ax==='x'?0:1,0,q.ax==='x'?1:0),-(q.ax==='x'?sel.position.z:sel.position.x)):new THREE.Plane(new THREE.Vector3(0,1,0),-(sel.userData.piano||0));if(ray.ray.intersectPlane(piano,hit)){drag=sel;orbit.enabled=false;off.copy(sel.position).sub(hit);el.setPointerCapture(e.pointerId)}}},true);
+  if(moving&&furniture.visible){setRay(e);const q=sel.userData.parete;piano=q?.dir?new THREE.Plane().setFromNormalAndCoplanarPoint(new THREE.Vector3(q.dir[1],0,-q.dir[0]),alMuro(sel)):q?new THREE.Plane(new THREE.Vector3(q.ax==='x'?0:1,0,q.ax==='x'?1:0),-(q.ax==='x'?sel.position.z:sel.position.x)):new THREE.Plane(new THREE.Vector3(0,1,0),-(sel.userData.piano||0));if(ray.ray.intersectPlane(piano,hit)){drag=sel;orbit.enabled=false;off.copy(sel.position).sub(hit);el.setPointerCapture(e.pointerId);if(q)preparaAggancio(sel)}}},true);
 el.addEventListener('pointermove',e=>{if(!dita.has(e.pointerId))return;dita.set(e.pointerId,[e.clientX,e.clientY]);
   if(torce!==null&&dita.size===2){const n=angolo(),d=Math.atan2(Math.sin(n-torce),Math.cos(n-torce));torce=n;giraGradi((sel.rotation.y-d-sel.userData.giro)*180/Math.PI);return}
   if(pizzico&&dita.size===2){zoom(Math.atan(pizzico.t*pizzico.d/Math.max(20,distanza()))*360/Math.PI);return}
   if(!last||last.id!==e.pointerId)return;
   if(drag?.userData.piccolo)posaPiccolo(e);
   else if(drag){setRay(e);if(ray.ray.intersectPlane(piano,hit)){const x=hit.x+off.x,z=hit.z+off.z,q=drag.userData.parete;
-    if(q?.dir){const c=drag.userData.casa,t=Math.min(q.a,Math.max(q.da,(x-c.x)*q.dir[0]+(z-c.z)*q.dir[1]));drag.position.set(c.x+q.dir[0]*t,Math.min(1,Math.max(-.9,hit.y+off.y)),c.z+q.dir[1]*t)}
-    else if(q){drag.position[q.ax]=Math.min(q.a,Math.max(q.da,q.ax==='x'?x:z));drag.position.y=Math.min(1,Math.max(-.9,hit.y+off.y))}else if(inside(x,z))drag.position.set(x,drag.position.y,z)}}
+    if(q?.dir){const c=drag.userData.casa,[t,y]=aggancia(drag,Math.min(q.a,Math.max(q.da,(x-c.x)*q.dir[0]+(z-c.z)*q.dir[1])),Math.min(1,Math.max(-.9,hit.y+off.y)));drag.position.set(c.x+q.dir[0]*t,y,c.z+q.dir[1]*t)}
+    else if(q)[drag.position[q.ax],drag.position.y]=aggancia(drag,Math.min(q.a,Math.max(q.da,q.ax==='x'?x:z)),Math.min(1,Math.max(-.9,hit.y+off.y)));else if(inside(x,z))drag.position.set(x,drag.position.y,z)}}
   else if(view!=='alto'){guarda((e.clientX-last.x)*.004*imp.dito,-(e.clientY-last.y)*.004*imp.dito*(imp.inverti?-1:1))}
   last={id:e.pointerId,x:e.clientX,y:e.clientY};});
 for(const t of ['pointerup','pointercancel'])addEventListener(t,e=>{if(!dita.delete(e.pointerId))return;if(dita.size<2){pizzico=null;if(torce!==null){torce=null;ricorda()}}if(last&&last.id===e.pointerId)last=null;if(drag&&!last){drag=null;ricorda()}orbit.enabled=view==='alto'&&!drag});
@@ -2033,7 +2034,7 @@ function inside(x,z){
    for(const [k,dove] of [['porta-salotto',sb],['porta-vetri',vt]])if(!porte[k].aperta&&dove(x,z)&&!dove(eye.x,eye.z))return false}
     if(x>X0+.12&&x<CX-.12&&z>=ZD+.3&&z<z1-.12)return true;if(x>XN+.12&&x<=X0+.12&&z>zr+.12&&z<z1-.12&&!(x>X0-.56&&z>z1-.3))return true;
   if(x>PORTE.corridoio[0]+.12&&x<PORTE.corridoio[1]-.12&&z>ZD-.2&&z<=ZD+.3)return true;if(x>5.5&&x<6.05&&z>1.48&&z<2.55)return true;if(x>X0+.12&&x<X1-.12&&z>ZA+.12&&z<ZD-.12)return true;let c=false;const p=[...ORDER].map(k=>P[k]);p.forEach((a,i)=>{const b=p[(i+1)%p.length];if((a[1]>z)!==(b[1]>z)&&x<a[0]+(z-a[1])*(b[0]-a[0])/(b[1]-a[1]))c=!c});return c;}
-window.__inside=inside;window.__guarda=(x,z,a,b)=>{eye.x=x;eye.z=z;yaw=a;pitch=b};
+window.__inside=inside;window.__aggancio={attorno:(A,t,y)=>attorno(A,t,y),prepara:o=>preparaAggancio(o),prova:(o,t,y)=>aggancia(o,t,y),get stato(){return ag}};window.__guarda=(x,z,a,b)=>{eye.x=x;eye.z=z;yaw=a;pitch=b};
 const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=1);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;if(tutta)setView('casa');camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 
@@ -2083,6 +2084,49 @@ function creaQuadro(sp,id){const Q=DA_APPENDERE[sp.quadro];if(!Q)return null;con
 // a filo del muro che ha davvero dietro, anche se le misure della casa sono cambiate o il muro ha un rivestimento
 function riattacca(g){const n=new THREE.Vector3(Math.sin(g.rotation.y),0,Math.cos(g.rotation.y));scene.updateMatrixWorld(true);const via=g.visible;g.visible=false;ray.camera=camera;ray.set(new THREE.Vector3(g.position.x+n.x*.3,g.position.y+1.5,g.position.z+n.z*.3),n.clone().negate());const q=muroSotto();g.visible=via;
   if(q&&q.n.dot(n)>.99){const s=.3-ray.ray.origin.distanceTo(q.p);if(Math.abs(s)<.15){g.position.x+=n.x*s;g.position.z+=n.z*s;g.userData.casa.x+=n.x*s;g.userData.casa.z+=n.z*s;Object.assign(g.userData.spec,{x:g.userData.casa.x,z:g.userData.casa.z})}}}
+// spec/aggancio.md: trascinando, ciò che è appeso scatta al centro fra spigoli e oggetti vicini. Tutto si misura sul piano del muro: t lungo la parete, y in altezza
+let ag=null;const RAGGIO=.035,guide=document.createElementNS('http://www.w3.org/2000/svg','svg');guide.id='guide';document.body.prepend(guide);
+const togliGuide=()=>{ag=null;guide.replaceChildren()};
+const suMuro=(m,A)=>{const g=m.geometry,b=g.boundingBox||(g.computeBoundingBox(),g.boundingBox),r={da:1e9,a:-1e9,giu:1e9,su:-1e9,d0:1e9,d1:-1e9},v=new THREE.Vector3();
+  for(let i=0;i<8;i++){v.set(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z).applyMatrix4(m.matrixWorld);const x=v.x-A.p.x,z=v.z-A.p.z,t=x*A.dir[0]+z*A.dir[1],d=x*A.n.x+z*A.n.z;
+    r.da=Math.min(r.da,t);r.a=Math.max(r.a,t);r.giu=Math.min(r.giu,v.y);r.su=Math.max(r.su,v.y);r.d0=Math.min(r.d0,d);r.d1=Math.max(r.d1,d)}return r};
+const unisci=(l,m)=>{const r={da:1e9,a:-1e9,giu:1e9,su:-1e9};for(const q of l){r.da=Math.min(r.da,q.da);r.a=Math.max(r.a,q.a);r.giu=Math.min(r.giu,q.giu);r.su=Math.max(r.su,q.su)}return Object.assign(r,m)};
+const maglie=(o,f)=>{const visita=m=>{if(!m.visible)return;if(m.isMesh&&m.geometry&&m.material.visible!==false&&!m.userData.fuso)f(m);m.children.forEach(visita)};visita(o)};
+function preparaAggancio(o){togliGuide();const q=o.userData.parete,dir=q.dir||(q.ax==='x'?[1,0]:[0,1]);scene.updateMatrixWorld(true);const c=new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());
+  // il muro è quello subito dietro: si prova da tutte e due le parti
+  let muro=null,dist=.6;o.visible=false;ray.camera=camera;for(const s of [1,-1]){const n=new THREE.Vector3(-dir[1]*s,0,dir[0]*s),da=c.clone().addScaledVector(n,.25);ray.set(da,n.clone().negate());const w=muroSotto(),d=w?da.distanceTo(w.p):9;if(w&&w.n.dot(n)>.99&&d>.245&&d<dist){dist=d;muro=w}}o.visible=true;if(!muro)return;
+  const A={dir,n:muro.n,p:muro.p.clone(),q},k=stanzaDi(A.p.x+A.n.x*.1,A.p.z+A.n.z*.1);A.zero=q.dir?(o.userData.casa.x-A.p.x)*dir[0]+(o.userData.casa.z-A.p.z)*dir[1]:-(A.p.x*dir[0]+A.p.z*dir[1]);
+  const mie=[];maglie(o,m=>mie.push(suMuro(m,A)));A.mio=unisci(mie);const t0=(q.dir?(o.position.x-o.userData.casa.x)*dir[0]+(o.position.z-o.userData.casa.z)*dir[1]:o.position[q.ax])+A.zero;A.mio.da-=t0;A.mio.a-=t0;A.mio.giu-=o.position.y;A.mio.su-=o.position.y;
+  A.muri=[];A.vicini=[];const nm=new THREE.Vector3();
+  for(const v of tuttiVagliati()){if(v.o===o||!v.o.visible)continue;
+    if(v.muro){maglie(v.o,m=>{const r=suMuro(m,A);if(/^(trave|scalino)/.test(m.name)){if(r.d1>.01&&r.d0<.35&&r.a>r.da)A.vicini.push(r);return}if(m.material.transparent||!['PlaneGeometry','BoxGeometry'].includes(m.geometry.type)||Math.abs(r.d1)>.015)return;
+      if(m.geometry.type==='PlaneGeometry'&&nm.set(0,0,1).transformDirection(m.matrixWorld).dot(A.n)<.99)return;A.muri.push(r)});continue}
+    misuraVaglio(v);if(!v.stanze.has(k)||/^(imp-|cassetta|sedia|robot|cuccia|pouf|lampada-studio|distributore|pianta|ciotole)/.test(v.o.userData.info||v.o.userData.name||''))continue;const l=[];maglie(v.o,m=>{const r=suMuro(m,A);if(r.d1>.004&&r.d0<.35&&r.d0>-.3)l.push(r)});if(!l.length)continue;const pr=Math.max(...l.map(r=>r.d1))-Math.min(...l.map(r=>r.d0)),r=unisci(l,{appeso:!!v.o.userData.parete,nome:v.o.userData.info||v.o.userData.name});if(r.su>.05&&!(r.appeso&&r.a-r.da<.1&&pr>.1))A.vicini.push(r)}   // un quadro sul muro ad angolo non conta: lì conta lo spigolo
+  ag=A}
+// quanto muro c'è attorno al punto, unendo i pezzi in fila; e che cosa c'è di più vicino nelle quattro direzioni
+function attorno(A,t,y){const m={da:t+A.mio.da,a:t+A.mio.a,giu:y+A.mio.giu,su:y+A.mio.su},ct=(m.da+m.a)/2,cy=(m.giu+m.su)/2;
+  const fila=(l,c)=>{let a=c,b=c,su=true;while(su){su=false;for(const [x,y] of l)if(x<=b+.03&&y>=a-.03&&(x<a-1e-6||y>b+1e-6)){a=Math.min(a,x);b=Math.max(b,y);su=true}}return [a,b]};
+  const [ML,MR]=fila(A.muri.filter(r=>r.giu<cy&&r.su>cy).map(r=>[r.da,r.a]),ct),[MG,MS]=fila(A.muri.filter(r=>r.da<ct&&r.a>ct).map(r=>[r.giu,r.su]),cy);
+  const R={m,ct,cy,ML,MR,L:ML,R:MR,G:MG,S:MS,sotto:null,sopra:null,accanto:[]};
+  for(const v of A.vicini){if(Math.min(v.su,m.su)-Math.max(v.giu,m.giu)>.01){const c=(v.da+v.a)/2;if(v.a<=m.da+.03&&v.a>=R.L)R.L=v.a;else if(v.da>=m.a-.03&&v.da<=R.R)R.R=v.da;if(v.appeso&&(v.a<=m.da+.02||v.da>=m.a-.02)&&c>ML&&c<MR)R.accanto.push(v)}
+    if(Math.min(v.a,m.a)-Math.max(v.da,m.da)>.01){if(v.su<=m.giu+.03&&v.su>=R.G){R.G=v.su;R.sotto=v}else if(v.giu>=m.su-.03&&v.giu<=R.S){R.S=v.giu;R.sopra=v}}}
+  return R}
+function aggancia(o,t,y){const A=ag;if(!A)return [t,y];const q=A.q,K=attorno(A,t+A.zero,y),mt=(A.mio.da+A.mio.a)/2,my=(A.mio.giu+A.mio.su)/2,H=[],V=[],largo=A.mio.a-A.mio.da;
+  const orizz=(c,tipo,v)=>{const p=c-mt-A.zero;if(Math.abs(p-t)<RAGGIO&&p>=q.da-1e-6&&p<=q.a+1e-6)H.push({p,tipo,v,d:Math.abs(p-t)})},vert=(p,tipo,v)=>{if(Math.abs(p-y)<RAGGIO&&p>=-.9&&p<=1)V.push({p,tipo,v,d:Math.abs(p-y)})};
+  orizz((K.L+K.R)/2,'fra',{da:K.L,a:K.R});if(Math.abs(K.ML-K.L)+Math.abs(K.MR-K.R)>.01)orizz((K.ML+K.MR)/2,'fra',{da:K.ML,a:K.MR});for(const v of [K.sotto,K.sopra])if(v&&v.a-v.da>largo*.5)orizz((v.da+v.a)/2,'asse',v);
+  vert((K.G+K.S)/2-my,'fra',{giu:K.G,su:K.S});for(const v of K.accanto){vert(v.su-A.mio.su,'filo',{y:v.su,v});vert((v.su+v.giu)/2-my,'filo',{y:(v.su+v.giu)/2,v});vert(v.giu-A.mio.giu,'filo',{y:v.giu,v})}
+  const meglio=l=>l.sort((a,b)=>a.d-b.d)[0]||null,h=meglio(H),v=meglio(V),era=!!A.h+!!A.v*2,ora=!!h+!!v*2;if(ora&~era)try{navigator.vibrate?.(8)}catch{}
+  if(h)t=h.p;if(v)y=v.p;A.h=h;A.v=v;const x=t+A.zero;A.m={da:x+A.mio.da,a:x+A.mio.a,giu:y+A.mio.giu,su:y+A.mio.su};return [t,y]}
+function disegnaGuide(){if(!ag||!(ag.h||ag.v)){if(guide.firstChild)guide.replaceChildren();return}
+  const A=ag,{m}=A,v=new THREE.Vector3(),ct=(m.da+m.a)/2,cy=(m.giu+m.su)/2;let out='';camera.updateMatrixWorld();
+  const P=(t,y)=>{v.set(A.p.x+A.dir[0]*t+A.n.x*.03,y,A.p.z+A.dir[1]*t+A.n.z*.03).applyMatrix4(camera.matrixWorldInverse);const dietro=v.z>-.05;v.applyMatrix4(camera.projectionMatrix);return dietro?null:[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]};
+  const riga=(a,b,k='')=>{const p=P(...a),q=P(...b);if(p&&q)out+=`<line class="${k}" x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}"/>`;return p&&q&&[(p[0]+q[0])/2,(p[1]+q[1])/2]};
+  const quota=(a,b)=>{const L=Math.hypot(a[0]-b[0],a[1]-b[1]);if(L<.002)return;const c=riga(a,b);if(!c)return;const T=(Math.round(L*1000)/10).toFixed(1).replace('.',',').replace(',0','')+' cm',w=T.length*7.4+12,x=Math.min(innerWidth-w/2-4,Math.max(w/2+4,c[0])),y=Math.min(innerHeight-14,Math.max(14,c[1]));out+=`<rect x="${x-w/2}" y="${y-11}" width="${w}" height="22" rx="11"/><text x="${x}" y="${y+4.5}">${T}</text>`};
+  if(A.h?.tipo==='fra'){const {da,a}=A.h.v;for(const t of [da,a])riga([t,cy-.08],[t,cy+.08]);quota([da,cy],[m.da,cy]);quota([m.a,cy],[a,cy])}
+  else if(A.h){const {giu,su}=A.h.v;riga([ct,Math.min(giu,m.giu)],[ct,Math.max(su,m.su)],'asse')}
+  if(A.v?.tipo==='fra'){const {giu,su}=A.v.v;for(const y of [giu,su])riga([ct-.08,y],[ct+.08,y]);quota([ct,giu],[ct,m.giu]);quota([ct,m.su],[ct,su])}
+  else if(A.v){const {y,v}=A.v.v;riga([Math.min(v.da,m.da),y],[Math.max(v.a,m.a),y],'asse')}
+  guide.innerHTML=out}
 function scegliMuro(k){$('dQuadri').close();chiudiScheda();fineSposta();appendo=k;$('nonAppendo').hidden=false;suggerisci('Vai dove vuoi e tocca il muro su cui appendere il quadro.',true)}
 function lasciaMuro(){appendo=null;$('nonAppendo').hidden=true;suggerisci('')}
 function appendiQui(e){setRay(e);const q=muroSotto(),Q=DA_APPENDERE[appendo],w=Q.w/200,h=Q.h/200,cm=v=>String(v).replace('.',',');
@@ -2127,7 +2171,7 @@ function gira(r){sel.rotation.y=r;leggiGiro()}
 const giraGradi=g=>{if(sel.userData.piccolo){mossi.add(sel.userData.piccolo);mosse++}gira(sel.userData.giro+g*Math.PI/180);ricorda()};
 $('gradi').oninput=()=>{const g=+$('gradi').value,m=Math.round(g/45)*45;giraGradi(Math.abs(g-m)<=2?m:g)};
 for(const [id,d] of [['giroMeno',-1],['giroPiu',1]])$(id).onclick=()=>giraGradi(Math.round(gradiDi(sel))+d);
-function fineSposta(){if(!moving)return;if(sel?.userData.spec?.quadro)riattacca(sel);if(sel?.userData.piccolo){fusiVecchi=true;mosse++}moving=false;drag=null;sel=null;$('fatto').hidden=$('giro').hidden=true;orbit.enabled=view==='alto'}
+function fineSposta(){if(!moving)return;if(sel?.userData.spec?.quadro)riattacca(sel);if(sel?.userData.piccolo){fusiVecchi=true;mosse++}moving=false;drag=null;sel=null;togliGuide();$('fatto').hidden=$('giro').hidden=true;orbit.enabled=view==='alto'}
 $('fatto').onclick=()=>{const o=sel;fineSposta();if(o.userData.piccolo){apriPiccolo(o.userData.piccolo);return}apriScheda(o.userData.name,o)};
 $('mostra').onclick=()=>{movable.forEach(o=>mostrare(o,true));[...fissoNascosto].forEach(k=>nascondiFisso(k,false));rimettiPiccoli();ricorda()};
 $('originale').onclick=()=>{applica(null);ricorda();elenco()};
@@ -2626,7 +2670,7 @@ renderer.setAnimationLoop(()=>{const dt0=clock.getDelta(),dt=Math.min(dt0,.05);a
   for(const q of Object.values(porte)){let a=0;for(const [o,c,ap] of q.ante){const t=q.aperta?ap:c;o.rotation.y+=(t-o.rotation.y)*Math.min(1,dt*9);if(Math.abs(t-o.rotation.y)<.01)o.rotation.y=t;a=Math.max(a,Math.abs(o.rotation.y-c))}for(const v of q.vani)v.visible=a>.02||!!v.userData.sempre}
   for(const [o,f] of dietro) o.visible=!o.userData.nascosto&&!(view==='alto'&&f()&&(!o.userData.casa||o.userData.parete||o.position.distanceTo(o.userData.casa)<.3));
   for(const [o,f] of impianti)o.children.forEach(c=>{if(!c.isSprite)c.visible=!(view==='alto'&&f())});
-  separa();if(tutta)posaNomi();
+  separa();if(tutta)posaNomi();disegnaGuide();
   alone.visible=(moving||!scheda.hidden)&&!!sel&&sel.visible&&furniture.visible;if(alone.visible)alone.update();
   uniti();alleggerisci();renderer.render(scene,camera);});
 window.__setView=setView;
