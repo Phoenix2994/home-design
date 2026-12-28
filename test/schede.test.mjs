@@ -13,7 +13,7 @@ const trova=async k=>{for(const v of ['alto','divano','dentro','tv','pranzo','fi
 const tocca=async p=>{await pg.touchscreen.tap(p.x,p.y);await wait(600)};
 const chiudi=async()=>{await pg.$eval('#infoChiudi',e=>e.click()).catch(()=>{});await wait(200)};
 
-for(const [k,testo] of [['tv','QE65Q80TAT'],['mobile TV','TemaHome'],['divano','Venere'],['split','MSZ-GE35VA'],['specchio','181'],['libreria','su misura'],['tavolo','Tavolo'],['sedia','Poltroncina'],['tavolino ovale','118'],['pouf','33'],['lampadario','Lampadario'],['quadro','Quadro'],['carrello','88'],['vetrina','veliero']]){
+for(const [k,testo] of [['tv','QE65Q80TAT'],['mobile TV','TemaHome'],['divano','Venere'],['split','MSZ-GE35VA'],['specchio','181'],['libreria','su misura'],['tavolo','Tavolo'],['sedia','Kate'],['tavolino ovale','118'],['pouf','33'],['lampadario','Lampadario'],['quadro','Quadro'],['carrello','88'],['vetrina','veliero']]){
   const p=await trova(k);if(!p){check('2 '+k+' visibile',false);continue}
   await chiudi();await tocca(p);const t=await scheda();check('1-2 scheda '+k,t.includes(testo),t.slice(0,80)||'nessuna scheda')}
 let p=await trova('tv');await chiudi();await tocca(p);await chiudi();check('3 la × chiude',!await scheda());

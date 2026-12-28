@@ -8,3 +8,4 @@
 6. Una lampada tolta si spegne, e "Buio" non la riaccende.
 7. Attraverso i vetri della vetrina si prendono gli oggetti all'interno.
 8. Gli oggetti fatti di più forme o appoggiati a terra sotto un mobile sono segnati a mano nel codice (pezzo) e si prendono interi, con il loro nome: racchetta sotto il gong, bottiglia coricata, piante della libreria, valigie e cappello dell'ingresso, disco di pietra, pattumiera, asciugamani, accappatoi, giacche, paletta e tappetino della lettiera.
+9. Dalla scheda di un oggetto piccolo si può anche spostarlo e ruotarlo: trascinando si appoggia sul piano che si indica (mobile, mensola, pavimento) e, se sta su un mobile, poi lo segue. Non attraversa muri e non resta a mezz'aria. "Annulla" lo rimette al suo posto, "Salva" lo ricorda, "Reset" lo riporta all'origine.

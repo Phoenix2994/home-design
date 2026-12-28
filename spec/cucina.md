@@ -24,3 +24,6 @@
 22. La portafinestra è vetrata fin quasi a terra (Filippo): in basso ha solo un traverso di 9. Le tende scendono fino a 5 dal pavimento, asta a 233.
 23. Sopra la cappa, dalla foto: a sinistra la serra nera con le piantine, davanti alla canna la scritta HOME, quattro tasti sul fronte, tubo d'acciaio verso il muro (posizioni stimate). Il tavolo è in vetro satinato, quasi opaco, con una fascia bianca al centro e i lati corti bombati.
 24. Accanto alla cappa le mattonelle arrivano tutte alla stessa altezza, 161 da terra: sul fianco del gradino e sulla parete di fondo fino allo spigolo (dalle foto), senza pezzi di muro scoperti.
+25. Portabottiglie sul piano sotto la finestra (foto di Filippo): tubo d'acciaio lungo circa 37 con quattro tacche tonde di traverso, una bottiglia nell'ultima con il collo verso la stanza.
+26. Sul leggio di ghisa verde c'è il libro di cucina di Fallout, con la copertina vera ricavata da tre foto (3d/materiali/cucina-libro.jpg), 20,6 x 26,2.
+27. Il distributore di crocchette è il GIOTOHUN da 3 litri (modello indicato da Filippo): serbatoio trasparente, pannello con schermo, ciotola davanti. Misure stimate dalla foto del prodotto e dalla capienza.
