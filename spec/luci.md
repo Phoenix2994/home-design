@@ -12,3 +12,4 @@
 10. Le due luci del soffitto del corridoio si accendono e spengono insieme.
 11. Le due Poldine (console del corridoio e carrellino) fanno luce dall'alto dell'interno del cappello.
 12. La TV si accende e si spegne toccandola; da accesa mostra sullo schermo l'immagine scelta da Filippo. Buio e Giorno non la toccano.
+13. Anche la TV della cucina si accende dalla sua scheda, con l'immagine di Rick e Morty mandata da Filippo.

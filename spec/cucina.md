@@ -27,3 +27,5 @@
 25. Portabottiglie sul piano sotto la finestra (foto di Filippo): tubo d'acciaio lungo circa 37 con quattro tacche tonde di traverso, una bottiglia nell'ultima con il collo verso la stanza.
 26. Sul leggio di ghisa verde c'è il libro di cucina di Fallout, con la copertina vera ricavata da tre foto (3d/materiali/cucina-libro.jpg), 20,6 x 26,2.
 27. Il distributore di crocchette è il GIOTOHUN da 3 litri (modello indicato da Filippo): serbatoio trasparente, pannello con schermo, ciotola davanti. Misure stimate dalla foto del prodotto e dalla capienza.
+28. Il fronte del frigo è la foto di Filippo raddrizzata, un'immagine per anta: le calamite sono tutte intere e lontane dai bordi. Fessura tra le ante a circa 60 da terra; maniglie in rilievo a destra.
+29. Piante appese nell'angolo della TV, posizione e altezze ricavate dalla foto (errore di qualche cm): felce a sinistra, a 66 dall'angolo e 32 dal muro della TV, cesto tra 237 e 252; filodendro variegato a destra, a 29 dal muro delle tele e 64 da quello della TV, cesto circa 6 più in alto. Cesti intrecciati, macramè bianco con la nappa.
