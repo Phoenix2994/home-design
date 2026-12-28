@@ -1518,6 +1518,24 @@ let soffittoCucina;
   // --- pensili: 150 a tre ante, alti 72, a 55 sopra il piano
   {const g=cosaK('pensili-cucina',6);blocco(g,353,384,173.5,323.5,145,217,cemento,0);for(let i=0;i<3;i++){const y=173.5+i*50;blocco(g,351,353,y+.2,y+49.8,145,217,cemento);blocco(g,350,351,y+14,y+36,147,148.6,nero,0)}}
   furniture.children.find(o=>o.userData.info==='pensili-cucina').position.y=dB/100;
+  // --- luci a barra (foto di Filippo): led neutro nell'angolo tra trave e soffitto, led caldo sotto i pensili contro i mattoncini. L'alone è un velo sfumato, così basta una luce vera per barra
+  {const velo=(k,g,w,h,col,forza,cima,lato)=>{const v=document.createElement('canvas');v.width=128;v.height=64;const c=v.getContext('2d'),d=c.createImageData(128,64);
+     for(let y=0;y<64;y++)for(let x=0;x<128;x++){const t=y/63,b=Math.min(1,Math.min(x,127-x)/127/lato),a=(cima*Math.exp(-t*9)+(1-cima)*Math.exp(-t*2.6))*(1-t)*b*b*(3-2*b)*255,i=(y*128+x)*4;d.data[i]=d.data[i+1]=d.data[i+2]=a;d.data[i+3]=255}
+     c.putImageData(d,0,0);const t=new THREE.CanvasTexture(v),m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,color:new THREE.Color(col).multiplyScalar(forza),blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,toneMapped:false}));
+     m.userData.schermo=true;m.userData.alone=true;m.visible=false;m.raycast=()=>{};m.renderOrder=2;g.add(m);laLampada(k).parti.push(m);return m};
+   const faro=(k,g,l,x,y,h)=>{l.position.set(...q(x,y,h));l.userData.sera=true;l.visible=false;g.add(l);laLampada(k).luci.push(l);return l};
+   // barra della trave: da 60 dal muro delle finestre fino alla colonna
+   {const k='barra-cucina',g=new THREE.Group();g.userData.info=k;scene.add(g);blocco(g,246,247.2,60,367,295.6,299.9,M('#e8e6e2',{emissive:'#cfc6ba',roughness:.6}),0);brilla(k,g.children[0]).userData.spento='#c4c4c2';
+    const da=g.children.length;blocco(g,247.2,250.6,60.6,366.4,296,299.7,M('#fffdf8',{emissive:'#fff6ea',emissiveIntensity:1.3,roughness:.4}),.012);brilla(k,g.children[da]).userData.spento='#c4c4c2';
+    const s=velo(k,g,3.6,1.1,'#fff0e0',.75,.45,.13);s.rotation.set(PI/2,0,PI);s.position.set(...q(301,214,299.8));
+    const t=velo(k,g,3.4,.6,'#fff0e0',.75,.4,.1);t.position.set(...q(246.15,205,270));
+    const f=faro(k,g,new THREE.SpotLight('#fff0e0',5.5,5.5,1.3,.6,1.2),262,214,264);f.target.position.set(...q(330,214,200));g.add(f.target);
+    soffittoCucina.updateMatrixWorld();soffittoCucina.attach(g)}
+   // barra sotto i pensili: si accende dalla scheda dei pensili
+   {const k='pensili-cucina',g=furniture.children.find(o=>o.userData.info===k);blocco(g,380.6,382.9,174,323,144.2,145,candido,0);
+    const da=g.children.length;blocco(g,380.8,382.7,174.4,322.6,143.1,144.2,M('#fffaf0',{emissive:'#ffe9c4',emissiveIntensity:1.3,roughness:.4}),0);brilla(k,g.children[da]);
+    const m=velo(k,g,1.62,.55,'#ffe2b8',.45,.6,.08);m.rotation.y=PI;m.position.set(...q(382.6,245,116.5));for(const o of g.children.slice(da-1))o.userData.diLuce=true;
+    faro(k,g,new THREE.PointLight('#ffdca8',.5,1.9,1.4),350,248,130)}}
   const barattolo=(g,x,y,h,col,alto,r=6)=>{cil(g,x,y,h,h+alto,r,r,vetro,14);if(col)cil(g,x,y,h+.3,h+alto*.55,r-.6,r-.6,M(col,{roughness:.9}),12);cil(g,x,y,h+alto,h+alto+2,r-1,r-1.6,vetro,14);Sf(g,.016,vetro,...q(x,y,h+alto+3.4))};
   // vasi di vetro torniti: profilo [raggio, altezza] in cm
   const tornito=(g,x,y,h,pro,m)=>mesh(g,new THREE.LatheGeometry(pro.map(([r,a])=>new THREE.Vector2(r/100,a/100)),20),m,...q(x,y,h));
@@ -2029,6 +2047,7 @@ const INFO={
   'porta-tenda':['Porta della dispensa',{'Larghezza':'73,5 cm con gli stipiti','Dove':'a 256 cm dall’angolo della porta d’ingresso','Davanti':'tenda nera'}],
   'muretto-cucina':['Muretto con piano di marmo',{'Marmo':'80 × 30 cm, spesso 3','Da terra':'110 cm','Muretto':'spesso 11,5 cm'}],
   'termosifone-cucina':['Termosifone in ghisa',{'Misure':'lungo 63 cm, alto circa 105','Dove':'a 5 cm dal muro della porta'}],
+  'barra-cucina':['Luce a barra',{'Tipo':'led','Lunghezza':'circa 3 m (dalla foto)','Dove':'tra la trave e il soffitto, dal lato dei fornelli'}],
   'lampada-cucina':['Lampadario',{'Forma':'sfera di fili di bronzo','Diametro':'48 cm','Da terra':'202 cm, 128 sopra il tavolo'}],
   'finestra-bagno':['Finestra del bagno',{'Misure':'81 × 145 cm con il telaio','Davanzale':'a 121 cm da terra'}],
   'porta-cucina':['Porta della cucina',{'Tipo':'a un’anta di vetro rigato'}],'porta-studio':['Porta dello studio',{'Larghezza':'93,5 cm con gli stipiti'}],'porta-bagno':['Porta del bagno',{'Larghezza':'84 cm con gli stipiti'}],
@@ -2072,7 +2091,7 @@ function apriScheda(k,o,seduta){if(o&&mobileDi(o)&&!localStorage.getItem('casa.p
   const [nome,righe]=INFO[k]||[k,s?{'Misure':`${Math.round(s.w*100)} × ${Math.round(s.d*100)} cm, alto ${Math.round(s.h*100)} cm`}:{}];
   $('infoNome').textContent=nome;const dl=$('infoRighe');dl.replaceChildren();
   for(const [a,b] of Object.entries(righe)){const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=a;d.textContent=b;dl.append(t,d)}
-  daSedere=seduta||null;$('infoSiedi').hidden=!daSedere;if(daSedere)$('infoSiedi').querySelector('span').textContent=POSTI[k]?.sdraiato?'Sdraiati':'Siediti';$('infoSposta').hidden=!mobile;$('infoRuota').hidden=!mobile||!!o.userData.parete;$('infoElimina').hidden=!s;$('infoNascondi').hidden=k.startsWith('imp-')||!!porte[k]||(!!lampade[k]&&k!=='lampadario'&&k!=='tv'&&k!=='tv-cucina');
+  daSedere=seduta||null;$('infoSiedi').hidden=!daSedere;if(daSedere)$('infoSiedi').querySelector('span').textContent=POSTI[k]?.sdraiato?'Sdraiati':'Siediti';$('infoSposta').hidden=!mobile;$('infoRuota').hidden=!mobile||!!o.userData.parete;$('infoElimina').hidden=!s;$('infoNascondi').hidden=k.startsWith('imp-')||!!porte[k]||(!!lampade[k]&&k!=='pensili-cucina'&&k!=='lampadario'&&k!=='tv'&&k!=='tv-cucina');
   $('infoLuce').hidden=!lampade[k];if(lampade[k])scriviLuce(k);
   $('infoPorta').hidden=!porte[k];if(porte[k])scriviPorta(k);
   scegli(mobile?o:null);scheda.hidden=false;foglio()}
@@ -2116,7 +2135,7 @@ for(const [sel,[nome,d]] of Object.entries(ICONE)){const b=document.querySelecto
 
 // Giorno o Sera: di sera resta solo la luce delle lampade, le finestre sono buie
 let diSera=false;
-function accendi(k,si){const q=lampade[k];si=si&&!q.tolta;q.accesa=si;for(const l of q.luci)l.visible=si;for(const o of q.parti)if(o.userData.schermo)o.visible=si;else o.material.emissive.copy(si?o.userData.acceso:new THREE.Color(0))}
+function accendi(k,si){const q=lampade[k];si=si&&!q.tolta;q.accesa=si;for(const l of q.luci)l.visible=si;for(const o of q.parti)if(o.userData.schermo)o.visible=si;else o.material.emissive.copy(si?o.userData.acceso:new THREE.Color(o.userData.spento||0).multiplyScalar(diSera?.3:1))}
 const ricordaLampade=()=>{try{localStorage.setItem('casa.lampade',JSON.stringify(Object.fromEntries(Object.entries(lampade).map(([k,q])=>[k,q.accesa]))))}catch{}};
 window.__lampade=lampade;
 function luce(sera){diSera=sera;

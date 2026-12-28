@@ -13,3 +13,6 @@
 11. Le due Poldine (console del corridoio e carrellino) fanno luce dall'alto dell'interno del cappello.
 12. La TV si accende e si spegne toccandola; da accesa mostra sullo schermo l'immagine scelta da Filippo. Buio e Giorno non la toccano.
 13. Anche la TV della cucina si accende dalla sua scheda, con l'immagine di Rick e Morty mandata da Filippo.
+14. Luce a barra della cucina (foto di Filippo): led neutro nell'angolo tra la trave e il soffitto, dal lato dei fornelli, da circa 60 dal muro delle finestre fino alla colonna (circa 3 m, ricavati dalla foto). Si accende toccandola.
+15. Luce sotto i pensili della cucina (foto di Filippo): led caldo contro i mattoncini, largo quanto i tre pensili. Si accende dalla scheda dei pensili. Tutte e due seguono anche Buio e Giorno.
+16. L'alone attorno alle barre è un velo sfumato che non riceve tocchi: una sola luce vera per barra.
