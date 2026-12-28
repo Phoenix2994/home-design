@@ -1795,7 +1795,7 @@ Object.assign(MATERIALI,{'studio-tastiera': 'data:image/jpeg;base64,/9j/4AAQSkZJ
 // Studio (spec/studio.md): x dalla parete sinistra di chi entra, y dalla parete della porta. Misure da cambiare qui
 let soffittoStudio;
 {const s0=scene.children.length,f0=furniture.children.length,{mesh,B,R,Cy,Sf,To,Tubo,Asta,Tornito,tela,candido,argento}=attrezzi,PI=Math.PI;
- const W=263,L=524,RN=13,MOBILETTO=false,DP=10,WP=93.5,LB=120,LBH=220,LBP=41,DL=170,DD=100,MV=46,SL=180,SP=80,SH=73,VUOTO=53,D0=L-1-SL-VUOTO-DL,F1=W-15.5,F0=F1-133,FB=90,FA=265,TR=260;
+ const W=263,L=524,RN=13,MOBILETTO=false,DP=10,WP=93.5,LB=120,LBH=220,LBP=41,DL=170,DD=100,MV=46,SL=180,SP=80,SH=73,VUOTO=53,D0=L-1-SL-VUOTO-DL,F1=W-15.5,F0=F1-133,FB=90,FA=265,TR=251,TS=10;
  const XS=CX+.02,ZS=z0+2.0275+WP/200+DP/100-W/100,P_=[[W,0],[0,0],[0,L],[W,L]].map(([x,y])=>[XS+y/100,ZS+x/100]);window.__studio=P_;
  // lati: 0 porta (t dalla parete destra), 1 divano (t dalla porta), 2 finestra (t da sinistra), 3 stampe (t dalla finestra)
  const su=(i,t,d=0)=>{const a=P_[i],b=P_[(i+1)%4],l=Math.hypot(b[0]-a[0],b[1]-a[1]),x=(b[0]-a[0])/l,z=(b[1]-a[1])/l;return {x:a[0]+x*t/100-z*d/100,z:a[1]+z*t/100+x*d/100,giro:Math.atan2(-z,x)}};
@@ -1814,7 +1814,7 @@ let soffittoStudio;
  w(0,0,H,0,(DP+3)/100);w(0,HP,H,(DP+3)/100,(DP+WP-3)/100);w(0,0,H,(DP+WP-3)/100);w(1,0,H);w(2,0,H,0,F0/100);for(let i=0;i<3;i++){const [a,b]=[nicchia[i],nicchia[i+1]];wall(a,b,0,FB/100,muro,1e-6,Math.hypot(b[0]-a[0],b[1]-a[1])-1e-6)}w(2,FA/100,H,F0/100,F1/100);w(2,0,H,F1/100);w(3,0,H);
  posaBattiscopa('studio',M('#ffffff',{map:superficie('bagno-pavimento'),roughness:.5}));
  // --- il muro sopra il divano sporge: in Panoramica sparisce con il soffitto
- {const q=su(1,L/2,6),t=box(L/100,H-TR/100,.12,muroDentro,q.x,(H+TR/100)/2,q.z);t.rotation.y=q.giro;t.name='trave-studio';t.castShadow=false;soffittoStudio.updateMatrixWorld();soffittoStudio.attach(t)}
+ {const q=su(1,L/2,TS/2),t=box(L/100,H-TR/100,TS/100,muroDentro,q.x,(H+TR/100)/2,q.z);t.rotation.y=q.giro;t.name='trave-studio';t.castShadow=false;soffittoStudio.updateMatrixWorld();soffittoStudio.attach(t)}
  // --- finestra a due ante con le tendine, tapparella a metà, cinghia
  {const g=new THREE.Group(),c=(F0+F1)/2,q=su(2,c),lw=(F1-F0)/100,h=(FA-FB)/100,y=(FA+FB)/200;g.position.set(q.x,0,q.z);g.rotation.y=q.giro;g.userData.info='finestra-studio';const da=scene.children.length;scene.add(g);dietroParete(scene,da,dietro(2));
   const fuori=M('#ffffff',{map:tela(64,256,(k)=>{const s=k.createLinearGradient(0,0,0,256);s.addColorStop(0,'#cfdfe9');s.addColorStop(1,'#eef1ec');k.fillStyle=s;k.fillRect(0,0,64,256);for(let i=0;i<13;i++){k.fillStyle='#b9b2a4';k.fillRect(0,i*9,64,9);k.fillStyle='#8f897d';k.fillRect(0,i*9+8,64,1.4);k.fillStyle='#e9f0f2';for(let x=4;x<64;x+=10)k.fillRect(x,i*9+7,4,1.6)}}),emissive:'#8f979b',roughness:1});fuori.emissiveMap=fuori.map;
@@ -1831,9 +1831,10 @@ let soffittoStudio;
  // --- quadri: immagini vere, ognuna scorre sul suo muro
  const quadro=(k,foto,i,t,h,a,b,cornice='#121212',sp=.022)=>{const g=cosa(k,i,t,0,true),f=new THREE.Mesh(new THREE.PlaneGeometry(a/100,b/100),new THREE.MeshBasicMaterial({map:superficie('studio-'+foto),color:'#e2e2e2'}));
   B(g,a/100,b/100,sp,M(cornice,{roughness:.5}),0,h/100,sp/2+.001);f.position.set(0,h/100,sp+.002);g.add(f);const lun=i%2?L:W;g.userData.name=k;const r=g.rotation.y;g.userData.parete={dir:[Math.cos(r),-Math.sin(r)],da:-(t-a/2-4)/100,a:(lun-t-a/2-4)/100};movable.push(g);return g};
- quadro('quadro-machu','machu-picchu',1,140,188,55,42,'#a4441c');quadro('quadro-etna','etna',1,175,136,30,42,'#c9cdd0',.008);quadro('quadro-mappamondo','mappa-mondo',1,236,184,82,59,'#0f0f10',.008);quadro('quadro-cuba','cuba',1,297,178,20,56,'#1a1a1a');
- quadro('quadro-balene','balene',1,342,172,50,70);quadro('attestato-1','attestato-anonimo',1,398,168,32,45);quadro('attestato-2','attestato-anonimo',1,440,184,32,45,'#3a2618');quadro('attestato-3','attestato-anonimo',1,482,168,32,45);
- quadro('quadro-viandante','viandante',2,54,168,60,80,'#d8d2c6',.025);
+ // misure di Filippo, contate dal muro della porta e dalla sporgenza (TR); delle lauree è stimata solo la grandezza
+ quadro('quadro-machu','machu-picchu',1,74.5+30,185+24.5,60,49,'#a4441c');quadro('quadro-etna','etna',1,109.5+15,185-8-20,30,40,'#c9cdd0',.008);quadro('quadro-mappamondo','mappa-mondo',1,149+40,TR-63-28.75,80,57.5,'#0f0f10',.008);quadro('quadro-cuba','cuba',1,238+8.5,TR-31-24,17,48,'#1a1a1a');
+ quadro('quadro-balene','balene',1,285+26,TR-33-36,52,72);quadro('attestato-1','attestato-anonimo',1,365+16,206.5-21.75,32,43.5);quadro('attestato-2','attestato-anonimo',1,411+16,230-21.75,32,43.5,'#3a2618');quadro('attestato-3','attestato-anonimo',1,457+16,221-21.75,32,43.5);
+ quadro('quadro-viandante','viandante',2,21.5+35,SH+72+44.75,70,89.5,'#d8d2c6',.025);
  quadro('stampa-vault-boy','fallout-vault-boy',3,182,145,30,39.5);quadro('stampa-zetani','fallout-zetani',3,219,186,30,39.5);quadro('stampa-nuka-cola','fallout-nuka-cola',3,256,145,30,39.5);quadro('stampa-grognak','fallout-grognak',3,293,186,30,39.5);quadro('stampa-blast-radius','fallout-blast-radius',3,330,145,30,39.5);quadro('stampa-cornice-bianca','cornice-bianca',3,376,165,35,43,'#ece9e4');
  // --- split Mitsubishi, il secondo della casa
  {const g=cosa('split-studio',0,W-LB/2-5,0,true),bi=M('#f3f1ea',{roughness:.4});mesh(g,new RoundedBoxGeometry(.798,.295,.232,3,.035),bi,0,2.4975,.117);B(g,.77,.004,.004,M('#c9c7c0'),0,2.47,.235);B(g,.70,.075,.004,M('#e6e4dd'),0,2.42,.235);B(g,.62,.012,.004,M('#2a2b2e'),0,2.375,.236);B(g,.09,.018,.004,M('#8d9096'),.28,2.51,.235)}
@@ -2055,7 +2056,7 @@ function crea(sp,id){const g=piece(sp.nome,sp.x??(STANZA==='terrazzino'?X1+5:STA
 function togliOggetto(o){for(const q of [...mossi])if(q.nodo.parent===o)riporta(q);furniture.remove(o);movable.splice(movable.indexOf(o),1)}
 const stato=()=>({fissi:[...fissoNascosto],colore:ci,tende:curtains.visible,piccoli:statoPiccoli(),mossi:statoMossi(),pezzi:movable.map(o=>({id:o.userData.id,x:+o.position.x.toFixed(3),y:+o.position.y.toFixed(3),z:+o.position.z.toFixed(3),r:+o.rotation.y.toFixed(4),n:!!o.userData.nascosto,spec:o.userData.spec,casa:[...o.userData.casa.toArray(),o.userData.giro].map(v=>+v.toFixed(4))}))});
 // Le misure della casa cambiano, le disposizioni salvate restano (spec/salvataggio.md 7). Posti di partenza delle versioni in cui non si salvava ancora `casa`
-const POSTI_VECCHI={"attestato-1#1":[[11.315,0,3.885,0]],"attestato-2#1":[[11.735,0,3.885,0]],"attestato-3#1":[[12.155,0,3.885,0]],"cestino-studio#1":[[12.295,0,4.125,0]],"distributore-gatto#1":[[9.18,0,0.172,0]],"divano-studio#1":[[9.385,0,4.395,0]],"leggio-cucina#1":[[9.05,0,2.301,0]],"libreria-studio#1":[[7.491,0,4.85,1.5708]],"pattumiera#1":[[13.04,0,1.73,0]],"quadro-balene#1":[[10.755,0,3.885,0]],"quadro-cuba#1":[[10.305,0,3.885,0]],"quadro-etna#1":[[9.085,0,3.885,0]],"quadro-machu#1":[[8.735,0,3.885,0]],"quadro-mappamondo#1":[[9.695,0,3.885,0]],"quadro-viandante#1":[[12.575,0,4.345,-1.5708]],"scopa#1":[[12.99,0,2.615,0]],"scrivania-studio#1":[[11.665,0,4.291,0]],"sedia#1":[[3.97,0,3.98,0]],"sedia#2":[[3.97,0,5.92,3.1416]],"sedia#3":[[3.3,0,4.95,1.5708]],"sedia#4":[[4.64,0,4.95,-1.5708]],"sedia-ufficio#1":[[11.675,0,5.105,3.1416]],"tanica#1":[[13.17,0,2.612,0]],"tavolino-terrazzo#1":[[13.54,0,0.42,0]]};
+const POSTI_VECCHI={"attestato-1#1":[[11.315,0,3.885,0],[11.315,0,3.905,0]],"attestato-2#1":[[11.735,0,3.885,0],[11.735,0,3.905,0]],"attestato-3#1":[[12.155,0,3.885,0],[12.155,0,3.905,0]],"cestino-studio#1":[[12.295,0,4.125,0]],"distributore-gatto#1":[[9.18,0,0.172,0]],"divano-studio#1":[[9.385,0,4.395,0]],"leggio-cucina#1":[[9.05,0,2.301,0]],"libreria-studio#1":[[7.491,0,4.85,1.5708]],"pattumiera#1":[[13.04,0,1.73,0]],"quadro-balene#1":[[10.755,0,3.885,0],[10.755,0,3.905,0]],"quadro-cuba#1":[[10.305,0,3.885,0],[10.305,0,3.905,0]],"quadro-etna#1":[[9.085,0,3.885,0],[9.085,0,3.905,0]],"quadro-machu#1":[[8.735,0,3.885,0],[8.735,0,3.905,0]],"quadro-mappamondo#1":[[9.695,0,3.885,0],[9.695,0,3.905,0]],"quadro-viandante#1":[[12.575,0,4.345,-1.5708],[12.575,0,4.445,-1.5708]],"scopa#1":[[12.99,0,2.615,0]],"scrivania-studio#1":[[11.665,0,4.291,0]],"sedia#1":[[3.97,0,3.98,0]],"sedia#2":[[3.97,0,5.92,3.1416]],"sedia#3":[[3.3,0,4.95,1.5708]],"sedia#4":[[4.64,0,4.95,-1.5708]],"sedia-ufficio#1":[[11.675,0,5.105,3.1416]],"tanica#1":[[13.17,0,2.612,0]],"tavolino-terrazzo#1":[[13.54,0,0.42,0]]};
 const colloca=(o,p)=>{const {casa,giro,parete:q}=o.userData,qui=[p.x,p.y||0,p.z,p.r],pari=c=>c.every((v,i)=>Math.abs(v-qui[i])<.003);
   if((p.casa?[p.casa]:POSTI_VECCHI[p.id]||[]).some(pari))return;   // non l'aveva spostato: sta al posto di partenza di oggi
   o.position.set(p.x,p.y||0,p.z);o.rotation.y=p.r;if(!q)return;
@@ -2236,16 +2237,16 @@ const INFO={
   'sedia-arancione':['Sedia in pelle arancione e nera',{'Gambe':'cromate'}],
   'finestra-studio':['Finestra dello studio',{'Misure':'133 × 175 cm con lo stipite','Davanzale':'a 90 cm da terra','Dove':'a 15,5 cm dal muro delle stampe'}],
   'termosifone-studio':['Termosifone',{'Misure':'circa 58 cm, alto 77 (stimate)','Dove':'sotto la finestra'}],
-  'quadro-machu':['Machu Picchu',{'Misure':'circa 55 × 42 cm (stimate)'}],
-  'quadro-etna':['Etna',{'Misure':'circa 30 × 42 cm (stimate)'}],
-  'quadro-mappamondo':['Mappa del mondo',{'Misure':'circa 82 × 59 cm (stimate)'}],
-  'quadro-cuba':['Cuba',{'Misure':'circa 20 × 56 cm (stimate)'}],
-  'quadro-balene':['Balene',{'Misure':'circa 50 × 70 cm (stimate)'}],
-  'quadro-viandante':['Viandante sul mare di nebbia',{'Autore':'Caspar David Friedrich (riproduzione)','Misure':'circa 60 × 80 cm (stimate)'}],
+  'quadro-machu':['Machu Picchu',{'Misure':'60 × 49 cm','Da terra':'185 cm'}],
+  'quadro-etna':['Etna',{'Misure':'30 × 40 cm','Da terra':'137 cm'}],
+  'quadro-mappamondo':['Mappa del mondo',{'Misure':'80 × 57,5 cm'}],
+  'quadro-cuba':['Cuba',{'Misure':'17 × 48 cm'}],
+  'quadro-balene':['Balene',{'Misure':'52 × 72 cm'}],
+  'quadro-viandante':['Viandante sul mare di nebbia',{'Autore':'Caspar David Friedrich (riproduzione)','Misure':'70 × 89,5 cm','Da terra':'145 cm'}],
   'stampa-cornice-bianca':['Stampa con cornice bianca',{'Misure':'circa 35 × 43 cm (stimate)'}],
-  'attestato-1':['Attestato',{'Misure':'circa 32 × 45 cm (stimata)','Dove':'sopra la scrivania'}],
-  'attestato-2':['Attestato',{'Misure':'circa 32 × 45 cm (stimata)','Dove':'sopra la scrivania'}],
-  'attestato-3':['Attestato',{'Misure':'circa 32 × 45 cm (stimata)','Dove':'sopra la scrivania'}],
+  'attestato-1':['Attestato',{'Misure':'32 × 43,5 cm','Dove':'sopra la scrivania'}],
+  'attestato-2':['Attestato',{'Misure':'32 × 43,5 cm','Dove':'sopra la scrivania'}],
+  'attestato-3':['Attestato',{'Misure':'32 × 43,5 cm','Dove':'sopra la scrivania'}],
   'stampa-vault-boy':['Fallout: Vault Boy',{'Misure':'circa 30 × 40 cm (stimate)'}],
   'stampa-zetani':['Fallout: Zetani',{'Misure':'circa 30 × 40 cm (stimate)'}],
   'stampa-nuka-cola':['Fallout: Nuka-Cola',{'Misure':'circa 30 × 40 cm (stimate)'}],
