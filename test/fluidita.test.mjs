@@ -19,7 +19,13 @@ const r=await pg.evaluate(()=>{const {renderer,scene,camera,THREE}=__t,P=__cucin
   Object.assign(nodi,{cucina:c,ingresso:[7.2,1.6,1.9],salotto:[2.6,1.6,2],corridoio:[6.5,1.6,5.5],corridoio2:[4,1.6,7],camera:[0,1.6,6.5],bagno:[9.2,1.6,7.4]});out.div=[];
   for(const aperte of [true,false]){for(const q of Object.values(__porte3d)){q.aperta=aperte;for(const [o,ch,ap] of q.ante)o.rotation.y=aperte?ap:ch}
     for(const [k,p] of Object.entries(nodi))for(let g=0;g<8;g++){const a=g*Math.PI/4;out.div.push([k,g,aperte,...diverso(p,[p[0]+Math.sin(a),1.45,p[2]+Math.cos(a)])])}}
+  // lo sfondo del cortile non entra in nessuna stanza, nemmeno con tutte le porte aperte e nemmeno se lo si disegna per forza
+  for(const q of Object.values(__porte3d)){q.aperta=true;for(const [o,ch,ap] of q.ante)o.rotation.y=ap}
+  const co=scene.getObjectByName('cortile');out.cortile=[];const partenze={...nodi,camera2:[1.7,1.65,6.9],camera3:[-1.5,1.6,5.5],salotto2:[.6,1.6,3],salotto3:[1.6,1.65,1.8],bagno2:[8,1.65,7.1],corridoio3:[X(),1.6,5]};function X(){return nodi.corridoio[0]}
+  for(const [k,p] of Object.entries(partenze))for(let g=0;g<8;g++){const a=g*Math.PI/4;co.visible=true;guarda(p,[p[0]+Math.sin(a),1.45,p[2]+Math.cos(a)]);const liv=co.children.map(m=>m.layers.mask);co.children.forEach(m=>m.layers.set(0));renderer.render(scene,camera);const x=px();co.visible=false;renderer.render(scene,camera);const y=px();let n=0;for(let i=0;i<x.length;i+=4)if(Math.abs(x[i]-y[i])+Math.abs(x[i+1]-y[i+1])>24)n++;co.visible=true;co.children.forEach((m,i)=>m.layers.mask=liv[i]);out.cortile.push([k,g*45,n/(x.length/4)])}
+  let r2=0;for(const v of co.children){v.updateWorldMatrix(true,false);const q=v.geometry.attributes.position,V=new THREE.Vector3();if(v.geometry.type!=='CylinderGeometry')continue;for(let i=0;i<q.count;i++){V.fromBufferAttribute(q,i).applyMatrix4(v.matrixWorld);if(V.x<P[1][0]&&V.z>-1&&V.z<10&&V.x>-4)r2++}}out.dentroCasa=r2;
   return out});
+for(const [k,g,d] of r.cortile)if(!/cucina|ingresso/.test(k)||(k==='ingresso'&&g===180))check(`8 ${k} dir ${g}°: niente cortile nella stanza`,d<.004,(d*100).toFixed(2)+'%');check('8 il cortile resta fuori dalla casa',r.dentroCasa===0,r.dentroCasa);
 check('6 dal terrazzino meno di 700 pezzi',r.terrazzo>50&&r.terrazzo<700,r.terrazzo);check('6 dal terrazzino il bagno non si vede',r.bagno===0,r.bagno);console.log('terrazzino',r.terrazzo);
 check('5 verso il forno meno di 400 pezzi',r.forno<400,r.forno);check('5 verso la porta meno di 500 pezzi',r.porta<500,r.porta);
 for(const [k,g,ap,d,n] of r.div)check(`1 ${k} dir ${g*45}° porte ${ap?'aperte':'chiuse'}: niente di visibile sparisce`,d<.007,`${(d*100).toFixed(2)}% (${n} nascosti)`);

@@ -7,3 +7,4 @@
 5. I pezzi fissi di uno stesso oggetto si disegnano uniti; tocco, spostamento e pezzi da togliere funzionano come prima e l'aspetto non cambia.
 6. In cucina, guardando verso il forno con la porta chiusa, i pezzi disegnati sono meno di 400 (all'inizio erano oltre 10.000), verso l'ingresso meno di 500, da nessun punto più di 1.000.
 7. Se il telefono resta sotto i 40 fotogrammi al secondo circa, la nitidezza scende a gradini, mai sotto 1,5 punti per pixel.
+8. Lo sfondo del cortile si vede solo dal terrazzino, o attraverso la finestra e la portafinestra della cucina: non passa mai dentro le stanze e non si vede dal portone.
