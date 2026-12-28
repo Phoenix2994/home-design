@@ -27,4 +27,10 @@ await pg.select('#disp','Disposizione 1').catch(()=>{});await pg.$eval('#disp',e
 check('5 Annulla torna all’ultima salvata',await (async()=>{await ruota();await click('#annulla');return (await tavolo()).giro===1.57})());
 await riapri();check('4 vale la scelta dall’elenco',(await tavolo()).giro===1.57,JSON.stringify(await tavolo()));
 await click('#togli');await riapri();check('4 cancellata: si apre l’originale',(await tavolo()).giro===0,JSON.stringify(await tavolo()));
+// 7: disposizione salvata con lo studio di prima, quando il muro del divano era 2 cm più in là
+{await conNome('Vecchia');const v=await pg.evaluate(()=>{const k='casa.salotto.salvate',d=JSON.parse(localStorage.getItem(k)),l=d.Vecchia.pezzi,di=n=>l.find(p=>p.id===n+'#1');for(const p of l)delete p.casa;
+  Object.assign(di('quadro-etna'),{x:9.085,z:3.885});Object.assign(di('quadro-mappamondo'),{x:9.9,z:3.885});Object.assign(di('scrivania-studio'),{x:9,z:5});localStorage.setItem(k,JSON.stringify(d));return true});
+ await riapri();const q=()=>pg.evaluate(()=>['quadro-etna','quadro-mappamondo','scrivania-studio'].map(n=>{const o=__t.movable.find(m=>m.userData.name===n);return [o.position.x,o.position.z,o.userData.casa.x,o.userData.casa.z].map(v=>+v.toFixed(3))}));
+ const [e,m,s]=await q();check('7 mai spostato: posto di oggi',e[0]===e[2]&&e[1]===e[3],JSON.stringify(e));check('7 spostato lungo il muro: resta lì, a filo',m[0]===9.9&&m[1]===m[3],JSON.stringify(m));check('7 mobile spostato resta dov’era',s[0]===9&&s[1]===5,JSON.stringify(s));
+ await pg.evaluate(()=>document.querySelector('#salva').click());await wait(300);await riapri();const d=await q();check('7 si risalva bene',JSON.stringify(d)===JSON.stringify([e,m,s]),JSON.stringify(d))}
 await done();

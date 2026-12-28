@@ -2052,11 +2052,17 @@ function crea(sp,id){const g=piece(sp.nome,sp.x??(STANZA==='terrazzino'?X1+5:STA
   const m=M(sp.colore,{roughness:.6}),w=sp.w/100,d=sp.d/100,h=sp.h/100,y=sp.y/100+h/2;
   if(sp.forma==='cyl'){const c=cyl(.5,.5,h,m,0,y,0,g,40);c.scale.set(w,1,d)}else box(w,h,d,m,0,y,0,g);return g}
 function togliOggetto(o){for(const q of [...mossi])if(q.nodo.parent===o)riporta(q);furniture.remove(o);movable.splice(movable.indexOf(o),1)}
-const stato=()=>({fissi:[...fissoNascosto],colore:ci,tende:curtains.visible,piccoli:statoPiccoli(),mossi:statoMossi(),pezzi:movable.map(o=>({id:o.userData.id,x:+o.position.x.toFixed(3),y:+o.position.y.toFixed(3),z:+o.position.z.toFixed(3),r:+o.rotation.y.toFixed(4),n:!!o.userData.nascosto,spec:o.userData.spec}))});
+const stato=()=>({fissi:[...fissoNascosto],colore:ci,tende:curtains.visible,piccoli:statoPiccoli(),mossi:statoMossi(),pezzi:movable.map(o=>({id:o.userData.id,x:+o.position.x.toFixed(3),y:+o.position.y.toFixed(3),z:+o.position.z.toFixed(3),r:+o.rotation.y.toFixed(4),n:!!o.userData.nascosto,spec:o.userData.spec,casa:[...o.userData.casa.toArray(),o.userData.giro].map(v=>+v.toFixed(4))}))});
+// Le misure della casa cambiano, le disposizioni salvate restano (spec/salvataggio.md 7). Posti di partenza delle versioni in cui non si salvava ancora `casa`
+const POSTI_VECCHI={"attestato-1#1":[[11.315,0,3.885,0]],"attestato-2#1":[[11.735,0,3.885,0]],"attestato-3#1":[[12.155,0,3.885,0]],"cestino-studio#1":[[12.295,0,4.125,0]],"distributore-gatto#1":[[9.18,0,0.172,0]],"divano-studio#1":[[9.385,0,4.395,0]],"leggio-cucina#1":[[9.05,0,2.301,0]],"libreria-studio#1":[[7.491,0,4.85,1.5708]],"pattumiera#1":[[13.04,0,1.73,0]],"quadro-balene#1":[[10.755,0,3.885,0]],"quadro-cuba#1":[[10.305,0,3.885,0]],"quadro-etna#1":[[9.085,0,3.885,0]],"quadro-machu#1":[[8.735,0,3.885,0]],"quadro-mappamondo#1":[[9.695,0,3.885,0]],"quadro-viandante#1":[[12.575,0,4.345,-1.5708]],"scopa#1":[[12.99,0,2.615,0]],"scrivania-studio#1":[[11.665,0,4.291,0]],"sedia#1":[[3.97,0,3.98,0]],"sedia#2":[[3.97,0,5.92,3.1416]],"sedia#3":[[3.3,0,4.95,1.5708]],"sedia#4":[[4.64,0,4.95,-1.5708]],"sedia-ufficio#1":[[11.675,0,5.105,3.1416]],"tanica#1":[[13.17,0,2.612,0]],"tavolino-terrazzo#1":[[13.54,0,0.42,0]]};
+const colloca=(o,p)=>{const {casa,giro,parete:q}=o.userData,qui=[p.x,p.y||0,p.z,p.r],pari=c=>c.every((v,i)=>Math.abs(v-qui[i])<.003);
+  if((p.casa?[p.casa]:POSTI_VECCHI[p.id]||[]).some(pari))return;   // non l'aveva spostato: sta al posto di partenza di oggi
+  o.position.set(p.x,p.y||0,p.z);o.rotation.y=p.r;if(!q)return;
+  const d=q.dir||(q.ax==='x'?[1,0]:[0,1]),t=(p.x-casa.x)*d[0]+(p.z-casa.z)*d[1];o.position.x=casa.x+d[0]*t;o.position.z=casa.z+d[1]*t;o.rotation.y=giro};   // ciò che è appeso resta sul suo muro
 function applica(s){rimettiMossi();for(const o of movable.filter(o=>o.userData.spec))togliOggetto(o);
   for(const o of movable){o.position.copy(o.userData.casa);o.rotation.y=o.userData.giro;mostrare(o,true)}
   for(const k of Object.keys(fissi))nascondiFisso(k,!!s?.fissi?.includes(k));
-  for(const p of s?.pezzi||[]){const o=p.spec?crea(p.spec,p.id):movable.find(m=>m.userData.id===p.id);if(!o)continue;o.position.set(p.x,p.y||0,p.z);o.rotation.y=p.r;mostrare(o,!p.n)}
+  for(const p of s?.pezzi||[]){const o=p.spec?crea(p.spec,p.id):movable.find(m=>m.userData.id===p.id);if(!o)continue;if(p.spec){o.position.set(p.x,p.y||0,p.z);o.rotation.y=p.r}else colloca(o,p);mostrare(o,!p.n)}
   applicaMossi(s?.mossi);applicaPiccoli(s?.piccoli);setColore(s?.colore||0);curtains.visible=s?.tende??true;$('tende').classList.toggle('on',curtains.visible);scegli(null)}
 // le modifiche restano solo con "Salva": alla riapertura torna l'ultima disposizione salvata o scelta
 const sospeso=si=>{window.daSalvare=si;$('nonsalvato').hidden=!si};
