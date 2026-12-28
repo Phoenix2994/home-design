@@ -16,3 +16,4 @@
 14. Luce a barra della cucina (foto di Filippo): led neutro nell'angolo tra la trave e il soffitto, dal lato dei fornelli, da circa 60 dal muro delle finestre fino alla colonna (circa 3 m, ricavati dalla foto). Si accende toccandola.
 15. Luce sotto i pensili della cucina (foto di Filippo): led caldo contro i mattoncini, largo quanto i tre pensili. Si accende dalla scheda dei pensili. Tutte e due seguono anche Buio e Giorno.
 16. L'alone attorno alle barre è un velo sfumato che non riceve tocchi: una sola luce vera per barra.
+17. Studio: la luce da terra con il collo flessibile (`lampada-studio`) si accende e si spegne come le altre.

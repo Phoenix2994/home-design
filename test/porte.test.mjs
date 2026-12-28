@@ -4,7 +4,7 @@ const {pg,check,view,done}=await apri();
 const q=()=>pg.evaluate(()=>Object.fromEntries(Object.entries(__porte3d).map(([k,v])=>[k,[v.aperta,v.vani.some(o=>o.visible),v.ante.map(([o])=>+o.rotation.y.toFixed(2))]])));
 const prima=await q();
 check('2 nove porte',Object.keys(prima).length===9,Object.keys(prima).join());
-for(const k in prima)check('2 di partenza '+k,prima[k][0]===!['portone','porta-studio','porta-sgabuzzino'].includes(k));
+for(const k in prima)check('2 di partenza '+k,prima[k][0]===!['portone','porta-sgabuzzino'].includes(k));
 const dentro=(x,z)=>pg.evaluate((x,z)=>__inside(x,z),x,z);
 // tocco vero sul portone
 await view('dentro');
@@ -24,7 +24,7 @@ await premi('porta-salotto');await premi('porta-vetri');check('4 salotto riapert
 await pg.reload();await pg.waitForFunction('window.__t',{timeout:60000});await wait(1500);
 check('5 tornano come prima',JSON.stringify(await q())===JSON.stringify(prima));
 // i lati delle maniglie si misurano a porte chiuse
-await pg.evaluate(()=>{for(const k of ['porta-camera','porta-bagno','porta-cucina','portafinestra-cucina'])__porte3d[k].aperta=false});await wait(1800);
+await pg.evaluate(()=>{for(const k of ['porta-camera','porta-bagno','porta-studio','porta-cucina','portafinestra-cucina'])__porte3d[k].aperta=false});await wait(1800);
 const m=await pg.evaluate(()=>{const o={n:0,colori:new Set(),vetro:0,porte:new Set()};__t.scene.traverse(q=>{if(q.userData.maniglia){o.n++;o.colori.add(q.material.color.getHexString());for(let p=q;p;p=p.parent)if(__porte3d[p.userData.info]){o.porte.add(p.userData.info);break}}if(q.userData.vetro)for(let p=q;p;p=p.parent)if(p.userData.info==='porta-cucina')o.vetro++});return {n:o.n,colori:[...o.colori],vetro:o.vetro,porte:o.porte.size}});
 check('6 maniglie argento su sette porte',m.porte===7&&m.colori.join()==='ffffff'&&m.n===7,JSON.stringify(m));{const f=await pg.evaluate(()=>{const o=new Set();__t.scene.traverse(q=>{if(q.userData.maniglia)o.add(q.material.map?.userData.materiale+'/'+q.geometry.attributes.position.count)});return [...o].join()});check('6 maniglie piatte, dalla foto',f==='casa-maniglia/12',f)}
 check('6 cucina a vetro',m.vetro===1,JSON.stringify(m));
@@ -41,5 +41,5 @@ check('9 cucina a sinistra',r.k<-.15,r.k);check('9 salotto solo anta destra',(r.
 {const r=await pg.evaluate(()=>{const {THREE,scene}=__t,R=new THREE.Raycaster(),out=[];R.camera=__t.camera;R.layers.enable(1);const Z=__porte.cucina,g=[];scene.traverse(q=>{if(q.isMesh&&q.name==='soglia')g.push(new THREE.Box3().setFromObject(q))});
   const vecchi=[];scene.traverse(q=>{if(q.name==='soglia'){vecchi.push([q,q.raycast]);q.raycast=THREE.Mesh.prototype.raycast}});
   for(const b of g){const z=(b.min.z+b.max.z)/2;for(let x=b.min.x-.15;x<b.max.x+.15;x+=.004){R.set(new THREE.Vector3(x,.3,z),new THREE.Vector3(0,-1,0));R.far=.4;if(!R.intersectObjects(scene.children,true).length)out.push([+x.toFixed(3),+z.toFixed(2)])}}
-  for(const [q,f] of vecchi)q.raycast=f;return [g.length,out]});check('13 pavimento continuo sulle soglie',r[0]===3&&!r[1].length,JSON.stringify([r[0],r[1].slice(0,5),r[1].length]))}
+  for(const [q,f] of vecchi)q.raycast=f;return [g.length,out]});check('13 pavimento continuo sulle soglie',r[0]===4&&!r[1].length,JSON.stringify([r[0],r[1].slice(0,5),r[1].length]))}
 await done();

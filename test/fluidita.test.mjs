@@ -16,7 +16,7 @@ const r=await pg.evaluate(()=>{const {renderer,scene,camera,THREE}=__t,P=__cucin
   // specchi e pezzi da molti punti della cucina
   let riflessi=0;scene.traverse(m=>{if(m.isReflector){const f=m.onBeforeRender;m.onBeforeRender=(...a)=>{riflessi++;f(...a)}}});out.max=[0];out.riflessi=[];
   for(const u of [60,200,280])for(const w of [90,190,280])for(let g=0;g<16;g++){const a=g*Math.PI/8,x=P[0][0]+(388-w)/100,z=P[0][1]+u/100;riflessi=0;const n=guarda([x,1.6,z],[x+Math.sin(a),1.45,z+Math.cos(a)]);if(n>out.max[0])out.max=[n,u,w,g*22.5];if(riflessi)out.riflessi.push([u,w,g*22.5])}
-  Object.assign(nodi,{cucina:c,ingresso:[7.2,1.6,1.9],salotto:[2.6,1.6,2],corridoio:[6.5,1.6,5.5],corridoio2:[4,1.6,7],camera:[0,1.6,6.5],bagno:[9.2,1.6,7.4]});out.div=[];
+  Object.assign(nodi,{cucina:c,ingresso:[7.2,1.6,1.9],salotto:[2.6,1.6,2],corridoio:[6.5,1.6,5.5],corridoio2:[4,1.6,7],camera:[0,1.6,6.5],bagno:[9.2,1.6,7.4],studio:[(__studio[1][0]+__studio[2][0])/2,1.6,__studio[1][1]+1.7]});out.div=[];
   for(const aperte of [true,false]){for(const q of Object.values(__porte3d)){q.aperta=aperte;for(const [o,ch,ap] of q.ante)o.rotation.y=aperte?ap:ch}
     for(const [k,p] of Object.entries(nodi))for(let g=0;g<8;g++){const a=g*Math.PI/4;out.div.push([k,g,aperte,...diverso(p,[p[0]+Math.sin(a),1.45,p[2]+Math.cos(a)])])}}
   // lo sfondo del cortile non entra in nessuna stanza, nemmeno con tutte le porte aperte e nemmeno se lo si disegna per forza

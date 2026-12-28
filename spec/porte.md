@@ -1,7 +1,7 @@
 # Porte
 
 1. Toccando una porta si apre la sua scheda con il pulsante Apri o Chiudi; l'anta gira sul cardine.
-2. Tutte le porte partono aperte, compresa la portafinestra del terrazzino, e si possono chiudere. Partono chiuse solo il portone e le porte di studio e sgabuzzino, finché quelle stanze non sono disegnate.
+2. Tutte le porte partono aperte, compresa la portafinestra del terrazzino, e si possono chiudere. Partono chiuse solo il portone e la porta dello sgabuzzino, finché quella stanza non è disegnata.
 3. Dietro le porte delle stanze non ancora disegnate, a porta aperta si vede buio e non si entra.
 4. Una porta chiusa del salotto o del corridoio non si attraversa.
 5. Alla riapertura dell'app le porte tornano come al punto 2.
