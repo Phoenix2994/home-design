@@ -2296,11 +2296,17 @@ $('sera').parentElement.hidden=!LUCI_NUOVE;
 try{luce(localStorage.getItem('casa.luce')==='sera')}catch{luce(false)}
 try{for(const [k,si] of Object.entries(JSON.parse(localStorage.getItem('casa.lampade'))||{}))if(lampade[k])accendi(k,si)}catch{}
 
+// spec/porte.md 13: soglia a terra dove si incontrano due pavimenti, così a porta aperta non resta una fessura
+for(const [a,b,x0,x1,za,zb] of [['cucina','ingresso',X1-.03,X1+.05,PORTE.cucina[0]+.03,PORTE.cucina[1]-.03],['camera','corridoio',2.2,2.32,6.45,7.34],['bagno','corridoio',CX-.03,CX+.05,z0+2.81,z0+3.59]]){
+  const o=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,zb-za),M('#a8967f',{roughness:.6}));o.rotation.x=-Math.PI/2;o.position.set((x0+x1)/2,.004,(za+zb)/2);o.receiveShadow=true;o.name='soglia';o.raycast=()=>{};o.userData.stanza=a;o.userData.stanze=[a,b];scene.add(o)}
 // ogni stanza ha la sua Panoramica: lì l'altra non si vede
 const altra=[...scene.children.filter(o=>o!==furniture&&o!==ombreSoffitto&&!o.isLight&&!o.target&&!(o.userData.porta&&o.userData.porta===STANZA)),...furniture.children].filter(o=>{const b=new THREE.Box3().setFromObject(o);if(b.isEmpty())return false;const c=b.getCenter(new THREE.Vector3());
   return (o.userData.stanza||(/^imp-cor/.test(o.userData.info)?'corridoio':c.x>5.76?'ingresso':'salotto'))!==STANZA});
 function separa(){for(const o of altra){if(view==='alto'){o.userData.era??=o.visible;o.visible=false}else if(o.userData.era!==undefined){o.visible=o.userData.era;delete o.userData.era}}}
 if(STANZA!=='salotto'){document.title=({ingresso:'Ingresso',corridoio:'Corridoio',camera:'Camera da letto',bagno:'Bagno',cucina:'Cucina',terrazzino:'Terrazzino'})[STANZA]+' in 3D';$('siedi').hidden=!['camera','cucina'].includes(STANZA);for(const id of ['colore','tende'])$(id).closest('.voce').hidden=true}
+// spec/porte.md 2: si parte con le porte aperte, tranne il portone e quelle delle stanze che ancora non ci sono
+const PORTE_CHIUSE=['portone','porta-studio','porta-sgabuzzino'];
+for(const [k,q] of Object.entries(porte)){q.aperta=!PORTE_CHIUSE.includes(k);for(const [o,c,a] of q.ante)o.rotation.y=q.aperta?a:c}
 // spec/fluidita.md: camminando si disegna solo ciò che si può vedere dalla stanza in cui si è
 const passaggi=[['cucina','terrazzino','portafinestra-cucina',true,X1+3.9,X1+4.2,ZA+.2,ZA+3.44,2.75],['salotto','ingresso','porta-salotto',true,X0-.14,X0+.01,PORTE.salotto[0],PORTE.salotto[1]],['ingresso','cucina','porta-cucina',true,X1,X1+.02,PORTE.cucina[0],PORTE.cucina[1]],
   ['ingresso','corridoio','porta-vetri',true,PORTE.corridoio[0],PORTE.corridoio[1],ZD,z0+.03],['corridoio','camera','porta-camera',false,2.2,2.3,6.42,7.37],['corridoio','bagno','porta-bagno',false,CX,CX+.02,z0+2.78,z0+3.62]]

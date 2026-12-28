@@ -6,7 +6,7 @@ const P=await pg.evaluate(()=>__bagno),lato=i=>{const a=P[i],b=P[(i+1)%P.length]
 [93,521,10,13,81,65.5,31,220,67,166,67,32,196].forEach((cm,i)=>check('1 lato '+i+' = '+cm,Math.abs(lato(i)-cm)<=2.1,lato(i).toFixed(1)));
 const dentro=(x,z)=>pg.evaluate((x,z)=>__inside(x,z),x,z);
 const passaggio=()=>pg.evaluate(()=>{const [L,A]=__bagno,z=(L[1]+A[1])/2;return [-.6,-.3,-.1,0,.1,.3,.8].every(d=>__inside(L[0]+d,z))});
-check('2 porta chiusa: non si passa',!await passaggio());
+await pg.evaluate(()=>{__porte3d['porta-bagno'].aperta=false});check('2 porta chiusa: non si passa',!await passaggio());
 await pg.evaluate(()=>{__porte3d['porta-bagno'].aperta=true});check('2 porta aperta: si passa',await passaggio());await pg.evaluate(()=>{__porte3d['porta-bagno'].aperta=false});
 const m=(...i)=>i.map(i=>P[i]).reduce((a,p)=>[a[0]+p[0]/i.length,a[1]+p[1]/i.length],[0,0]);
 check('2 si entra nella doccia',await dentro(...m(8,9,10,11)));check('2 non si attraversa il muretto',!await dentro(P[12][0]-.5,P[12][1]+.3));

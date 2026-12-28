@@ -26,7 +26,7 @@ check('2-4 materiali dalle foto',['terrazzo-pavimento','terrazzo-marmo','terrazz
 check('7 si spostano',['tavolino-terrazzo','pattumiera','scopa','tanica'].every(k=>r.mob.includes(k)));check('7 piante e oggetti piccoli',r.pezzi.length===10,r.pezzi.join());check('triangoli',r.tri>3000&&r.tri<60000,r.tri);
 const d=(x,t)=>pg.evaluate((x,t)=>{const P=__cucina;return __inside(P[1][0]+(27+t)/100,P[1][1]+x/100)},x,t);
 check('8 si cammina',await d(60,60)&&await d(300,107)&&await d(170,70)&&await d(-5,50));check('8 non si attraversano',!await d(226,40)&&!await d(300,30)&&!await d(372,70));check('8 non si esce dalla ringhiera',!await d(100,123)&&!await d(395,60)&&!await d(-25,50));
-check('8 portafinestra chiusa: non si passa',!await d(90,-20));
+await pg.evaluate(()=>{__porte3d['portafinestra-cucina'].aperta=false});check('8 portafinestra chiusa: non si passa',!await d(90,-20));
 await pg.evaluate(()=>{__porte3d['portafinestra-cucina'].aperta=true});await wait(1200);check('8 aperta: si passa',await d(90,-20)&&await d(90,-34)&&await d(90,8));
 check('8 l’anta gira con la tenda',await pg.evaluate(()=>__porte3d['portafinestra-cucina'].ante.length===2&&__porte3d['portafinestra-cucina'].ante.every(([a])=>{let t=0;a.traverse(q=>{if(q.userData.info==='tenda-cucina')t++});return t===2&&Math.abs(a.rotation.y)>1.4})));
 check('6 niente telo verde, cartone, scarpe',await pg.evaluate(()=>{let n=0;__t.scene.traverse(q=>{if(/telo-verde|cartone|scarp/.test(q.userData.info||''))n++});return n===0}));

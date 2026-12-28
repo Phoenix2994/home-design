@@ -2,11 +2,12 @@
 import {apri,wait} from './comune.mjs';
 const {pg,check,view,done}=await apri();
 await pg.evaluate(()=>location.hash='#cucina');await pg.reload();await pg.waitForFunction('window.__t',{timeout:60000});await wait(1500);
+await pg.evaluate(()=>{__porte3d['portafinestra-cucina'].aperta=false});await wait(1500);
 const P=await pg.evaluate(()=>__cucina),lato=i=>{const a=P[i],b=P[(i+1)%P.length];return Math.hypot(b[0]-a[0],b[1]-a[1])*100};
 [388,259,16,85,87,40,253,18,63,109,20,21,20,236].forEach((cm,i)=>check('1 lato '+i+' = '+cm,Math.abs(lato(i)-cm)<=1.1,lato(i).toFixed(1)));
 check('2 stipite a 19 dalla colonna',await pg.evaluate(()=>Math.abs(__cucina[13][1]-__porte.cucina[1]-.19)<.006));
 const passa=()=>pg.evaluate(()=>{const z=(__porte.cucina[0]+__porte.cucina[1])/2,x=__cucina[0][0];return [-.4,-.2,-.1,0,.1,.2,.4,.8].every(d=>__inside(x+d,z))});
-check('2 porta chiusa: non si passa',!await passa());
+await pg.evaluate(()=>{__porte3d['porta-cucina'].aperta=false});check('2 porta chiusa: non si passa',!await passa());
 await pg.evaluate(()=>{__porte3d['porta-cucina'].aperta=true});check('2 porta aperta: si passa',await passa());await pg.evaluate(()=>{__porte3d['porta-cucina'].aperta=false});
 const b=k=>pg.evaluate(k=>{const {THREE,scene}=__t;scene.updateMatrixWorld();let g=scene.getObjectByName(k);if(!g)scene.traverse(o=>{if(!g&&o.userData.info===k)g=o});const via=[];g.traverse(o=>{if(o.userData.diLuce)via.push([o,o.parent])});for(const [o] of via)o.removeFromParent();const q=new THREE.Box3().setFromObject(g);for(const [o,p] of via)p.add(o);return [q.min,q.max].map(v=>v.toArray().map(n=>n*100))},k);
 const x0=P[0][0]*100,vicino=(a,b,t=.6)=>Math.abs(a-b)<=t;
