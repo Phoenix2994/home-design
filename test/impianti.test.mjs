@@ -10,10 +10,10 @@ const attese={'imp-divano':['presa','x',2.735,2.855,.29,1,0],'imp-lunga':['inter
  'imp-bottiglia':['interruttore','z',3.88,4,1,0,2.24],'imp-specchio':['presa','x',2.41,2.53,.29,1,6.22],
  'imp-pranzo':['presa','z',4.12,4.24,.29,0,5.715],'imp-tapparelle':['interruttore','x',.33,.45,1,1,3.64],
  'imp-tv-prese':['presa','x',.33,.45,.39,1,3.64],'imp-tv-dati':['presa','x',.49,.61,.39,1,3.64],'imp-finestra':['presa','x',.35,.47,.29,1,.14]};
-check('sono nove nel salotto',Object.keys(placche).filter(k=>!/^imp-(ing|cor|cam|bag|cuc|ter)/.test(k)).length===9,Object.keys(placche).join());
+check('sono nove nel salotto',Object.keys(placche).filter(k=>!/^imp-(ing|cor|cam|bag|cuc|ter|stu)/.test(k)).length===9,Object.keys(placche).join());
 for(const [k,[tipo,asse,da,a,h,i,muro]] of Object.entries(attese)){const p=placche[k];
   check(k,!!p&&p.tipo===tipo&&vicino(p[asse][0],da)&&vicino(p[asse][1],a)&&vicino(p.y[0],h)&&vicino(p.y[1],h+.08)&&Math.abs(p.c[i]-muro)<.03,JSON.stringify(p))}
-const accesi=()=>pg.evaluate(()=>{const n={presa:0,interruttore:0};__t.scene.traverse(o=>{if(o.isSprite&&o.visible&&o.userData.segna&&!/^imp-(cam|bag|cuc|ter)/.test(o.parent.userData.info))n[o.userData.segna]++});return n.presa+','+n.interruttore});
+const accesi=()=>pg.evaluate(()=>{const n={presa:0,interruttore:0};__t.scene.traverse(o=>{if(o.isSprite&&o.visible&&o.userData.segna&&!/^imp-(cam|bag|cuc|ter|stu)/.test(o.parent.userData.info))n[o.userData.segna]++});return n.presa+','+n.interruttore});
 const tasto=async s=>{if(await pg.$(s)){await pg.click(s);await wait(500)}};
 await view('dentro');check('7 spenti',(await accesi())==='0,0');
 await tasto('#vediPrese');check('7 prese accese',(await accesi())==='9,0',await accesi());
