@@ -1005,7 +1005,8 @@ const pareteTeal=M('#628595',{emissive:'#0c171c',roughness:.95});let soffittoCam
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();
   const o=new THREE.Mesh(g,faggio);o.receiveShadow=true;o.userData.battiscopa='camera';scene.add(o)}
  // armadio a muro bianco e oro: 220 x 62 fino al soffitto, fianco curvo verso la porta, 4 ante sotto e 4 sopra
- {const g=cosa('armadio-camera',9,0,0),f=new THREE.Shape();f.moveTo(0,0);f.lineTo(2.2,0);
+ {const g=cosa('armadio-camera',9,0,0),f=new THREE.Shape(),DM=.027;f.moveTo(0,DM);f.lineTo(2.2,DM);   // il retro si ferma a filo del muro del salotto, che entra di 2,5 nella camera
+  {const p=mesh(g,new THREE.PlaneGeometry(DM,H-.004),bianco,2.2,H/2,DM/2);p.rotation.y=Math.PI/2}
   // l'angolo verso la porta rientra a quarto di cerchio, con 32 cannette verticali e un dentino ai due capi
   const cx=2.2,cz=.62,ra=.26,nc=32,rc=ra*Math.PI/4/nc;f.lineTo(2.2,cz-ra);
   for(let k=0;k<nc;k++){const t=(k+.5)/nc*Math.PI/2,x=cx-Math.sin(t)*ra,z=cz-Math.cos(t)*ra,ux=(cx-x)/ra,uz=(cz-z)/ra;for(let j=0;j<=4;j++){const b=Math.PI*j/4,l=Math.cos(b)*rc,e=Math.sin(b)*rc;f.lineTo(x+uz*l+ux*e,z-ux*l+uz*e)}}
@@ -1024,7 +1025,7 @@ const pareteTeal=M('#628595',{emissive:'#0c171c',roughness:.95});let soffittoCam
   B(g,1.94,.07,.012,bianco,.97,.045,.626);
   // zoccolo modanato che segue la curva e il fianco, in basso e in alto
   const zoc=(al,h,y)=>{const q=new THREE.Shape();q.absarc(cx,cz,ra+.004,Math.PI,Math.PI*1.5,false);q.lineTo(cx+.012,cz-ra-.004);q.lineTo(cx+.012,cz-ra+.008);q.lineTo(cx,cz-ra+al);q.absarc(cx,cz,ra-al,Math.PI*1.5,Math.PI,true);q.lineTo(cx-ra-.004,cz+.012);q.closePath();
-    const e=new THREE.ExtrudeGeometry(q,{depth:h,bevelEnabled:false,curveSegments:14});e.rotateX(Math.PI/2);mesh(g,e,bianco,0,y,0);B(g,.012,h,cz-ra,bianco,cx+.006,y-h/2,(cz-ra)/2)};
+    const e=new THREE.ExtrudeGeometry(q,{depth:h,bevelEnabled:false,curveSegments:14});e.rotateX(Math.PI/2);mesh(g,e,bianco,0,y,0);B(g,.012,h,cz-ra-DM,bianco,cx+.006,y-h/2,(cz-ra+DM)/2)};
   zoc(.02,.07,.08);zoc(.014,.018,.098);zoc(.02,.06,H-.005)}
  // finestre: tre a due ante (17-357 cm), telaio da 87 a 263, sopra il cassonetto, maniglie scure, tenda bianca velata
  {const g=new THREE.Group();g.userData.info='finestre-camera';scene.add(g);const q=su(0,0,0);g.position.set(q.x,0,q.z);g.rotation.y=q.giro;
@@ -2031,7 +2032,7 @@ function inside(x,z){
    for(const [k,dove] of [['porta-salotto',sb],['porta-vetri',vt]])if(!porte[k].aperta&&dove(x,z)&&!dove(eye.x,eye.z))return false}
     if(x>X0+.12&&x<CX-.12&&z>=ZD+.3&&z<z1-.12)return true;if(x>XN+.12&&x<=X0+.12&&z>zr+.12&&z<z1-.12&&!(x>X0-.56&&z>z1-.3))return true;
   if(x>PORTE.corridoio[0]+.12&&x<PORTE.corridoio[1]-.12&&z>ZD-.2&&z<=ZD+.3)return true;if(x>5.5&&x<6.05&&z>1.48&&z<2.55)return true;if(x>X0+.12&&x<X1-.12&&z>ZA+.12&&z<ZD-.12)return true;let c=false;const p=[...ORDER].map(k=>P[k]);p.forEach((a,i)=>{const b=p[(i+1)%p.length];if((a[1]>z)!==(b[1]>z)&&x<a[0]+(z-a[1])*(b[0]-a[0])/(b[1]-a[1]))c=!c});return c;}
-window.__inside=inside;
+window.__inside=inside;window.__guarda=(x,z,a,b)=>{eye.x=x;eye.z=z;yaw=a;pitch=b};
 const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=1);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;if(tutta)setView('casa');camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 
@@ -2066,9 +2067,12 @@ Object.assign(MATERIALI,{'appendere-buddha':'data:image/jpeg;base64,/9j/4AAQSkZJ
 const DA_APPENDERE={guerrieri:{nome:'Tre guerrieri',w:33.5,h:72},'mario-tigre':{nome:'Mario e la tigre',w:30,h:30,foglio:true},buddha:{nome:'Buddha',w:60,h:80,foglio:true}};
 let appendo=null;const quadroAppeso=k=>movable.find(o=>o.userData.spec?.quadro===k);
 // il muro in un punto: superficie verticale della casa, non un mobile, una porta o una finestra
-function muroSotto(){for(const h of ray.intersectObjects(scene.children,true)){const m=h.object;if(!m.isMesh||!visto(m)||m.material.visible===false||!h.face)continue;
-  for(let o=m;o;o=o.parent)if(o===furniture||o.userData.info||o.userData.porta)return null;
-  const n=h.face.normal.clone().transformDirection(m.matrixWorld);if(Math.abs(n.y)>.05||m.material.transparent||!['PlaneGeometry','BoxGeometry'].includes(m.geometry.type))return null;
+// un mobile della stanza accanto può spuntare di poco dal muro (l'armadio della camera nel salotto): da questa parte non c'è e non si vede
+function diLa(h,soloSpento){for(let o=h.object;o;o=o.parent){const v=diMobili.get(o)||vagliati.find(v=>v.o===o);if(!v)continue;if(v.via)return true;if(v.muro||soloSpento)return false;misuraVaglio(v);const n=ray.ray.direction,k=stanzaDi(h.point.x-n.x*.06,h.point.z-n.z*.06);return !!k&&!!v.stanza&&!v.stanze.has(k)}return false}
+let perche='';
+function muroSotto(){perche='Qui non c’è una parete: tocca un muro.';for(const h of ray.intersectObjects(scene.children,true)){const m=h.object;if(!m.isMesh||!visto(m)||m.material.visible===false||!h.face||diLa(h))continue;
+  for(let o=m;o;o=o.parent){const k=o.userData.info||(typeof o.userData.porta==='string'?o.userData.porta:'')||(movable.includes(o)?o.userData.name:'');if(k&&INFO[k]){perche=`Qui c’è già “${INFO[k][0]}”: tocca un punto vuoto della parete.`;return null}if(o===furniture||k||o.userData.porta){perche='Qui non c’è un muro libero: tocca un punto vuoto della parete.';return null}}
+  const n=h.face.normal.clone().transformDirection(m.matrixWorld);if(Math.abs(n.y)>.05){perche=n.y<0?'Questo è il soffitto: abbassa lo sguardo e tocca una parete.':'Questo è il pavimento: tocca una parete.';return null}if(m.material.transparent){perche='Qui c’è una tenda o una finestra: tocca una parete.';return null}if(!['PlaneGeometry','BoxGeometry'].includes(m.geometry.type))return null;
   n.y=0;n.normalize();const dir=[n.z,-n.x],p=m.geometry.attributes.position,v=new THREE.Vector3(),q={n,dir,p:h.point,da:Infinity,a:-Infinity,giu:Infinity,su:-Infinity};
   for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld);const t=(v.x-h.point.x)*dir[0]+(v.z-h.point.z)*dir[1];q.da=Math.min(q.da,t);q.a=Math.max(q.a,t);q.giu=Math.min(q.giu,v.y);q.su=Math.max(q.su,v.y)}return q}return null}
 function creaQuadro(sp,id){const Q=DA_APPENDERE[sp.quadro];if(!Q)return null;const w=Q.w/100,h=Q.h/100,n=new THREE.Vector3(Math.sin(sp.giro),0,Math.cos(sp.giro)),g=piece('quadro-'+sp.quadro,sp.x,sp.z,sp.giro);
@@ -2081,7 +2085,7 @@ function riattacca(g){const n=new THREE.Vector3(Math.sin(g.rotation.y),0,Math.co
 function scegliMuro(k){$('dQuadri').close();chiudiScheda();fineSposta();appendo=k;$('nonAppendo').hidden=false;suggerisci('Vai dove vuoi e tocca il muro su cui appendere il quadro.',true)}
 function lasciaMuro(){appendo=null;$('nonAppendo').hidden=true;suggerisci('')}
 function appendiQui(e){setRay(e);const q=muroSotto(),Q=DA_APPENDERE[appendo],w=Q.w/200,h=Q.h/200,cm=v=>String(v).replace('.',',');
-  if(!q){suggerisci('Qui non c’è un muro libero: tocca un punto vuoto della parete.',true);return}
+  if(!q){suggerisci(perche,true);return}
   if(q.a-q.da<2*w+.02||q.su-q.giu<2*h+.02){suggerisci(`Qui non ci sta: il quadro è ${cm(Q.w)} × ${cm(Q.h)} cm. Tocca un altro muro.`,true);return}
   const t=Math.min(q.a-w-.01,Math.max(q.da+w+.01,0)),y=Math.min(2.5,q.su-h-.01,Math.max(.6,q.giu+h+.01,q.p.y)),k=appendo,vecchio=quadroAppeso(k);if(vecchio)togliOggetto(vecchio);
   const g=creaQuadro({nome:'quadro-'+k,quadro:k,x:q.p.x+q.dir[0]*t,z:q.p.z+q.dir[1]*t,giro:Math.atan2(q.n.x,q.n.z),da:q.da+w+.01-t,a:q.a-w-.01-t});g.position.y=y-1.5;lasciaMuro();furniture.visible=true;$('furn').classList.add('on');ricorda();sposta(g);suggerisci('Appeso. Trascinalo per sistemarlo, poi premi Fatto.')}
@@ -2201,7 +2205,7 @@ const statoPiccoli=()=>[...tolti].map(q=>({m:chiaveMobile(q.mobile),c:centro(q)}
 function applicaPiccoli(l){rimettiPiccoli();for(const {m,c} of l||[]){const q=trovaPiccolo(m,c);if(q)togliPiccolo(q)}}
 // quale oggetto piccolo c'è sotto il dito: attraverso i vetri, e con un po' di tolleranza
 function piccoloSotto(px,py){for(const d of [0,8,14])for(let k=0;k<(d?8:1);k++){const a=k*Math.PI/4;setRay({clientX:px+d*Math.cos(a),clientY:py+d*Math.sin(a)});
-  for(const h of ray.intersectObjects(scene.children,true)){const m=h.object;if(!m.isMesh||!visto(m)||m.material.visible===false)continue;
+  for(const h of ray.intersectObjects(scene.children,true)){const m=h.object;if(!m.isMesh||!visto(m)||m.material.visible===false||diLa(h,true))continue;
     for(let o=m;o;o=o.parent)if(o.userData.piccolo)return o.userData.piccolo;
     const g=mobileDi(m),q=g&&piccoliDi(g).find(q=>q.parti.includes(m));if(q)return q;if(!m.material.transparent)break}}}
 let segnoPiccolo=null;const segnaPiccolo=q=>{segnoPiccolo?.removeFromParent();segnoPiccolo=null;if(q){segnoPiccolo=new THREE.Box3Helper((q.nodo?new THREE.Box3().setFromObject(q.nodo):q.b.clone()).expandByScalar(.004),'#ffd24a');(q.nodo?scene:q.mobile).add(segnoPiccolo)}};
@@ -2465,7 +2469,7 @@ const muovi=()=>sposta(inScheda.piccolo?prendi(inScheda.piccolo):inScheda.o);$('
 $('infoSiedi').onclick=()=>{if(daSedere)siedi(daSedere.o,daSedere.i)};
 const visto=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true};
 // cosa c'è sotto il dito: il primo oggetto visibile che ha un nome
-function toccato(px,py){setRay({clientX:px,clientY:py});const h=ray.intersectObjects(scene.children,true).find(h=>h.object.isMesh&&visto(h.object));
+function toccato(px,py){setRay({clientX:px,clientY:py});const h=ray.intersectObjects(scene.children,true).find(h=>h.object.isMesh&&visto(h.object)&&!diLa(h,true));
   for(let o=h?.object;o;o=o.parent){if(o.userData.piccolo&&mossi.has(o.userData.piccolo)&&o.parent===furniture)return {k:'oggetto-piccolo',o,piccolo:o.userData.piccolo};const k=o.userData.info||o.userData.name;if(k)return {k,o}}}
 
 // pulsanti con icona e scritta (le × solo icona)

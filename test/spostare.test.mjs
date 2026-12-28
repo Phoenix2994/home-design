@@ -31,7 +31,7 @@ await clic('#originale');
 // con il dito: pressione lunga, Sposta, trascina sul pavimento, Fatto
 await view('dentro');
 const p=await pg.evaluate(()=>{const {THREE,camera,scene,renderer,movable}=__t;renderer.setAnimationLoop(null);const g=movable.find(o=>o.userData.name==='console'),q=window.__q=__piccoli(g)[0];g.updateMatrixWorld(true);const b=new THREE.Box3();for(const m of q.parti)b.expandByObject(m);const c=b.getCenter(new THREE.Vector3());
-  camera.position.set(c.x-1.0,c.y+.45,c.z);camera.lookAt(c.x-.25,c.y-.35,c.z);camera.updateMatrixWorld();const v=c.clone().project(camera),x=(v.x+1)/2*innerWidth,y=(1-v.y)/2*innerHeight;return [x,y]});
+  camera.position.set(c.x-1.0,c.y+.45,c.z);camera.lookAt(c.x-.25,c.y-.35,c.z);camera.updateMatrixWorld();for(let i=0;i<3;i++)__alleggerisci();const v=c.clone().project(camera),x=(v.x+1)/2*innerWidth,y=(1-v.y)/2*innerHeight;return [x,y]});
 const T=pg.touchscreen;await T.touchStart(...p);await wait(700);await T.touchEnd();await wait(150);
 check('9 la scheda ha Sposta e Ruota',await pg.evaluate(()=>!document.querySelector('#info').hidden&&!document.querySelector('#infoSposta').hidden&&!document.querySelector('#infoRuota').hidden&&document.querySelector('#infoNascondi span').textContent==='Togli'));
 await clic('#infoSposta');
