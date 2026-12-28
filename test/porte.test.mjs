@@ -3,7 +3,7 @@ import {apri,wait} from './comune.mjs';
 const {pg,check,view,done}=await apri();
 const q=()=>pg.evaluate(()=>Object.fromEntries(Object.entries(__porte3d).map(([k,v])=>[k,[v.aperta,v.vani.some(o=>o.visible),v.ante.map(([o])=>+o.rotation.y.toFixed(2))]])));
 const prima=await q();
-check('2 otto porte',Object.keys(prima).length===8,Object.keys(prima).join());
+check('2 nove porte',Object.keys(prima).length===9,Object.keys(prima).join());
 for(const k in prima)check('2 di partenza '+k,prima[k][0]===(k==='porta-salotto'||k==='porta-vetri'));
 const dentro=(x,z)=>pg.evaluate((x,z)=>__inside(x,z),x,z);
 // tocco vero sul portone

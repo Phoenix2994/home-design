@@ -11,3 +11,4 @@
 9. Guardando dall'ingresso: cucina maniglia a sinistra; salotto e porta a vetri del corridoio hanno maniglia e serratura solo sull'anta destra, su tutte e due le facce.
 10. Del portone si apre solo l'anta destra (guardando dall'ingresso).
 11. Ognuna delle tre finestre del salotto ha la maniglia argento sull'anta destra (guardandola), a circa 135 cm da terra, senza serratura.
+12. La portafinestra della cucina si apre verso l'interno, a due ante, con le tende che girano insieme. Parte chiusa; da chiusa non si passa sul terrazzino.

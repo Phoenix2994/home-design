@@ -1,0 +1,27 @@
+// spec/terrazzino.md
+import {apri,wait} from './comune.mjs';
+const {pg,check,view,done}=await apri();
+await pg.evaluate(()=>location.hash='#terrazzino');await pg.reload();await pg.waitForFunction('window.__t',{timeout:60000});await wait(1200);
+check('8 titolo',await pg.title()==='Terrazzino in 3D');
+const r=await pg.evaluate(()=>{const {THREE,scene,camera,movable}=__t,P=__cucina,o={};scene.updateMatrixWorld(true);
+  const box=k=>{let g;scene.traverse(q=>{if(!g&&(q.userData.info===k||q.userData.name===k))g=q});if(!g)return null;const b=new THREE.Box3().setFromObject(g);return {x0:(b.min.z-P[1][1])*100,x1:(b.max.z-P[1][1])*100,t0:(b.min.x-P[1][0])*100-30,t1:(b.max.x-P[1][0])*100-30,h0:b.min.y*100,h1:b.max.y*100}};
+  for(const k of ['lavatrice','lavatoio','motore-clima','scaldacqua','comando-scaldacqua','ringhiera-terrazzo','tenda-sole','stendino','tubi-terrazzo','lampada-terrazzino','tavolino-terrazzo','pattumiera','scopa','tanica','davanzale-terrazzo','imp-ter-scaldacqua','imp-ter-angolo'])o[k]=box(k);
+  const mat=new Set();let tri=0,foglie=0,pezzi=new Set();scene.traverse(m=>{if(!m.isMesh)return;let p=m;while(p&&p.userData.stanza!=='terrazzino')p=p.parent;if(!p)return;tri+=(m.geometry.index?m.geometry.index.count:m.geometry.attributes.position.count)/3;if(m.name==='foglie-finte')foglie++;const k=[].concat(m.material)[0]?.map?.userData?.materiale;if(k)mat.add(k);if(m.userData.pezzo)pezzi.add(m.userData.pezzo.nome)});
+  return {o,mat:[...mat],tri,foglie,pezzi:[...pezzi],mob:movable.map(m=>m.userData.name),px:(camera.position.z-P[1][1])*100,t:(camera.position.x-P[1][0])*100-30}});
+const o=r.o,v=(a,b,t=1.5)=>Math.abs(a-b)<=t;
+check('3-5 ci sono tutti',Object.values(o).every(Boolean),Object.keys(o).filter(k=>!o[k]).join());
+check('8 si parte sul terrazzino',r.px>10&&r.px<390&&r.t>0&&r.t<118,[r.px,r.t].join());
+check('3 lavatrice accanto alla portafinestra, lavatoio sotto la finestra',o.lavatrice.x0>157&&o.lavatrice.x1<o.lavatoio.x0&&o.lavatoio.x0>258.5&&o.lavatoio.x1<344.5,JSON.stringify([o.lavatrice,o.lavatoio]));
+check('3 motore a destra, dentro la ringhiera',o['motore-clima'].x1<400&&o['motore-clima'].x0>344&&o['motore-clima'].t1<118,JSON.stringify(o['motore-clima']));
+check('4 scaldacqua 36 x 50 sopra la lavatrice',v(o.scaldacqua.h1-o.scaldacqua.h0,50.3)&&v(o.scaldacqua.x1-o.scaldacqua.x0,37,1.5)&&o.scaldacqua.h0>o.lavatrice.h1,JSON.stringify(o.scaldacqua));
+check('1 ringhiera a 100',v(o['ringhiera-terrazzo'].h1,100,2),JSON.stringify(o['ringhiera-terrazzo']));check('5 fili fuori dalla ringhiera',o.stendino.t1>150);check('5 foglie davanti e a destra',r.foglie===4,r.foglie);
+check('2-4 materiali dalle foto',['terrazzo-pavimento','terrazzo-marmo','terrazzo-foglie','terrazzo-scaldacqua','terrazzo-comando'].every(k=>r.mat.includes(k)),r.mat.join());
+check('7 si spostano',['tavolino-terrazzo','pattumiera','scopa','tanica'].every(k=>r.mob.includes(k)));check('7 piante e oggetti piccoli',r.pezzi.length===10,r.pezzi.join());check('triangoli',r.tri>3000&&r.tri<60000,r.tri);
+const d=(x,t)=>pg.evaluate((x,t)=>{const P=__cucina;return __inside(P[1][0]+(30+t)/100,P[1][1]+x/100)},x,t);
+check('8 si cammina',await d(60,60)&&await d(300,107)&&await d(170,70));check('8 non si attraversano',!await d(226,40)&&!await d(300,30)&&!await d(375,70));check('8 non si esce dalla ringhiera',!await d(100,125)&&!await d(405,60)&&!await d(-5,50));
+check('8 portafinestra chiusa: non si passa',!await d(90,-20));
+await pg.evaluate(()=>{__porte3d['portafinestra-cucina'].aperta=true});await wait(1200);check('8 aperta: si passa',await d(90,-20)&&await d(90,-34)&&await d(90,8));
+check('8 l’anta gira con la tenda',await pg.evaluate(()=>__porte3d['portafinestra-cucina'].ante.length===2&&__porte3d['portafinestra-cucina'].ante.every(([a])=>{let t=0;a.traverse(q=>{if(q.userData.info==='tenda-cucina')t++});return t===2&&Math.abs(a.rotation.y)>1.4})));
+check('6 niente telo verde, cartone, scarpe',await pg.evaluate(()=>{let n=0;__t.scene.traverse(q=>{if(/telo-verde|cartone|scarp/.test(q.userData.info||''))n++});return n===0}));
+await view('alto');check('Panoramica senza soffitto né cortile',await pg.evaluate(()=>{for(let p=__t.scene.getObjectByName('cortile');p;p=p.parent)if(!p.visible)return true;return false}));
+await done();

@@ -9,6 +9,9 @@ const r=await pg.evaluate(()=>{const {renderer,scene,camera,THREE}=__t,P=__cucin
   // tutto ciò che si vede con il disegno completo si vede anche con quello alleggerito
   const px=()=>{const g=renderer.getContext(),w=g.drawingBufferWidth,h=g.drawingBufferHeight,b=new Uint8Array(w*h*4);g.readPixels(0,0,w,h,g.RGBA,g.UNSIGNED_BYTE,b);return b};
   const diverso=(da,a)=>{guarda(da,a);renderer.render(scene,camera);const x=px();const via=[],f=scene.getObjectByName('fusi');f.visible=false;scene.traverse(m=>{if(m.isMesh&&!m.userData.fuso&&m.layers.mask!==1){let p=m;while(p&&p.userData.info!=='armadio-camera')p=p.parent;if(p&&da!==nodi.camera)return;via.push(m);m.layers.set(0)}});renderer.render(scene,camera);const y=px();via.forEach(m=>m.layers.set(1));f.visible=true;let n=0;for(let i=0;i<x.length;i+=4)if(Math.abs(x[i]-y[i])+Math.abs(x[i+1]-y[i+1])+Math.abs(x[i+2]-y[i+2])>30)n++;return [n/(x.length/4),via.length]};
+  // dal terrazzino: pochi pezzi e niente bagno oltre l'angolo
+  out.terrazzo=0;for(const x of [60,180,330])for(let g=0;g<8;g++){const a=g*Math.PI/4,p=[P[1][0]+1.2,1.6,P[1][1]+x/100];out.terrazzo=Math.max(out.terrazzo,guarda(p,[p[0]+Math.sin(a),1.45,p[2]+Math.cos(a)]))}
+  out.bagno=0;guarda([P[1][0]+1,1.6,P[1][1]+2.6],[P[1][0]+.2,1.2,P[1][1]+6]);scene.traverse(m=>{if(m.isMesh&&m.layers.mask&1&&m.userData.stanza==='bagno')out.bagno++});
   const c=[cx,1.6,cz];out.forno=guarda(c,[P[0][0],1.1,P[9][1]]);out.porta=guarda(c,[P[0][0],1.3,cz]);
   // specchi e pezzi da molti punti della cucina
   let riflessi=0;scene.traverse(m=>{if(m.isReflector){const f=m.onBeforeRender;m.onBeforeRender=(...a)=>{riflessi++;f(...a)}}});out.max=[0];out.riflessi=[];
@@ -17,6 +20,7 @@ const r=await pg.evaluate(()=>{const {renderer,scene,camera,THREE}=__t,P=__cucin
   for(const aperte of [true,false]){for(const q of Object.values(__porte3d)){q.aperta=aperte;for(const [o,ch,ap] of q.ante)o.rotation.y=aperte?ap:ch}
     for(const [k,p] of Object.entries(nodi))for(let g=0;g<8;g++){const a=g*Math.PI/4;out.div.push([k,g,aperte,...diverso(p,[p[0]+Math.sin(a),1.45,p[2]+Math.cos(a)])])}}
   return out});
+check('6 dal terrazzino meno di 700 pezzi',r.terrazzo>50&&r.terrazzo<700,r.terrazzo);check('6 dal terrazzino il bagno non si vede',r.bagno===0,r.bagno);console.log('terrazzino',r.terrazzo);
 check('5 verso il forno meno di 400 pezzi',r.forno<400,r.forno);check('5 verso la porta meno di 500 pezzi',r.porta<500,r.porta);
 for(const [k,g,ap,d,n] of r.div)check(`1 ${k} dir ${g*45}° porte ${ap?'aperte':'chiuse'}: niente di visibile sparisce`,d<.007,`${(d*100).toFixed(2)}% (${n} nascosti)`);
 check('6 da nessun punto della cucina più di 1.000 pezzi',r.max[0]<1000,r.max);check('6 gli specchi dietro il muro non si disegnano',r.riflessi.every(([u,w,g])=>g>=180&&g<=330||u===60&&w===280),JSON.stringify(r.riflessi));
