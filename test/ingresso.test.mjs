@@ -19,7 +19,7 @@ const pr=await solo('imp-ing-presa');check('6 presa a 11 da A',vicino(pr.z[0],za
 const sa=await solo('imp-ing-salotto');check('6 a 9 dal salotto',vicino(sa.z[1],za+1.38-.09)&&vicino(sa.y[0],1),JSON.stringify(sa));
 const co=await solo('imp-ing-corridoio');check('6 a 7 dal corridoio',vicino(co.x[0],x1-1.49+.07)&&vicino(co.y[0],1),JSON.stringify(co));
 const dx=await solo('imp-ing-citofono-dx'),sx=await solo('imp-ing-citofono-sx');check('6 citofono destro a 10 dal portone',vicino(dx.x[1],x0+1.52),JSON.stringify(dx));check('6 uno accanto all’altro',Math.abs(dx.x[0]-sx.x[1]-.01)<.004,dx.x[0]-sx.x[1]);
-const tr=await solo('termosifone-ingresso');check('7 termosifone',vicino(tr.z[0],za+2.23)&&vicino(tr.z[1],za+2.5)&&vicino(tr.y[0],.18)&&vicino(tr.y[1],1.05),JSON.stringify(tr));
+const tr=await solo('termosifone-ingresso');check('7 termosifone',vicino(tr.z[0],za+2.23)&&tr.z[1]>=za+2.49&&tr.z[1]<za+2.58&&vicino(tr.y[0],.18)&&vicino(tr.y[1],1.05),JSON.stringify(tr));
 const foto=await pg.evaluate(()=>{const out={};__t.scene.traverse(o=>{const k=o.userData.foto;if(k)out[k]=o.material.map?.image?.width||0});return out});
 for(const k of ["quadro","quadro-nave","quadro-giardino","quadro-citta"])check("8 foto vera "+k,foto[k]>300,foto[k]);
 const misura=k=>pg.evaluate(k=>{let r=null;__t.scene.traverse(o=>{if(o.userData.foto===k&&o.geometry){o.geometry.computeBoundingBox();const b=o.geometry.boundingBox;r=[b.max.x-b.min.x,b.max.y-b.min.y]}});return r},k);

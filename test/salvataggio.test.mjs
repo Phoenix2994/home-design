@@ -8,7 +8,7 @@ const visibile=s=>pg.evaluate(s=>!!document.querySelector(s)?.checkVisibility(),
 const scheda=async()=>{await view('alto');const tutti=await scan(),l=tutti.filter(p=>p.name==='tavolo');if(!l.length)return;
   // il punto del tavolo più lontano dalle sedie: vicino a una sedia il tocco vale per la sedia
   const d=p=>Math.min(...tutti.filter(q=>q.s>=0).map(q=>Math.hypot(p.x-q.x,p.y-q.y))),p=l.reduce((a,b)=>d(b)>d(a)?b:a);await pg.touchscreen.tap(p.x,p.y);await wait(600)};
-const ruota=async()=>{await scheda();await click('#infoRuota')};
+const ruota=async()=>{await scheda();await click('#infoRuota');await pg.$eval('#gradi',e=>{e.value=+e.value+45;e.oninput()});await click('#fatto')};
 const conNome=async nome=>{await click('#salvacome');await pg.$eval('#nNome',(e,n)=>e.value=n,nome);await click('#dNome [data-chiudi=ok]')};
 const sospeso=()=>pg.evaluate(()=>!!window.daSalvare);
 

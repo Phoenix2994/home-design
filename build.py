@@ -19,7 +19,7 @@ assert 'jsdelivr' not in s
 import re; s=re.sub(r'<meta name="claude:search"[^>]*>\n','',s)
 s=s.replace('<title>',head+'\n<title>').replace('<div id="top">','<div id="top">\n  <button id="indietro" class="vetro tondo" aria-label="Stanze" onclick="location.href=\'./\'"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>').replace('</body>',sw+'\n</body>')
 open(out+'/salotto.html','w').write(s)
-rooms=''.join(f'<li><span>{n}<small>in arrivo</small></span></li>' for n in ['Cucina','Studio'])
+rooms=''.join(f'<li><span>{n}<small>in arrivo</small></span></li>' for n in ['Studio'])
 open(out+'/index.html','w').write(f'''<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">{head}<title>Casa</title>
 <style>body{{margin:0;background:#1d2025;color:#eee;font:17px system-ui,sans-serif;padding:24px}}ul{{list-style:none;padding:0;max-width:420px}}li>*{{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;margin:10px 0;border-radius:14px;background:#2c3038;color:#999;text-decoration:none}}li a{{background:#e9c46a;color:#222}}small{{font-size:13px}}</style></head>
 <body><h1>Casa</h1><ul><li><a href="salotto.html">Salotto<small>apri in 3D</small></a></li><li><a href="salotto.html#ingresso">Ingresso<small>apri in 3D</small></a></li><li><a href="salotto.html#corridoio">Corridoio<small>apri in 3D</small></a></li><li><a href="salotto.html#camera">Camera da letto<small>apri in 3D</small></a></li><li><a href="salotto.html#bagno">Bagno<small>apri in 3D</small></a></li><li><a href="salotto.html#cucina">Cucina<small>apri in 3D</small></a></li>{rooms}</ul>{sw}</body></html>''')

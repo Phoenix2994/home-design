@@ -23,3 +23,4 @@
 21. Tutti i pensili finiscono alla stessa altezza, 215,5 da terra (richiesta di Filippo); quelli alti 72 partono tutti da 143,5.
 22. La portafinestra è vetrata fin quasi a terra (Filippo): in basso ha solo un traverso di 9. Le tende scendono fino a 5 dal pavimento, asta a 233.
 23. Sopra la cappa, dalla foto: a sinistra la serra nera con le piantine, davanti alla canna la scritta HOME, quattro tasti sul fronte, tubo d'acciaio verso il muro (posizioni stimate). Il tavolo è in vetro satinato, quasi opaco, con una fascia bianca al centro e i lati corti bombati.
+24. Accanto alla cappa le mattonelle arrivano tutte alla stessa altezza, 161 da terra: sul fianco del gradino e sulla parete di fondo fino allo spigolo (dalle foto), senza pezzi di muro scoperti.

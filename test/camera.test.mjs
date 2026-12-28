@@ -55,7 +55,7 @@ const pq=await pg.evaluate(()=>{let t;__t.scene.traverse(o=>{if(o.userData.zona=
   const luce=(p,q)=>{const x=(((p+q)/Math.SQRT2/TX%1+1)%1*w)|0,y=(((p-q)/Math.SQRT2/TY%1+1)%1*h)|0,i=(y*w+x)*4;return d[i]+d[i+1]+d[i+2]},media=f=>{let s=0,n=0;for(let i=0;i<12;i++)for(let j=0;j<3;j++)for(let k=1;k<40;k++){s+=luce(...f(k/40,i*6+j*25,i*6-j*25));n++}return s/n};
   const centro=media((k,a,b)=>[a+1+k*23,b+3]);return {fianco:media((k,a,b)=>[a+k*25,b])/centro,testa:media((k,a,b)=>[a,b+k*6])/centro,fine:media((k,a,b)=>[a+25,b+k*6])/centro,giro:t.rotation}});
 check('12 stecche del parquet 6 x 25',pq.giro===0&&[pq.fianco,pq.testa,pq.fine].every(v=>v<.8),JSON.stringify(pq));
-const mat=await pg.evaluate(()=>{const o={};__t.scene.traverse(m=>{const t=m.isMesh&&!m.userData.fuso&&m.material.map,k=t&&t.userData.materiale;if(/^camera-/.test(k))(o[k]??=[]).push([t.image?.width||0,m.material.type])});return o});
+const mat=await pg.evaluate(()=>{const o={};__t.scene.traverse(m=>{const t=m.isMesh&&!m.userData.fuso&&(m.material[0]||m.material).map,k=t&&t.userData.materiale;if(/^camera-/.test(k))(o[k]??=[]).push([t.image?.width||0,m.material.type])});return o});
 for(const k of ['parquet','copriletto','tenda']){const l=mat['camera-'+k]||[];check('12 '+k+' vero, caricato e sensibile alla luce',l.length>0&&l.every(v=>v[0]>200&&v[1]==='MeshStandardMaterial'),JSON.stringify(l));
   check('12 '+k+' leggero',fs.statSync(new URL('../3d/materiali/camera-'+k+'.jpg',import.meta.url)).size<200e3)}
 check('5 titolo',await pg.title()==='Camera da letto in 3D',await pg.title());
