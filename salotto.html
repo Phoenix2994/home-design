@@ -1674,11 +1674,11 @@ Object.assign(MATERIALI,{'terrazzo-tenda':'data:image/jpeg;base64,/9j/4AAQSkZJRg
   const faccia=(g,m,w,h,x,t,y,ry=PI/2)=>{const o=mesh(g,new THREE.PlaneGeometry(w,h),m,...T(x,t,y),0,ry,0);o.castShadow=false;return o};
   const bianco=M('#eceae4',{roughness:.45}),chiaroR=M('#d9dde0',{roughness:.5,metalness:.2}),scuro=M('#2b2c2f',{roughness:.6}),grigio=M('#8a8d90',{roughness:.6}),acciaio=M('#b9bcc0',{metalness:.55,roughness:.35,emissive:'#26282a'}),treccia=M('#a9adb0',{metalness:.5,roughness:.5,emissive:'#26282a'}),coccio=M('#a8603a',{roughness:.85}),terra=M('#3a2a1e',{roughness:1});
   muroTerrazzo=M('#a39a80',{emissive:'#a39270',roughness:.95});
-  // --- muri: verso la cucina con i due vani, a sinistra pieno; pavimento, marmo, soffitto
+  // --- muri: solo quello verso la cucina, con i due vani; pavimento, marmo, soffitto
   const tieni=tratti,P=(x,t)=>mondo(x,-SM-t),w=(a,b,h0,h1,...r)=>wall(a,b,h0,h1,muroTerrazzo,...r),c0=P(DX,0),c1=P(SX,0),lungo=x=>(DX-x)/100;
-  for(const [a,b,h0,h1] of [[DX,344,0,HT],[344,259,0,DAV],[344,259,FIN,HT],[259,150,0,HT],[150,29,PF,HT],[29,SX,0,HT]])w(c0,c1,h0,h1,lungo(a),lungo(b));w(P(SX,0),P(SX,PR),0,HT);tratti=tieni;tratti.length=0;
-  const muri=new THREE.Group();scene.add(muri);for(const [x0,x1,h0,h1] of [[29,150,0,PF*100],[259,344,DAV*100,FIN*100]]){const f0=x0===29?0:16;
-    for(const x of [x0,x1])bl(muri,x-.4,x+.4,f0-SM,0,h0,h1,muroTerrazzo);bl(muri,x0,x1,f0-SM,0,h1-.4,h1+.4,muroTerrazzo)}
+  for(const [a,b,h0,h1] of [[DX,344,0,HT],[344,259,0,DAV],[344,259,FIN,HT],[259,150,0,HT],[150,29,PF,HT],[29,SX,0,HT]])w(c0,c1,h0,h1,lungo(a),lungo(b));tratti=tieni;tratti.length=0;
+  const muri=new THREE.Group();scene.add(muri);for(const [x0,x1,h0,h1] of [[29,150,0,PF*100],[259,344,DAV*100,FIN*100]]){   // il muro arriva fino al telaio, senza fessure
+    for(const x of [x0,x1])bl(muri,x-.4,x+.4,-SM,0,h0,h1,muroTerrazzo);bl(muri,x0,x1,-SM,0,h1-.4,h1+.4,muroTerrazzo)}
   for(const x of [30.6,148.4])bl(muri,x-1.6,x+1.6,-9,-5,2,PF*100,grigio);bl(muri,31,148,-10,-4,PF*100-14,PF*100-1,M('#cdb8a4',{roughness:.7}));
   const marmo=(rx,ry,gira)=>{const t=superficie('terrazzo-marmo',rx,ry);if(gira){t.center.set(.5,.5);t.rotation=PI/2}return M('#ffffff',{map:t,roughness:.6})};
   bl(muri,29,150,-SM,0,.1,1.2,marmo(1.3,1.2,true));
@@ -1696,15 +1696,15 @@ Object.assign(MATERIALI,{'terrazzo-tenda':'data:image/jpeg;base64,/9j/4AAQSkZJRg
    // dietro il portone c'è il pianerottolo, non il cortile: un fondo del colore dello sfondo
    const buio=new THREE.Mesh(new THREE.PlaneGeometry(PORTE.portone[1]-PORTE.portone[0]+1,3),new THREE.MeshBasicMaterial({color:scene.background,toneMapped:false}));buio.position.set((PORTE.portone[0]+PORTE.portone[1])/2,1.4,ZA-.3);buio.raycast=()=>{};cortile.add(f,u,buio);
    // la facciata del palazzo continua a destra: senza, dall'angolo si vedrebbe dentro il bagno
-   const fac=new THREE.Mesh(new THREE.PlaneGeometry(9,10),muroTerrazzo);fac.rotation.y=PI/2;fac.position.set(...T(DX+450,-.5,110));fac.raycast=()=>{};fac.name='facciata';cortile.add(fac);scene.add(cortile)}
+   const fac=new THREE.Mesh(new THREE.PlaneGeometry(9,10),muroTerrazzo);fac.rotation.y=PI/2;fac.position.set(...T(DX+450,-.5,110));fac.raycast=()=>{};fac.name='facciata';cortile.add(fac);const fac2=fac.clone();fac2.raycast=()=>{};fac2.position.set(...T(SX-450,-.5,110));cortile.add(fac2);scene.add(cortile)}
   // --- ringhiera, rete di foglie, fili per stendere
-  {const g=cosa('ringhiera-terrazzo');bl(g,SX,DX+2,PR-.5,PR+3,RI-1.5,RI,bianco);bl(g,DX-1.5,DX+2,0,PR,RI-1.5,RI,bianco);bl(g,SX,DX+1,PR+1,PR+3,7,9,chiaroR);bl(g,DX-1.5,DX+.5,0,PR+2,7,9,chiaroR);
-   for(let x=SX+2;x<=DX;x+=12)bl(g,x-.7,x+.7,PR+1.3,PR+2.7,9,RI-1.5,chiaroR);for(let t=6;t<PR;t+=12)bl(g,DX-1.2,DX+.2,t-.7,t+.7,9,RI-1.5,chiaroR);
-   for(const [d,sc] of [[0,.0],[2.2,.37]])for(const lato of [0,1]){const L=lato?PR:LU,m=superficie('terrazzo-foglie',L/62,1.07);m.wrapS=THREE.MirroredRepeatWrapping;m.wrapT=THREE.MirroredRepeatWrapping;m.offset.set(sc,sc*.7);
+  {const g=cosa('ringhiera-terrazzo');bl(g,SX-2,DX+2,PR-.5,PR+3,RI-1.5,RI,bianco);bl(g,SX-1,DX+1,PR+1,PR+3,7,9,chiaroR);for(const [x,s] of [[SX,-1],[DX,1]]){const a=x-s*1.5,b=x+s*2,c=x+s*.5;bl(g,Math.min(a,b),Math.max(a,b),0,PR,RI-1.5,RI,bianco);bl(g,Math.min(a,c),Math.max(a,c),0,PR+2,7,9,chiaroR);for(let t=6;t<PR;t+=12)bl(g,x-.7,x+.7,t-.7,t+.7,9,RI-1.5,chiaroR)}
+   for(let x=SX+2;x<=DX;x+=12)bl(g,x-.7,x+.7,PR+1.3,PR+2.7,9,RI-1.5,chiaroR);
+   for(const [d,sc] of [[0,.0],[2.2,.37]])for(const lato of [0,1,-1]){const L=lato?PR:LU,m=superficie('terrazzo-foglie',L/62,1.07);m.wrapS=THREE.MirroredRepeatWrapping;m.wrapT=THREE.MirroredRepeatWrapping;m.offset.set(sc,sc*.7);
      const G=new THREE.PlaneGeometry(L/100,.93,Math.round(L/12),5),v=G.attributes.position;for(let i=0;i<v.count;i++)v.setZ(i,Math.sin(v.getX(i)*9+v.getY(i)*7+d)*.014+Math.cos(v.getX(i)*23)*.006);G.computeVertexNormals();
-     const mf=M('#ffffff',{map:m,alphaTest:.5,side:THREE.DoubleSide,roughness:.85,emissive:'#14170f'});mf.color.setRGB(1.5,1.6,1.35);const o=mesh(g,G,mf,...(lato?T(DX-3.5-d,PR/2,49):T(MZ,PR-3-d,49)),0,lato?PI:-PI/2,0);o.castShadow=false;o.name='foglie-finte'}
+     const mf=M('#ffffff',{map:m,alphaTest:.5,side:THREE.DoubleSide,roughness:.85,emissive:'#14170f'});mf.color.setRGB(1.5,1.6,1.35);const o=mesh(g,G,mf,...(lato?T(lato>0?DX-3.5-d:SX+3.5+d,PR/2,49):T(MZ,PR-3-d,49)),0,lato>0?PI:lato?0:-PI/2,0);o.castShadow=false;o.name='foglie-finte'}
    const f=cosa('stendino'),filo=M('#f2f1ec',{roughness:.7});for(const x of [SX+3,DX-3]){st(f,[x,PR+2,96],[x,PR+54,96],.7,chiaroR);st(f,[x,PR+2,70],[x,PR+30,96],.5,chiaroR)}for(const t of [14,27,40,53])st(f,[SX+3,PR+t,96.8],[DX-3,PR+t,96.8],.2,filo)}
-  // --- tenda da sole come la tiene Filippo: abbassata fino alla ringhiera sul lato corto, a metà altezza davanti con il bordo smerlato
+  // --- tenda da sole come la tiene Filippo: abbassata fino alla ringhiera sui lati corti, a metà altezza davanti con il bordo smerlato
   {const g=cosa('tenda-sole'),passo=46,alto=HT*100-8,orlo=M('#15231d',{roughness:.9});
    const stoffa=(w,h)=>{const t=superficie('terrazzo-tenda',w/passo,h/63);t.wrapT=THREE.MirroredRepeatWrapping;t.offset.x=-(w/passo/2)%1;return M('#ffffff',{map:t,emissive:'#4a4a44',emissiveMap:t,side:THREE.DoubleSide,roughness:.95})};
    const telo=(w,giu,x,t,ry,smerlo)=>{const q=new THREE.Group();q.position.set(...T(x,t,giu));q.rotation.y=ry;g.add(q);const h=alto-giu,W=w/100;
@@ -1712,7 +1712,9 @@ Object.assign(MATERIALI,{'terrazzo-tenda':'data:image/jpeg;base64,/9j/4AAQSkZJRg
     for(const [y,r1] of [[h/100,giu>150?.055:.04],[0,.013]]){const c=Cy(q,r1,r1,W,y?stoffa(w,8):chiaroR,0,y,0,14);c.rotation.z=PI/2}for(const s of [-1,1])B(q,.02,.13,.13,chiaroR,s*(W/2+.01),h/100,0);
     if(smerlo){const S=new THREE.Shape(),pt=[];const n=Math.round(w/passo*2*14);for(let i=0;i<=n;i++){const u=-W/2+W*i/n;pt.push(new THREE.Vector3(u,-.215-.075*Math.sqrt(Math.max(0,1-Math.pow(((u*200/passo+1e4+.5)%1)*2-1,2))),0))}
      S.moveTo(-W/2,0);for(const v of pt)S.lineTo(v.x,v.y);S.lineTo(W/2,0);S.closePath();const G=new THREE.ShapeGeometry(S),P=G.attributes.position,U=G.attributes.uv;for(let i=0;i<P.count;i++)U.setXY(i,(P.getX(i)+W/2)/W,P.getY(i)/.63);const m=stoffa(w,63);const v=mesh(q,G,m);v.castShadow=false;v.name='smerlo-tenda';mesh(q,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pt),n*2,.0045,5),orlo)}};
-   telo(PR-6,RI+4,DX-1,PR/2,0);
+   telo(PR-6,RI+4,DX-1,PR/2,0);telo(PR-6,RI+4,SX+1,PR/2,0);
+   // manovella del telo di sinistra, appesa accanto al muro
+   tubo(g,[[SX+8,3,alto-6],[SX+9,3,200],[SX+9.5,3,112],[SX+12,4,107],[SX+17,5,105]],.65,chiaroR,40);
    const mezza=(LU-8)/2,giu=(HT*100+RI)/2;for(const s of [-1,1])telo(mezza-3,giu,MZ+s*mezza/2,PR+1,PI/2,true);
    st(g,[DX-6,PR-9,alto-4],[DX-6,PR-9,150],.6,chiaroR)}
   // piante grasse a rosetta: una sola forma per pianta
@@ -2166,7 +2168,7 @@ const INFO={
   'motore-clima':['Motore del condizionatore',{'Marca':'Mitsubishi Electric','Modello':'MUZ-GE35VA','Misure':'80 x 57 x 29 cm','Serve':'tutti e due gli split, è l’unico motore','Dove':'a 23,5 cm dal lavello'}],
   'lavatoio':['Lavello del terrazzino',{'Tipo':'lavatoio bianco con asse','Misure':'61 x 50,5 cm, alto 86'}],
   'tubi-terrazzo':['Tubi del terrazzino',{'Sotto lo scaldacqua':'due flessibili per l’acqua e il rubinetto giallo del gas','Verso l’angolo':'tubo isolato e cavi del condizionatore'}],'ringhiera-terrazzo':['Ringhiera',{'Altezza':'circa 1 m','Corrimano':'largo 3,5 cm','Decorazione':'rete di foglie finte'}],
-  'tenda-sole':['Tenda da sole',{'Colori':'crema a bande verdi','Come sta':'abbassata sul lato corto, a metà altezza davanti'}],'stendino':['Fili per stendere',{'Quanti':'quattro','Sporgono':'54 cm'}],'lampada-terrazzino':['Luce del terrazzino',{'Dove':'sopra lo scaldacqua'}],
+  'tenda-sole':['Tenda da sole',{'Colori':'crema a bande verdi','Come sta':'abbassata sui due lati corti, a metà altezza davanti'}],'stendino':['Fili per stendere',{'Quanti':'quattro','Sporgono':'54 cm'}],'lampada-terrazzino':['Luce del terrazzino',{'Dove':'sopra lo scaldacqua'}],
   'davanzale-terrazzo':['Davanzale della finestra',{'Materiale':'marmo chiaro'}],
   'tavolino-terrazzo':['Tavolino di legno',{'Misure':'circa 38 x 38 x 45 (stimate dal video)'}],'pattumiera':['Pattumiera',{'Materiale':'acciaio, a pedale','Misure':'41 x 26 cm'}],
   'scopa':['Scopa',{'Manico':'a righe bianche e rosse'}],'tanica':['Tanica',{'Colore':'bianca'}],
