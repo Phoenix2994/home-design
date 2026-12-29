@@ -59,4 +59,8 @@ const mat=await pg.evaluate(()=>{const o={};__t.scene.traverse(m=>{const t=m.isM
 for(const k of ['parquet','copriletto','tenda']){const l=mat['camera-'+k]||[];check('12 '+k+' vero, caricato e sensibile alla luce',l.length>0&&l.every(v=>v[0]>200&&v[1]==='MeshStandardMaterial'),JSON.stringify(l));
   check('12 '+k+' leggero',fs.statSync(new URL('../3d/materiali/camera-'+k+'.jpg',import.meta.url)).size<200e3)}
 check('5 titolo',await pg.title()==='Camera da letto in 3D',await pg.title());
+{const m=await pg.evaluate(()=>{const {scene,THREE,movable}=__t;scene.updateMatrixWorld(true);const c=movable.find(o=>o.userData.name==='cassettone'),p=movable.find(o=>o.userData.name==='poltrona'),r={pomoli:0,facce:[],strati:0};
+  c.traverse(o=>{if(o.userData.pomolo)r.pomoli++;if(o.userData.faccia)r.facce.push(o.userData.faccia)});scene.traverse(o=>{if(o.userData.fastigio)r.strati++;if(o.userData.cornice){const g=o.parent;r.specchi=g.children.filter(x=>x.isReflector).length;const b=new THREE.Box3();for(const x of g.children)if(x.isMesh){x.geometry.computeBoundingBox();b.union(x.geometry.boundingBox.clone().translate(x.position))}r.mis=[b.max.x-b.min.x,b.max.y-b.min.y].map(v=>Math.round(v*100))}});
+  p.traverse(o=>{if(o.userData.seduta||o.userData.schienale)r.damasco=(r.damasco||0)+(o.material.map?.userData.materiale==='camera-poltrona-tessuto')});return r});
+check('16 sei pomoli, fronte e piano dai video',m.pomoli===6&&m.facce.length===2,JSON.stringify(m));check('17 specchiera 84 x 118 che riflette',m.specchi===1&&m.mis[0]===83&&Math.abs(m.mis[1]-118)<=2&&m.strati===3,JSON.stringify(m));check('18 damasco',m.damasco===2,JSON.stringify(m))}
 await done();
