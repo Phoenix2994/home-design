@@ -34,4 +34,9 @@ check('11 pulsante Seduto',await pg.evaluate(()=>!document.querySelector('#siedi
 await view('alto');check('1 in Panoramica niente soffitto né sporgenza',await pg.evaluate(()=>{const t=__t.scene.getObjectByName('trave-studio');return t&&!t.parent.visible}));
 check('13 nel menu',/salotto\.html#studio/.test(fs.readFileSync(new URL('../build.py',import.meta.url),'utf8')));
 check('nessun errore',!errori.length,errori.join());
+{const m=await pg.evaluate(()=>{const {movable,THREE}=__t,g=movable.find(o=>o.userData.name==='divano-studio');g.updateWorldMatrix(true,true);const b=new THREE.Box3().setFromObject(g),v=b.getSize(new THREE.Vector3());let o,t=0,p=0;g.traverse(m=>{if(!m.isMesh)return;p++;t+=(m.geometry.index?m.geometry.index.count:m.geometry.attributes.position.count)/3;if(m.userData.imbottitura)o=m});
+  // altezze: si scende dall'alto su seduta, bracciolo e schienale
+  const R=new THREE.Raycaster();R.layers.enable(1);const giu=(x,z)=>{R.set(g.localToWorld(new THREE.Vector3(x,2,z)),new THREE.Vector3(0,-1,0));return Math.round(R.intersectObject(o,true)[0].point.y*100)};
+  const buoni=[...o.geometry.attributes.normal.array].every(Number.isFinite);return {w:[v.x,v.z].map(q=>Math.round(q*100)).sort(),h:Math.round(v.y*100),seduta:giu(.33,.2),bracciolo:giu(.76,.3),t,buoni,stoffa:o.material.map.userData.materiale}});
+check('5 divano 170 x 100 x 90',Math.abs(m.w[0]-100)<=3&&Math.abs(m.w[1]-170)<=2&&Math.abs(m.h-90)<=1,JSON.stringify(m));check('5 seduta 45 e braccioli 58',Math.abs(m.seduta-45)<=1&&Math.abs(m.bracciolo-58)<=1,JSON.stringify(m));check('5 tessuto vero, leggero da disegnare',m.stoffa==='studio-divano'&&m.t<16000&&m.buoni,JSON.stringify(m))}
 await done();

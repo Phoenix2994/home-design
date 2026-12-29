@@ -1938,17 +1938,43 @@ let soffittoStudio;
   pezzo(g,'Fiori secchi',()=>{Tornito(g,[[.02,0],[.028,.1],[.05,.17],[.085,.24]],col('#4b3336',{side:THREE.DoubleSide}),-.03,h,.06,12);let s=3;const r=()=>(s=(s*16807)%2147483647)/2147483647;['#24407e','#3a5a86','#b08a52','#6b6a55','#8a4a2a','#2c56a8','#c9b184','#5a6a6a'].forEach((c,j)=>{for(let i=0;i<3;i++){const an=r()*6.28,e=.03+r()*.07;Asta(g,[-.03+Math.cos(an)*.02,h+.19,.06+Math.sin(an)*.02],[-.03+Math.cos(an)*e,h+.27+r()*.06,.06+Math.sin(an)*e*.6],.006,col(c))}})});
   pezzo(g,'Erba nel vaso bianco',()=>{B(g,.17,.1,.11,bi,.18,h+.05,.08);let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647,pos=[];for(let i=0;i<120;i++){const X=.105+r()*.15,Z=.045+r()*.07,q=(r()-.5)*.05,u=(r()-.5)*.04,al=.13+r()*.08;pos.push(X-.003,h+.095,Z,X+.003,h+.095,Z,X+q,h+.1+al,Z+u)}const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));G.computeVertexNormals();mesh(g,G,col('#3f6b45',{side:THREE.DoubleSide}))})
   pezzo(g,'Scatola "Cuba"',()=>{const c=M('#ffffff',{map:tela(256,160,k=>{k.fillStyle='#8f8a84';k.fillRect(0,0,256,160);k.fillStyle='#6f6a66';k.fillRect(0,96,256,64);k.fillStyle='#b9b3aa';k.fillRect(0,88,256,9);k.fillStyle='#e6e1d8';k.fillRect(0,0,256,22);k.font='italic 700 46px Georgia,serif';k.fillStyle='#f4f1ea';k.fillText('Cuba',22,76);k.fillStyle='#5d7086';k.beginPath();k.ellipse(180,118,44,15,0,0,7);k.fill();k.beginPath();k.ellipse(176,104,24,15,0,PI,0);k.fill();k.fillStyle='#1f1f22';for(const x of [154,206]){k.beginPath();k.arc(x,130,9,0,7);k.fill()}}),roughness:.6}),s=M('#a19c95',{roughness:.7});mesh(g,new THREE.BoxGeometry(.36,.2,.16),[s,s,s,s,c,s],a+.02,h+.1,.06)})}
- // --- divano grigio a due posti, con il tessuto vero (foto di Filippo) steso in scala su ogni faccia
- {const g=posa('divano-studio',1,D0+DL/2,DD/2+1),a=DL/100,d=DD/100,br=.2,si=(a-2*br)/2,st=superficie('studio-divano');st.wrapS=st.wrapT=THREE.MirroredRepeatWrapping;
-  const t=M('#ffffff',{map:st,roughness:.95}),cuc=M('#5d574f',{roughness:.95});
-  const F=(ge,x,y,z,rx=0)=>{const G=ge.index?ge.toNonIndexed():ge,p=G.attributes.position,u=[],A=new THREE.Vector3(),Q=new THREE.Vector3(),C=new THREE.Vector3(),k=1/.18;for(let i=0;i<p.count;i+=3){A.fromBufferAttribute(p,i);Q.fromBufferAttribute(p,i+1).sub(A);C.fromBufferAttribute(p,i+2).sub(A);Q.cross(C);const n=[Math.abs(Q.x),Math.abs(Q.y),Math.abs(Q.z)],m=n[0]>=n[1]&&n[0]>=n[2]?0:n[1]>=n[2]?1:2;for(let j=0;j<3;j++){A.fromBufferAttribute(p,i+j);u.push(...(m===0?[A.z*k,A.y*k]:m===1?[A.x*k,A.z*k]:[A.x*k,A.y*k]))}}G.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));const o=mesh(g,G,t,x,y,z);o.rotation.x=rx;return o},
-   Q=(w,h,p,r)=>new RoundedBoxGeometry(w,h,p,3,r),filo=(p,c)=>Tubo(g,p,.0035,cuc,24);
-  F(Q(a-2*br+.03,.24,d-.06,.02),0,.165,.0);F(Q(a-2*br+.03,.76,.25,.05),0,.45,-d/2+.125);
-  const pr=new THREE.Shape();pr.moveTo(-.47,.07);pr.lineTo(.45,.07);pr.quadraticCurveTo(.475,.07,.475,.1);pr.lineTo(.475,.5);pr.quadraticCurveTo(.475,.555,.42,.555);pr.lineTo(-.02,.555);pr.bezierCurveTo(-.2,.555,-.26,.68,-.4,.7);pr.quadraticCurveTo(-.47,.7,-.47,.64);pr.closePath();
-  for(const s of [-1,1]){const E=new THREE.ExtrudeGeometry(pr,{depth:br-.05,bevelEnabled:true,bevelSize:.025,bevelThickness:.025,bevelSegments:3,curveSegments:8});E.translate(0,0,-(br-.05)/2);E.rotateY(-PI/2);F(E,s*(a/2-br/2),0,0);
-   const x0=s*(a/2-br/2);filo([[x0-.075,.06,.499],[x0-.076,.5,.499],[x0-.06,.545,.497],[x0+.06,.545,.497],[x0+.076,.5,.499],[x0+.075,.06,.499]]);
-   F(Q(si-.006,.17,.74,.045),s*si/2,.365,d/2-.38);const X=s*si/2,l=si/2-.03;filo([[X-l,.442,d/2-.022],[X,.444,d/2-.021],[X+l,.442,d/2-.022]]);filo([[X-l,.29,d/2-.022],[X,.288,d/2-.021],[X+l,.29,d/2-.022]]);
-   F(Q(si-.004,.47,.22,.075),s*si/2,.665,d/2-.665,-.07);for(const z of [-1,1])Cy(g,.02,.018,.05,M('#1c1a19'),s*(a/2-.09),.03,z*(d/2-.12),10)}}
+ // --- divano grigio a due posti: forma, cuciture e bombature dal video dello studio, misure e tessuto (in scala su ogni faccia) di Filippo
+ {const g=posa('divano-studio',1,D0+DL/2,DD/2+1),st=superficie('studio-divano');st.wrapS=st.wrapT=THREE.MirroredRepeatWrapping;
+  const tela_=M('#ffffff',{map:st,bumpMap:st,bumpScale:1.1,roughness:.96,vertexColors:true}),cuc=M('#5f5753',{roughness:.95}),mz=DL/200,pr=DD/200,br=.19,pos=[],uv=[],col_=[],nor=[],ind=[],k=1/.18,V=(x,y,z)=>new THREE.Vector3(x,y,z),lim=(v,a,b)=>Math.min(b,Math.max(a,v)),sfuma=(a,b,v)=>{const t=lim((v-a)/(b-a),0,1);return t*t*(3-2*t)};
+  // ombra morbida nelle giunzioni: verso terra, tra i cuscini, contro braccioli e schienale
+  const ombra=(q,tipo)=>{const {x,y,z}=q,ax=Math.abs(x);let o=.6+.4*sfuma(0,.24,y);
+    if(tipo==='seduta')o*=(.55+.45*sfuma(0,.035,ax))*(.6+.4*sfuma(0,.09,mz-br-ax))*(.5+.5*sfuma(-.09,.09,z))*(.62+.38*sfuma(.23,.34,y));
+    if(tipo==='schiena')o*=(.55+.45*sfuma(0,.04,ax))*(.52+.48*sfuma(.42,.56,y));
+    if(tipo==='bracciolo')o*=(ax<mz-br/2?.62+.38*sfuma(.40,.57,y):1)*(z<0&&ax<mz-.05?.66+.34*sfuma(-.16,.04,z):1);
+    if(tipo==='base')o*=.62;return o};
+  // un pezzo imbottito: scatola con gli spigoli tondi e le facce bombate (gonfio = quanto sporge al centro in x, y, z)
+  const imbottito=(w,h,p,r,seg,gonfio,mette,tipo)=>{const H=[w/2,h/2,p/2],
+     punto=(x,y,z)=>{const a=[x,y,z],c=a.map((v,q)=>lim(v,-H[q]+r,H[q]-r)),d=V(a[0]-c[0],a[1]-c[1],a[2]-c[2]);if(d.lengthSq())d.setLength(r);const u=a.map((v,q)=>v/H[q]),f=v=>1-v*v*v*v,o=[c[0]+d.x,c[1]+d.y,c[2]+d.z];
+       o[0]+=gonfio[0]*u[0]*f(u[1])*f(u[2]);o[1]+=gonfio[1]*u[1]*f(u[0])*f(u[2]);o[2]+=gonfio[2]*u[2]*f(u[0])*f(u[1]);return mette(V(...o))};
+     const passo=(n,H_)=>Array.from({length:n+1},(_,q)=>{const t=q/n*2-1;return H_*Math.sign(t)*(1-Math.pow(1-Math.abs(t),1.5))});   // maglie piu' fitte verso gli spigoli
+     for(let as=0;as<3;as++)for(const lato of [-1,1]){const b=(as+1)%3,c=(as+2)%3,B_=passo(seg[b],H[b]),C_=passo(seg[c],H[c]),da=pos.length/3;
+       const P=(i,l)=>{const a=[0,0,0];a[as]=lato*H[as];a[b]=lim(i,-H[b],H[b]);a[c]=lim(l,-H[c],H[c]);return punto(...a)};
+       for(const i of B_)for(const l of C_){const q=P(i,l),e=.002,t1=P(i+(i>0?-e:e),l).sub(q).multiplyScalar(i>0?-1:1),t2=P(i,l+(l>0?-e:e)).sub(q).multiplyScalar(l>0?-1:1),nn=t1.cross(t2).multiplyScalar(lato).normalize();
+         pos.push(q.x,q.y,q.z);nor.push(nn.x,nn.y,nn.z);const o=ombra(q,tipo);col_.push(o,o*.955,o*.95);uv.push(...(as===0?[l*k,i*k]:as===1?[l*k,i*k]:[i*k,l*k]))}
+       const m=C_.length;for(let i=0;i<seg[b];i++)for(let l=0;l<seg[c];l++){const a=da+i*m+l,q=a+1,e=a+m,f=e+1;lato>0?ind.push(a,e,q,q,e,f):ind.push(a,q,e,q,f,e)}}
+     return punto};
+  const filo=(pt,r=.0028,c=20)=>Tubo(g,pt.map(q=>[q.x,q.y,q.z]),r,cuc,c),lx=mz-br;
+  // cucitura orizzontale che gira anche sugli spigoli: punti fitti dove la stoffa curva
+  const corda=(f,X,y,z,r)=>{const m=[];for(const q of [0,.5,.8])m.push([X,z-r*(1-q)*1.2]);for(const q of [0,.25,.5,.75,1])m.push([X-r*q,z]);const dx=m.map(([a,b])=>f(a,y,b));return [...m.map(([a,b])=>f(-a,y,b)),f(-X*.4,y,z),f(0,y,z),f(X*.4,y,z),...dx.reverse()]};
+  imbottito(lx*2+.02,.76,.16,.04,[6,6,3],[0,0,0],q=>q.add(V(0,.42,-pr+.08)),'base');
+  imbottito(lx*2+.01,.22,pr*2-.09,.012,[8,3,6],[0,0,0],q=>q.add(V(0,.145,-.035)),'base');
+  for(const l of [-1,1]){
+    // bracciolo dritto, piatto davanti, con la cucitura che gira attorno al fronte
+    const xb=l*(mz-br/2),b=imbottito(br,.545,pr*2-.03,.036,[7,10,14],[.004,.006,.004],q=>q.add(V(xb,.302,0)),'bracciolo'),zf=pr-.015,X=br/2-.0,Y=.2725,giro=[];
+    for(const [x,y] of [[-X,-Y+.04],[-X,0],[-X,Y-.045],[-X+.008,Y-.012],[-X+.045,Y],[0,Y],[X-.045,Y],[X-.008,Y-.012],[X,Y-.045],[X,0],[X,-Y+.04]])giro.push(b(x,y,zf-.03));filo(giro,.0026,44);
+    // cuscino della seduta: fronte tondo, bordino sopra e sotto
+    const xs=l*lx/2,c=imbottito(lx-.004,.205,.70,.05,[14,8,12],[.004,.013,.010],q=>{q.y-=.007*Math.exp(-((q.x/.2)**2+((q.z-.03)/.2)**2));return q.add(V(xs,.336,pr-.36))},'seduta'),fx=lx/2-.05;
+    for(const y of [.1025-.012,-.1025+.012])filo(corda(c,(lx-.004)/2,y,.35,.05),.0024,40);
+    // cuscino dello schienale: pieno, inclinato, copre un poco il bracciolo; cucitura 8 cm sotto il bordo alto
+    const ws=lx+.035,d=imbottito(ws,.475,.225,.075,[16,14,8],[.006,.012,.034],q=>{const a=-.165,y=q.y+.2375,z=q.z;return V(q.x+l*ws/2,.418+y*Math.cos(a)+z*Math.sin(a)*.3,-.172+y*Math.sin(a)+z*Math.cos(a))},'schiena');
+    filo(corda(d,ws/2,.2375-.085,.1125,.075),.0022,44);
+    for(const z of [-1,1])Cy(g,.02,.018,.035,M('#1c1a19'),l*(mz-.09),.0175,z*(pr-.1),10)}
+  const G=new THREE.BufferGeometry();for(const [n_,a,q] of [['position',pos,3],['normal',nor,3],['uv',uv,2],['color',col_,3]])G.setAttribute(n_,new THREE.Float32BufferAttribute(a,q));G.setIndex(ind);const o=mesh(g,G,tela_);o.userData.imbottitura=true}
  // --- mobiletto di vetro nero con stampante e lampada a braccio: per ora non si mette (Filippo, 28/12)
  if(MOBILETTO){const g=posa('mobiletto-studio',1,D0+DL+VUOTO/2,27),n=M('#17171a',{roughness:.4,metalness:.3}),fu=M('#2b3236',{transparent:true,opacity:.55,roughness:.08,metalness:.3,depthWrite:false}),a=.44,p=.4;
   for(const x of [-1,1])for(const z of [-1,1]){Cy(g,.014,.014,.74,n,x*(a/2-.02),.39,z*(p/2-.02),10);Sf(g,.02,n,x*(a/2-.02),.02,z*(p/2-.02))}for(const y of [.75,.55,.33,.12])B(g,a+(y>.7?.04:-.02),.008,p+(y>.7?.04:-.02),fu,0,y,0);
