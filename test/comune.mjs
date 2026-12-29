@@ -5,9 +5,11 @@ const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 // nei test il 3D si disegna piccolo e senza ombre: il disegno via software è la parte lenta, i tocchi non cambiano
 const hook="renderer.setPixelRatio(.25);renderer.shadowMap.enabled=false;window.__setView=setView;window.__t={THREE,scene,camera,renderer,movable,setView,get seduto(){return seduto}};";
 export const wait=t=>new Promise(r=>setTimeout(r,t));
-export async function apri(){
-  const page=fs.readFileSync(root+'/3d/index.html','utf8').replaceAll('https://cdn.jsdelivr.net/npm/three@0.160.0/','/three/').replace('window.__setView=setView;',hook);
-  const srv=http.createServer((q,r)=>{const u=q.url.split('?')[0];try{const js=u.startsWith('/three/');r.setHeader('content-type',js?'text/javascript':'text/html');r.end(js?fs.readFileSync(mods+'/three/'+u.slice(7)):u==='/'?page:'')}catch{r.statusCode=404;r.end()}}).listen(0);
+// github: finto GitHub (spec/online.md); senza, l'app trova la rete chiusa e nessun test tocca i dati veri
+export async function apri({github}={}){
+  const page=fs.readFileSync(root+'/3d/index.html','utf8').replaceAll('https://cdn.jsdelivr.net/npm/three@0.160.0/','/three/').replace('window.__setView=setView;',hook).replace("GITHUB='https://api.github.com","GITHUB='/github").replace("COPIA='https://raw.githubusercontent.com","COPIA='/copia");
+  if(/fetch\('https/.test(page)||!page.includes("GITHUB='/github")||!page.includes("COPIA='/copia"))throw Error('i test non devono raggiungere GitHub');
+  const srv=http.createServer((q,r)=>{const u=q.url.split('?')[0];if(u.startsWith('/github')||u.startsWith('/copia')){let c='';q.on('data',d=>c+=d);q.on('end',()=>{const [stato,corpo]=github?github({metodo:q.method,url:q.url,chiave:(q.headers.authorization||'').replace('Bearer ',''),corpo:c&&JSON.parse(c)}):[503,{}];r.statusCode=stato;r.setHeader('content-type','application/json');r.end(JSON.stringify(corpo))});return}try{const js=u.startsWith('/three/');r.setHeader('content-type',js?'text/javascript':'text/html');r.end(js?fs.readFileSync(mods+'/three/'+u.slice(7)):u==='/'?page:'')}catch{r.statusCode=404;r.end()}}).listen(0);
   const b=await puppeteer.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:[...(process.env.GPU?['--ignore-gpu-blocklist','--enable-gpu']:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']),'--no-sandbox']});
   const pg=await b.newPage(), errors=[];pg.on('pageerror',e=>errors.push(e.message));
   await pg.setViewport({width:390,height:760,hasTouch:true,isMobile:true});

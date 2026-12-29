@@ -34,7 +34,7 @@ open(out+'/sw.js','w').write(f'''// Copia sul telefono per aprire l'app anche se
 const C='casa-{ver}', F={json.dumps(['./']+files)};
 addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{{cache:'reload'}})))).then(()=>skipWaiting())));
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==C).map(n=>caches.delete(n)))).then(()=>clients.claim())));
-addEventListener('fetch',e=>{{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request,{{cache:'no-cache'}}).then(r=>{{if(r.ok&&!r.redirected){{const k=r.clone();caches.open(C).then(c=>c.put(e.request,k))}}return r}}).catch(()=>caches.match(e.request,{{ignoreSearch:true}})))}});
+addEventListener('fetch',e=>{{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;e.respondWith(fetch(e.request,{{cache:'no-cache'}}).then(r=>{{if(r.ok&&!r.redirected){{const k=r.clone();caches.open(C).then(c=>c.put(e.request,k))}}return r}}).catch(()=>caches.match(e.request,{{ignoreSearch:true}})))}});
 ''')
 shutil.make_archive(here+'/casa-app','zip',out)
 print('ok',ver,len(files))
