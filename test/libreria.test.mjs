@@ -1,0 +1,20 @@
+// spec/libreria.md, spec/tavolini-salotto.md, spec/echo-dot.md, spec/camera.md 19
+import {apri,wait} from './comune.mjs';
+const {pg,check,done}=await apri();await wait(800);
+const r=await pg.evaluate(()=>{const {THREE,scene}=__t;scene.updateMatrixWorld(true);const O={};
+ for(const k of ['libreria','tavolino vetro','vetrinetta','mobile-finestre','cassettone','scrivania-studio','microonde']){let g;scene.traverse(q=>{if(!g&&(q.userData.name===k||q.userData.info===k))g=q});
+  const inv=g.matrixWorld.clone().invert(),P=__piccoli(g),mat=new Set(),eco=new THREE.Box3(),tutto=new THREE.Box3();let tri=0,alto=9,y=0;
+  g.traverse(o=>{if(!o.isMesh)return;tri+=(o.geometry.index||o.geometry.attributes.position).count/3;const m=(o.material[0]||o.material).map?.userData.materiale;if(m)mat.add(m);o.geometry.computeBoundingBox();const b=o.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));if(o.userData.pezzo?.nome==='Echo Dot')eco.union(b);if(!o.userData.pezzo){tutto.union(b);if(k==='libreria'){const w=new THREE.Box3().setFromObject(o);if(w.min.y>2.2)alto=Math.min(alto,w.min.x)}}});
+  O[k]={tri,mat:[...mat],nomi:P.map(p=>p.nome||'?'),d:tutto.getSize(new THREE.Vector3()).toArray(),eco:eco.isEmpty()?null:eco.getSize(new THREE.Vector3()).toArray(),alto}}return O});
+const L=r.libreria,n=k=>r[k].nomi;
+check('libreria 1: fronte alto a circa 31 dal muro',Math.abs(L.alto-5.405)<.04,L.alto);
+for(const m of ['libreria-libri','libreria-oggetti-sx','libreria-oggetti-dx'])check('libreria 2 '+m,L.mat.includes(m),L.mat.join());
+check('libreria 3: almeno 85 libri',n('libreria').filter(x=>x==='Libro').length>=85,n('libreria').length);
+check('libreria 3: almeno 30 oggetti diversi',new Set(n('libreria')).size>=30,[...new Set(n('libreria'))].join());
+for(const k of ['libreria','vetrinetta','mobile-finestre'])check('3 '+k+': la struttura non si toglie',!n(k).includes('?'),n(k).join().slice(0,300));
+check('libreria 5: meno di 26.000 triangoli',L.tri<26000,L.tri);
+check('tavolini 1',['Lampada','Zebra di zucca','Giraffa di zucca'].every(x=>n('tavolino vetro').includes(x)),n('tavolino vetro').join());
+check('tavolini 3',n('vetrinetta').length>=5,n('vetrinetta').join());check('tavolini 5',r['tavolino vetro'].tri+r.vetrinetta.tri<12000);
+for(const k of ['cassettone','scrivania-studio','microonde'])check('Echo Dot su '+k,n(k).includes('Echo Dot')&&[.1,.089,.1].every((v,i)=>Math.abs(r[k].eco[i]-v)<.004),JSON.stringify(r[k].eco));
+const f=r['mobile-finestre'];check('camera 19: 356 x 87 x 19',Math.abs(f.d[0]-3.56)<.03&&Math.abs(f.d[1]-.87)<.005&&Math.abs(f.d[2]-.20)<.025&&f.mat.includes('camera-finestre'),JSON.stringify(f));
+await done();

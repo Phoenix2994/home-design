@@ -36,7 +36,7 @@ p=await inquadra('vetrina',23,-.9,0,.05);check('7 oggetto dietro il vetro visibi
 if(p){await premi(p,700);check('7 si prende attraverso il vetro',/^false\|Valigetta di alluminio\|/.test(await testo()),await testo())}
 // 8 oggetti segnati a mano
 const nomi=await pg.evaluate(()=>{const n={};__t.scene.traverse(o=>{const k=o.userData.name||o.userData.info;if(o.parent?.parent===__t.scene&&k)for(const q of __piccoli(o))if(q.nome)n[k+': '+q.nome]=(n[k+': '+q.nome]||0)+1});return n});
-for(const k of ['tavolino-gong: Racchetta per le zanzare','mobile TV: Bottiglia coricata','libreria: Pianta','cassapanca: Disco di pietra','cassapanca: Pianta','baule: Valigia nera','baule: Cappello di paglia','baule: Lampada','lavabo-bagno: Pattumiera','scala-asciugamani: Asciugamano','doccia: Accappatoio','lettiera: Paletta'])check('8 '+k,nomi[k]>0,JSON.stringify(nomi));
+for(const k of ['tavolino-gong: Racchetta per le zanzare','mobile TV: Bottiglia coricata','libreria: Eucalipto','cassapanca: Disco di pietra','cassapanca: Pianta','baule: Valigia nera','baule: Cappello di paglia','baule: Lampada','lavabo-bagno: Pattumiera','scala-asciugamani: Asciugamano','doccia: Accappatoio','lettiera: Paletta'])check('8 '+k,nomi[k]>0,JSON.stringify(nomi));
 await pg.evaluate(()=>location.hash='#camera');await pg.reload();await pg.waitForFunction('window.__t',{timeout:60000});await wait(1200);await view('dentro');
 const ng=await pg.evaluate(()=>{let g;__t.scene.traverse(o=>{if(o.userData.name==='tavolino-gong')g=o});return __piccoli(g).findIndex(q=>q.nome?.startsWith('Racchetta'))});
 p=null;for(const [dx,dz,a] of [[.5,.3,.55],[.3,-.6,.6],[-.5,.4,.5],[.1,.7,.45],[.6,0,.35]])if(!p)p=await inquadra('tavolino-gong',ng,dx,dz,a);check('8 racchetta visibile',!!p);
