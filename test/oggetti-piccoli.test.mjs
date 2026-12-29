@@ -32,8 +32,8 @@ const n=await pg.evaluate(()=>{let g;__t.scene.traverse(o=>{if((o.userData.name|
 await view('dentro');p=await inquadra('console',n,-.9,0);check('6 lampada visibile',!!p&&n>=0);
 if(p){await premi(p,700);check('6 scheda della lampada con Togli',/\|Togli$/.test(await testo()),await testo());await clic('#infoNascondi');
   check('6 la lampada tolta è spenta',await pg.evaluate(()=>{const l=Object.values(__lampade).find(l=>l.parti.some(m=>__q.parti.includes(m)));return l.tolta&&!l.accesa&&l.luci.every(x=>!x.visible)}))}
-p=await inquadra('vetrina',20,-.9,0,.05);check('7 oggetto dietro il vetro visibile',!!p);
-if(p){await premi(p,700);check('7 si prende attraverso il vetro',/^false\|Oggetto\|/.test(await testo()),await testo())}
+p=await inquadra('vetrina',23,-.9,0,.05);check('7 oggetto dietro il vetro visibile',!!p);
+if(p){await premi(p,700);check('7 si prende attraverso il vetro',/^false\|Valigetta di alluminio\|/.test(await testo()),await testo())}
 // 8 oggetti segnati a mano
 const nomi=await pg.evaluate(()=>{const n={};__t.scene.traverse(o=>{const k=o.userData.name||o.userData.info;if(o.parent?.parent===__t.scene&&k)for(const q of __piccoli(o))if(q.nome)n[k+': '+q.nome]=(n[k+': '+q.nome]||0)+1});return n});
 for(const k of ['tavolino-gong: Racchetta per le zanzare','mobile TV: Bottiglia coricata','libreria: Pianta','cassapanca: Disco di pietra','cassapanca: Pianta','baule: Valigia nera','baule: Cappello di paglia','baule: Lampada','lavabo-bagno: Pattumiera','scala-asciugamani: Asciugamano','doccia: Accappatoio','lettiera: Paletta'])check('8 '+k,nomi[k]>0,JSON.stringify(nomi));
