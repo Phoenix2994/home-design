@@ -15,3 +15,4 @@ Entrando dal corridoio: a sinistra la libreria e il divano, in fondo la finestra
 11. Si entra dalla porta aperta; a porta chiusa non si passa. Ci si siede sulla sedia da ufficio, sulla sedia arancione e sul divano.
 12. Non si disegnano zaini, vestiti, sacchetti, cavi e le cose sparse.
 13. La stanza è nel menu e non è più "in arrivo".
+14. Monitor e portatile hanno lo schermo che si accende e si spegne dalla loro scheda (richiesta di Filippo, 29/12/2026). Il monitor mostra una pagina di findomestic.it, il portatile uno sfondo con il pupazzo e il logo. Partono accesi, la scelta resta salvata sul telefono. Niente persone, offerte o tassi nelle immagini.

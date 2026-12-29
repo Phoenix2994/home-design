@@ -9,6 +9,12 @@ for(const k of ['quadro','quadro-nave','quadro-giardino','quadro-citta','quadro-
   await pg.evaluate(k=>__davanti(k),k);await wait(700);const s=await stato(k);
   check(`${k}: intero, al centro, sopra la scheda`,s.aperta&&s.x0>=0&&s.x1<=1&&s.y0>=0&&s.y1<=s.sopra+.02&&Math.abs(s.cx-.5)<.05&&s.x1-s.x0>.4,JSON.stringify(s,(_,v)=>typeof v==='number'?+v.toFixed(2):v));
   if(process.env.FOTO)await pg.screenshot({path:`${process.env.FOTO}/q-${k}.png`});}
+// tutti i quadri di casa: ci si ferma nella stanza del quadro e niente lo copre
+const tutti=await pg.evaluate(()=>{const n=new Set();__t.scene.traverse(o=>{const k=o.userData.info||o.userData.name;if(/^(quadro|stampa|tela)/.test(k)&&k!=='quadro-elettrico')n.add(k)});return [...n]});check('quadri trovati',tutti.length>=25,tutti.join());
+for(const k of tutti){await pg.evaluate(k=>__davanti(k),k);await wait(250);
+  const v=await pg.evaluate(k=>{const {THREE,camera,scene}=__t;let o,q;scene.traverse(m=>{if(!o&&(m.userData.info===k||m.userData.name===k))o=m});o.traverse(m=>{if(!q&&(m.userData.foto||m.userData.fronte))q=m});if(!q)return {ok:false,manca:'fronte'};scene.updateMatrixWorld(true);const c=q.getWorldPosition(new THREE.Vector3()),R=new THREE.Raycaster(camera.position.clone(),c.clone().sub(camera.position).normalize());R.layers.enableAll();R.camera=camera;const L=c.distanceTo(camera.position);
+    const h=R.intersectObjects(scene.children,true).find(h=>h.object.isMesh&&!h.object.material.transparent&&h.distance>.02);let p=h?.object;while(p&&p!==o)p=p.parent;return {ok:p===o,L,h:h?.distance,posto:camera.position.toArray()}},k);
+  check(k+': davanti, senza muri in mezzo',v.ok&&v.L<4,JSON.stringify(v))}
 // il tocco vero, dalla vista d'insieme
 await pg.evaluate(()=>{__t.setView('tv')});await pg.evaluate(()=>__davanti('quadro-nave'));await wait(500);
 await pg.evaluate(()=>document.querySelector('#infoChiudi').click());await wait(300);
