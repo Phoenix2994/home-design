@@ -20,6 +20,6 @@ const sposta=async n=>{const q=await pg.evaluate(n=>{const {THREE,camera,movable
   const dopo=await pg.evaluate(n=>__t.movable.find(o=>o.userData.name===n).position.toArray(),n);await pg.click('#fatto');await wait(300);return {prima:q.p,dopo}};
 const a=await sposta('albero-gatto');check('4 l’albero si sposta',!!a&&Math.hypot(a.dopo[0]-a.prima[0],a.dopo[2]-a.prima[2])>.05&&a.dopo[1]===0,JSON.stringify(a));
 const qn=await sposta('quadro-nave');check('5 il quadro scorre sul muro',!!qn&&Math.abs(qn.dopo[2]-qn.prima[2])<.001&&Math.hypot(qn.dopo[0]-qn.prima[0],qn.dopo[1]-qn.prima[1])>.05,JSON.stringify(qn));
-await pg.evaluate(()=>document.querySelector('#salva').click());await wait(300);await pg.evaluate(()=>document.querySelector('#dNome [data-chiudi=ok]').click());await wait(400);await pg.reload();await pg.waitForFunction('window.__t',{timeout:60000});await wait(1500);
+await pg.evaluate(()=>document.querySelector('#salva').click());await wait(300);await pg.evaluate(()=>[...document.querySelectorAll('#chiediScelte button')].find(b=>b.textContent.includes('cambia Oggi')).click());await wait(400);await pg.reload();await pg.waitForFunction('window.__t',{timeout:60000});await wait(1500);
 const r=await pg.evaluate(()=>__t.movable.find(o=>o.userData.name==='quadro-nave')?.position.toArray());check('5 Salva tiene la posizione',!!r&&!!qn&&Math.abs(r[0]-qn.dopo[0])<.01&&Math.abs(r[1]-qn.dopo[1])<.01,JSON.stringify(r));
 await done();

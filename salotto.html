@@ -143,6 +143,21 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 // Unità: metri. x = dalla parete delle finestre verso la porta, z = dalla parete lunga (I-B) verso la zona pranzo.
 const H=3, renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(innerWidth,innerHeight);
+// spec/fluidita.md 9: al buio le lampade sono una ventina; ogni punto calcola solo quelle che lo raggiungono. Il risultato è identico
+{const C=THREE.ShaderChunk,k='lights_fragment_begin',RE='RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );';
+  const avvolgi=(t,info,prima)=>{const i=t.indexOf(info),j=t.indexOf(RE,i);if(i<0||j<0)throw Error('luci: three è cambiato');return t.slice(0,i)+prima+info+t.slice(i+info.length,j)+'if ( directLight.visible ) { '+RE+' } }'+t.slice(j+RE.length)};
+  const raggiunge=l=>`if ( ${l}.color != vec3( 0.0 ) && ( ${l}.distance == 0.0 || dot( ${l}.position - geometryPosition, ${l}.position - geometryPosition ) < ${l}.distance * ${l}.distance ) && DI_FRONTE( ${l} ) ) { `;
+  let t=C[k];
+  t=t.replace('IncidentLight directLight;',`IncidentLight directLight;
+#ifdef USE_CLEARCOAT
+#define DI_FRONTE( L ) true
+#else
+#define DI_FRONTE( L ) ( dot( geometryNormal, L.position - geometryPosition ) > 0.0 )
+#endif`);   // una faccia che dà le spalle alla lampada non ne prende luce
+  t=avvolgi(t,'getPointLightInfo( pointLight, geometryPosition, directLight );',raggiunge('pointLight'));
+  t=avvolgi(t,'getSpotLightInfo( spotLight, geometryPosition, directLight );',raggiunge('spotLight'));
+  t=avvolgi(t,'getDirectionalLightInfo( directionalLight, directLight );','if ( directionalLight.color != vec3( 0.0 ) ) { ');
+  window.__luciPiene=()=>{C[k]=pieno};const pieno=C[k];C[k]=t}
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 const scene=new THREE.Scene(); scene.background=new THREE.Color('#1d2025');
