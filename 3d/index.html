@@ -657,7 +657,28 @@ posaBattiscopa('salotto',marmoBeige());
  quadro('quadro-pescatori',.86,.655,X0,1.62,z0+.98,Math.PI/2,()=>camera.position.x<X0);
  quadro('stampa-dottore',.38,.48,X0,1.88,z0+1.93,Math.PI/2,()=>camera.position.x<X0);
  quadro('quadro-frutta',.70,.54,X0+.40,1.55,z1,Math.PI,S);
- {const o=cosa('robot'),x=X0+.43,z=z1-.27;C(o,.175,.175,.0815,bianco,x,.0558,z,32);C(o,.05,.05,.02,bianco,x,.106,z);C(o,.035,.035,.004,nero,x,.118,z);B(o,.151,.098,.13,bianco,x,.049,z1-.065)}
+ // Roborock S5 Max sulla sua base: dalla foto 9 del corridoio. spec/corridoio.md 8
+ {const o=cosa('robot'),x=X0+.43,z=z1-.27,G=new THREE.Group(),r=.1755,V2=THREE.Vector2;G.position.set(x,0,z);o.add(G);
+  const tela=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t},pl=(map,q={})=>M('#ffffff',{map,roughness:.38,...q}),torni=(p,n,m,d=32)=>{const q=new THREE.Mesh(new THREE.LatheGeometry(p.map(v=>new V2(...v)),d),m);q.castShadow=q.receiveShadow=true;G.add(q);return q};
+  // fianco: paraurti davanti con le feritoie, giunti ai lati
+  const fianco=tela(1024,64,c=>{c.fillStyle='#ebe9e4';c.fillRect(0,0,1024,64);c.fillStyle='#c4c2bc';for(let i=0;i<4;i++){const y=22+i*8;for(let x=360+i*6;x<664-i*6;x+=30)c.fillRect(x,y,26,3)}c.fillStyle='#8d8b87';for(const x of [256,768])c.fillRect(x-2,0,4,64);c.fillStyle='#c9c7c2';c.fillRect(492,34,40,14);c.fillStyle='#77756f';c.fillRect(484,34,8,8);c.fillRect(532,34,8,8);c.fillStyle='rgba(60,58,54,.3)';c.fillRect(0,59,1024,5)});
+  torni([[.150,.013],[.169,.016],[.1745,.026],[r,.045],[r,.066],[.1735,.0755],[.169,.0795],[.164,.0805]],0,pl(fianco),40);
+  // sopra: anello grigio lucido, piatto bianco, linea di mezzo, tasti e scritta
+  const sopra=tela(1024,1024,c=>{const R=512,k=R/.165,cer=(q,f)=>{c.fillStyle=f;c.beginPath();c.arc(R,R,q*k,0,7);c.fill()};cer(.166,'#b3b2af');cer(.163,'#a09f9c');cer(.1545,'#8e8d8a');cer(.1535,'#f1efeb');
+    c.strokeStyle='rgba(120,118,114,.5)';c.lineWidth=2.5;c.beginPath();c.moveTo(R-.1535*k,R-.012*k);c.lineTo(R+.1535*k,R-.012*k);c.stroke();c.strokeStyle='#8e8d8a';c.lineWidth=6;for(const s of [-1,1]){c.beginPath();c.moveTo(R+s*.1535*k,R+.012*k);c.lineTo(R+s*.166*k,R+.012*k);c.stroke()}
+    cer(0,'#fff');c.fillStyle='#b9b7b2';c.beginPath();c.ellipse(R,R-.018*k,.0535*k,.0505*k,0,0,7);c.fill();c.fillStyle='#8f8d89';c.beginPath();c.ellipse(R,R-.018*k,.0475*k,.0445*k,0,0,7);c.fill();
+    c.fillStyle='#bdbbb7';c.beginPath();c.roundRect(R-60,R-.112*k,120,36,18);c.fill();c.strokeStyle=c.fillStyle='#6d6b67';c.lineWidth=3;c.beginPath();c.arc(R-32,R-.112*k+18,8,-1.1,4.2);c.stroke();c.beginPath();c.moveTo(R-32,R-.112*k+6);c.lineTo(R-32,R-.112*k+17);c.stroke();c.beginPath();c.moveTo(R+22,R-.112*k+18);c.lineTo(R+33,R-.112*k+9);c.lineTo(R+44,R-.112*k+18);c.lineTo(R+44,R-.112*k+27);c.lineTo(R+22,R-.112*k+27);c.closePath();c.stroke();
+    c.fillStyle='#a5a39f';c.font='600 30px Arial';c.textAlign='center';c.fillText('roborock',R+.108*k,R+.012*k)});
+  const di=new THREE.Mesh(new THREE.CircleGeometry(.165,40),pl(sopra,{roughness:.3}));di.rotation.set(-Math.PI/2,0,Math.PI);di.position.y=.0806;di.receiveShadow=true;G.add(di);
+  // torretta del laser: fascia rosso scuro e coperchio
+  const T=.018;const fa=C(G,.034,.034,.009,M('#7a2417',{roughness:.2,emissive:'#3a0d05'}),0,.085,T,20);const cp=torni([[.0355,.0885],[.0385,.0893],[.0392,.0925],[.037,.0958],[.031,.0968],[0,.0970]],0,M('#e4e2dd',{roughness:.45}),24);cp.position.z=T;for(const a of [.9,2.4,3.9,5.4])B(G,.006,.009,.006,bianco,Math.cos(a)*.0345,.085,T+Math.sin(a)*.0345);
+  // sotto: fondo scuro, attacco del panno che sporge davanti, piedini, ruote
+  C(G,.152,.146,.012,M('#2a2a2c',{roughness:.7}),0,.0105,0,28);const pa=new THREE.Mesh(new THREE.SphereGeometry(1,18,8),bianco);pa.scale.set(.058,.0125,.048);pa.position.set(0,.0155,-.148);pa.castShadow=true;G.add(pa);for(const s of [-1,1]){B(G,.026,.013,.03,bianco,s*.052,.011,-.142);B(G,.012,.018,.04,bianco,s*.092,.012,-.108)}
+  // tappetino trasparente e base di ricarica
+  const tp=new THREE.Mesh(new THREE.CylinderGeometry(.197,.197,.0024,40),M('#8d8478',{transparent:true,opacity:.34,roughness:.25,depthWrite:false}));tp.position.set(0,.0016,-.014);tp.receiveShadow=true;G.add(tp);
+  const zb=z1-z-.041,ba=new THREE.Shape(),sag=(S,a,b,q)=>{S.moveTo(-a+q,-b);S.lineTo(a-q,-b);S.quadraticCurveTo(a,-b,a,-b+q);S.lineTo(a,b);S.lineTo(-a,b);S.lineTo(-a,-b+q);S.quadraticCurveTo(-a,-b,-a+q,-b);return S};
+  const su=(S,h,y,m,bev)=>{const q=new THREE.Mesh(new THREE.ExtrudeGeometry(S,{depth:h,bevelEnabled:!!bev,bevelSize:.002,bevelThickness:.002,bevelSegments:1,curveSegments:5}),m);q.rotation.x=Math.PI/2;q.position.set(0,y,zb);q.castShadow=true;G.add(q);return q};
+  su(sag(ba,.0735,.036,.026),.087,.0885,M('#19191b',{roughness:.35}));su(sag(new THREE.Shape(),.0745,.037,.027),.006,.0965,bianco,1);B(G,.13,.006,.07,M('#19191b',{roughness:.5}),0,.0045,zb-.05);for(const s of [-1,1])B(G,.016,.004,.003,argento,s*.03,.03,zb-.0365)}
  {const o=cosa('giacche',S),x=X0-.98,z=z1-.02;B(o,.72,.07,.03,M('#6b4a2a'),x,1.78,z);
   for(const [u,c,h] of [[-.23,'#76232a',.85],[0,'#1f2944',.95],[.23,'#8a8781',.90]]){const m=M(c,{roughness:.95}),q=C(o,.06,.15,h,m,x+u,1.76-h/2,z-.09,10);q.scale.z=.5;C(o,.012,.012,.07,metallo,x+u,1.77,z-.05,8).rotation.x=Math.PI/2}}
  {const o=cosa('termosifone-corridoio',S);o.position.set(XN+.525,0,z1-.095);o.rotation.y=Math.PI;termosifone(o,{lungo:.45,y0:.18,y1:1.06,smalto:smaltoBianco,valvola:1,ripartitore:true})}
@@ -1609,12 +1630,32 @@ let soffittoBagno;
  // barra di luce cromata sopra lo specchio
  {const g=cosa('specchio-bagno',1,326,0);R(g,.05,.10,.03,.008,cromo,0,2.0,.02);Asta(g,[0,2.03,.03],[0,2.05,.13],.008,cromo);R(g,.47,.026,.05,.01,cromo,0,2.05,.13);
   const p=R(g,.44,.008,.036,.003,M('#fff8e6',{emissive:'#fff0cc'}),0,2.033,.13);brilla('lampada-specchio',p);lampada('lampada-specchio',g,0,1.98,.2,1.4,3)}
- // scala di legno scuro appoggiata al muro, con gli asciugamani
- {const g=cosa('scala-asciugamani',1,240,0);for(const s of [-1,1])Asta(g,[s*.22,0,.36],[s*.19,1.96,.035],.022,scuro);
-  for(let i=0;i<5;i++){const y=.3+i*.37,z=.36-y/1.96*.325;Asta(g,[-.215,y,z],[.215,y,z],.014,scuro)}
-  const telo=(x,y,h,w,m)=>{const z=.36-y/1.96*.325;const s=new THREE.PlaneGeometry(w,h,14,8),p=s.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.sin(p.getX(i)*44)*.014+Math.sin(p.getY(i)*9)*.008);s.computeVertexNormals();
-    const mm=m.clone();mm.side=THREE.DoubleSide;pezzo(g,'Asciugamano',()=>{mesh(g,s,mm,x,y-h/2,z+.04);R(g,w,.04,.06,.018,m,x,y,z+.015)})};
-  telo(-.02,1.41,.62,.28,spugna);telo(.05,1.04,.42,.24,spugna);telo(-.06,.67,.34,.24,M('#e6dcc4',{roughness:1}))}
+ // scala di legno vecchio appoggiata al muro, con gli asciugamani: dal video del bagno e dalla foto 11 del corridoio. spec/bagno.md 5
+ {const g=cosa('scala-asciugamani',1,240,0);let seme=7;const caso=()=>(seme=(seme*16807)%2147483647)/2147483647-.5,tela=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+  const lg=M('#ffffff',{map:tela(256,1024,c=>{c.fillStyle='#4f3422';c.fillRect(0,0,128,1024);c.fillStyle='#b8946a';c.fillRect(128,0,128,1024);for(let i=0;i<760;i++){const x=(caso()+.5)*256,y=(caso()+.5)*1024,l=60+(caso()+.5)*300,v=caso();c.strokeStyle=x>128?(v>.1?'rgba(226,198,152,.4)':'rgba(110,76,46,.3)'):v>.28?'rgba(140,96,62,.34)':v>0?'rgba(96,62,40,.5)':'rgba(30,18,11,.42)';c.lineWidth=.8+(caso()+.5)*2.4;c.beginPath();c.moveTo(x,y-l/2);c.bezierCurveTo(x+caso()*7,y-l/5,x+caso()*7,y+l/5,x+caso()*5,y+l/2);c.stroke()}
+    for(let i=0;i<9;i++){const x=(caso()+.5)*250,y=(caso()+.5)*1024;c.fillStyle='rgba(40,22,12,.5)';c.beginPath();c.ellipse(x,y,3+(caso()+.5)*4,7+(caso()+.5)*9,caso(),0,7);c.fill()}}),roughness:.86});
+  // un travetto squadrato a mano: sezioni un po' diverse, spigoli non diritti
+  const po=[],uvs=[],trave=(a,b,u,v,mu,mv,n,sm,ch=0)=>{const A=new THREE.Vector3(...a),D=new THREE.Vector3(...b).sub(A),L=D.length(),U=new THREE.Vector3(...u),W=new THREE.Vector3(...v),s=[],g0=(caso()+.5);
+    for(let k=0;k<=n;k++){const c=A.clone().addScaledVector(D,k/n).addScaledVector(U,caso()*sm*.7).addScaledVector(W,caso()*sm);s.push([[-1,-1],[1,-1],[1,1],[-1,1]].map(([p,q])=>c.clone().addScaledVector(U,p*mu+caso()*sm).addScaledVector(W,q*mv+caso()*sm)))}
+    const q=(p1,p2,p3,p4,u0,u1,v0,v1)=>{for(const [p,x,y] of [[p1,u0,v0],[p3,u1,v1],[p2,u1,v0],[p1,u0,v0],[p4,u0,v1],[p3,u1,v1]]){po.push(p.x,p.y,p.z);uvs.push(x,y)}};
+    for(let k=0;k<n;k++)for(let f=0;f<4;f++){const e=(f+1)%4;q(s[k][f],s[k][e],s[k+1][e],s[k+1][f],ch+f*.12+.008,ch+f*.12+.12,g0+k/n*L/2,g0+(k+1)/n*L/2)}
+    q(s[0][3],s[0][2],s[0][1],s[0][0],ch+.01,ch+.12,0,.05);q(s[n][0],s[n][1],s[n][2],s[n][3],ch+.01,ch+.12,0,.05)};
+  const zeta=y=>.375-y/1.96*.31,N=[0,.1562,.9877],gradini=[.19,.47,.76,1.06,1.36];for(const s of [-1,1])trave([s*.235,.009,.375],[s*.21,1.96,.065],[1,0,0],N,.0165,.049,9,.004);
+  gradini.forEach((y,i)=>trave([.219-i*.0036,y,zeta(y)],[-.219+i*.0036,y,zeta(y)],[0,1,0],[0,0,1],.012,.05,3,.0022,.5));
+  {const y=1.70,o=mesh(g,new THREE.CylinderGeometry(.0135,.0135,.44,12),M('#b98f68',{roughness:.7}),0,y,zeta(y));o.rotation.z=Math.PI/2}
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(po,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));G.computeVertexNormals();lg.map.wrapS=lg.map.wrapT=THREE.RepeatWrapping;mesh(g,G,lg);
+  // asciugamani piegati a cavallo dei gradini: davanti lunghi, dietro più corti, con la balza ricamata
+  const spugnaT=(base,balza)=>M('#ffffff',{side:THREE.DoubleSide,roughness:1,map:tela(256,512,c=>{c.fillStyle=base;c.fillRect(0,0,256,512);for(let i=0;i<2600;i++){c.fillStyle=caso()>0?'rgba(255,255,255,.2)':'rgba(140,125,100,.06)';c.fillRect((caso()+.5)*256,(caso()+.5)*512,2,3)}
+    if(balza)for(let i=0;i<46;i++){const x=(i%6)*46+12+caso()*22,y=Math.floor(i/6)*66+30+caso()*26,q=4.5+caso()*2,f=balza[i%2];c.fillStyle=f;for(let a=0;a<5;a++){c.beginPath();c.arc(x+Math.cos(a*1.257)*q,y+Math.sin(a*1.257)*q,q*.72,0,7);c.fill()}c.fillStyle=f===balza[0]?'#e3c65a':'#a8792a';c.beginPath();c.arc(x,y,q*.5,0,7);c.fill();c.strokeStyle='#8b9a68';c.lineWidth=2;c.beginPath();c.moveTo(x+q,y+q*1.5);c.quadraticCurveTo(x+q*2.6,y+q*2,x+q*3,y+q*3.4);c.stroke()}
+    for(const y of [28,484]){c.fillStyle='rgba(255,253,246,.7)';c.fillRect(0,y-10,256,20);c.strokeStyle='rgba(120,105,80,.3)';c.lineWidth=2;c.strokeRect(-4,y-10,264,20)}
+    c.fillStyle='rgba(150,135,105,.6)';c.fillRect(0,0,256,4);c.fillRect(0,508,256,4)})});
+  const telo=(k,x,w,av,di,m,f)=>pezzo(g,'Asciugamano',()=>{const y=gradini[k]+.012,z=zeta(y),r=.058,nu=12,L=[];for(let i=0;i<=5;i++)L.push([-1,i/5]);for(let i=1;i<6;i++)L.push([0,i/6]);for(let i=0;i<=8;i++)L.push([1,i/8]);
+    const P=[],V=[],I=[],tot=av+di+.07;for(let j=0;j<L.length;j++){const [lato,t]=L[j];for(let i=0;i<=nu;i++){const u=i/nu*2-1;let yy,zz,s,giu;if(lato<0){giu=(1-t)*di;yy=y+.004-giu;s=di-giu;zz=Math.max(z-r-giu*.02,.014)}else if(lato===0){const a=Math.PI*(1-t);giu=0;yy=y+.004+Math.sin(a)*.006;zz=z+Math.cos(a)*r;s=di+.07*t}else{giu=t*av;yy=y+.004-giu;s=di+.07+giu;zz=z+r+giu*.02+(giu>.02?.014:0)}
+      if(lato>0)zz=Math.max(zz,zeta(yy)+.058+(av>.36?.045:.018)*Math.min(1,giu/.2)); // davanti ai gradini sotto
+      // le pieghe si aprono verso il basso, il bordo pende un po' storto
+      const h=Math.min(1,giu/.22),o=lato<0?.45:1;zz+=(Math.sin(u*5.2+f)*.013+Math.sin(u*11+f*2.3)*.005)*h*o;yy-=Math.sin(u*2.2+f)*.012*h;P.push(x+u*w/2*(1-.05*h+.03*Math.sin(giu*14+f)),yy,zz);V.push(i/nu,s/tot);if(j&&i){const a=j*(nu+1)+i,b=a-nu-1;I.push(b-1,b,a,b-1,a,a-1)}}}
+    const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(P,3));q.setAttribute('uv',new THREE.Float32BufferAttribute(V,2));q.setIndex(I);q.computeVertexNormals();mesh(g,q,m)});
+  const ric=spugnaT('#ece7da',['#5c7bb0','#d9b23f']),liscia=spugnaT('#e6dfcf');telo(3,-.012,.34,.44,.34,ric,.4);telo(2,.035,.29,.27,.24,liscia,2.1);telo(1,-.035,.31,.26,.2,ric,3.7)}
  // mobiletto a tre ripiani accanto allo specchio, con l'abat-jour: dal video del bagno. spec/mobili-legno.md
  {const g=cosa('tavolino-bagno',1,395,21),A=FM.atlante('bagno'),uv=(c,u,v)=>FM.uv(A,c,u,v),G=new THREE.Group();G.position.z=-.17;g.add(G);const sp=(k,n)=>(l,L,t)=>uv(k,Math.abs((l/L*n)%2-1),t);
   const giro=[[-.30,0],[-.30,.17],[-.30,.325],[-.297,.334],[-.288,.34],[-.15,.34],[0,.34],[.15,.34],[.288,.34],[.297,.334],[.30,.325],[.30,.17],[.30,0]];
@@ -2305,11 +2346,42 @@ let soffittoStudio;
   pezzo(g,'Tappetino',()=>{const f=foto('studio-tappetino');mesh(g,new THREE.PlaneGeometry(.9,.4),f,.2,y+.0037,.1,-PI/2).castShadow=false;B(g,.9,.003,.4,n,.2,y+.0017,.1)});
   pezzo(g,'Tastiera',()=>{R(g,.45,.024,.137,.005,n,.13,y+.016,.12);const f=foto('studio-tastiera',{roughness:.6,emissive:'#5a5a5a'});f.emissiveMap=f.map;mesh(g,new THREE.PlaneGeometry(.446,.133),f,.13,y+.0285,.12,-PI/2).castShadow=false});
   pezzo(g,'Mouse',()=>{const o=Sf(g,.05,n,.46,y+.018,.12,.62,.36,1);o.name='mouse'});
-  conScheda('studio-portatile',()=>pezzo(g,'Portatile',()=>{const q=new THREE.Group();q.position.set(.56,y,-.13);q.rotation.y=-.35;g.add(q);for(const s of [-1,1]){B(q,.02,.012,.24,gr,s*.12,.006,0);Asta(q,[s*.12,.01,.1],[s*.12,.1,-.09],.006,gr)}R(q,.32,.014,.225,.004,gr,0,.095,0,.38);const k=B(q,.27,.002,.09,M('#30343a'),0,.114,-.03,.38);const sc=new THREE.Group();sc.position.set(0,.135,-.105);sc.rotation.x=-.2;q.add(sc);R(sc,.32,.21,.008,.004,gr,0,.105,0);B(sc,.3,.185,.001,nero,0,.108,.0048);schermo('studio-portatile',.3,.185,sc,0,.108,.0058)}));
+  // portatile di lavoro HP: scocca argento, tasti chiari stampati su una sola immagine, supporto a cuneo. spec/studio.md 15
+  const tela=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+  const scoccaHP=tela(1280,880,c=>{const rr=(x,y,w,h,r,f)=>{c.fillStyle=f;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()},gA=c.createLinearGradient(0,0,0,880);gA.addColorStop(0,'#c3c7cb');gA.addColorStop(1,'#d3d6d9');c.fillStyle=gA;c.fillRect(0,0,1280,880);
+    rr(70,0,1140,26,6,'#26282b');rr(108,72,1064,414,14,'#a3a8ad');rr(112,77,1056,408,12,'#b4b9be');
+    const tasto=(x,y,w,h,su,giu,pic)=>{rr(x,y+3,w,h,7,'#8d9399');rr(x,y,w,h,7,'#454d57');rr(x+2,y+1,w-4,h-5,6,'#56606c');c.fillStyle='#e6eaee';c.textBaseline='middle';c.textAlign='left';if(giu){c.font='600 17px Arial';c.fillText(su,x+10,y+16);c.fillText(giu,x+10,y+h-18)}else if(su){c.font=(pic?'600 14px':'600 23px')+' Arial';c.textAlign=pic?'left':'center';c.fillText(su,pic?x+9:x+w/2,y+h/2)}};
+    // ogni riga riempie la stessa larghezza: [scritta, larghezza in tasti, scritta sotto]
+    const X=120,W=1040,riga=(y,h,t)=>{const u=(W+6)/t.reduce((a,k)=>a+(k[1]||1),0);let x=X;for(const [a,l=1,b,pic] of t){if(a!==null)tasto(x,y,u*l-6,h,a,b,pic);x+=u*l}};
+    riga(84,40,[['esc',1,'',1],...[...Array(12)].map((_,i)=>['f'+(i+1),1,'',1]),['stamp',1,'',1],['canc',1,'',1],['⏻',1,'',1]]);
+    riga(130,64,[['|',1,'\\'],['!',1,'1'],['"',1,'2'],['£',1,'3'],['$',1,'4'],['%',1,'5'],['&',1,'6'],['/',1,'7'],['(',1,'8'],[')',1,'9'],['=',1,'0'],['?',1,"'"],['^',1,'ì'],['⟵',2]]);
+    riga(200,64,[['tab',1.5,'',1],...'QWERTYUIOP'.split('').map(k=>[k]),['é',1,'è'],['*',1,'+'],[null,1.5]]);
+    riga(270,64,[['bloc maiusc',1.75,'',1],...'ASDFGHJKL'.split('').map(k=>[k]),['ç',1,'ò'],['°',1,'à'],['§',1,'ù'],[null,1.25]]);
+    {const u=(W+6)/15,x=X+u*13.75;rr(x,203,u*1.25-6,131,7,'#8d9399');rr(x,200,u*1.25-6,131,7,'#56606c');rr(X+u*13.5,200,u*1.5-6,61,7,'#56606c');c.fillStyle='#e6eaee';c.font='600 24px Arial';c.textAlign='center';c.fillText('↵',x+u*.6,265)}
+    riga(340,64,[['⇧',1.25],['>',1,'<'],...'ZXCVBNM'.split('').map(k=>[k]),[';',1,','],[':',1,'.'],['_',1,'-'],['⇧',2.75]]);
+    riga(410,64,[['ctrl',1.2,'',1],['fn',1,'',1],['⊞',1],['alt',1,'',1],['',5.6],['alt gr',1.1,'',1],['ctrl',1.1,'',1],['◂'],[null,1],['▸']]);
+    {const u=(W+6)/15,x=X+u*13;for(const [y,k] of [[410,'▴'],[443,'▾']]){rr(x,y,u-6,29,5,'#56606c');c.fillStyle='#e6eaee';c.font='600 17px Arial';c.fillText(k,x+u/2-3,y+15)}}
+    c.fillStyle='#24272b';c.beginPath();c.arc(582,302,10,0,7);c.fill();c.fillStyle='#4a5057';c.beginPath();c.arc(580,299,6,0,7);c.fill();
+    c.fillStyle='#777d83';for(let y=100;y<470;y+=11)for(const x of [30,41,52,63,1216,1227,1238,1249])c.fillRect(x,y,4,4);
+    rr(396,528,430,298,14,'#9da2a7');rr(399,531,424,292,12,'#c6cacd');
+    c.strokeStyle='#8b9096';c.lineWidth=2;c.strokeRect(1,1,1278,878)});
+  const logo=(testo,font,f='#eef0f2')=>tela(256,256,c=>{c.clearRect(0,0,256,256);c.strokeStyle=c.fillStyle=f;c.lineWidth=9;c.beginPath();c.arc(128,128,112,0,7);c.stroke();c.font=font;c.textAlign='center';c.textBaseline='middle';c.fillText(testo,128,134)}),marchio=t=>new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false});
+  conScheda('studio-portatile',()=>pezzo(g,'Portatile',()=>{const q=new THREE.Group();q.position.set(.56,y,-.13);q.rotation.y=-.35;g.add(q);const st=M('#b9bcc0',{roughness:.55}),cuneo=new THREE.Shape([[-.115,0],[.125,0],[.125,.05],[.112,.05],[.108,.036],[-.115,.128]].map(v=>new THREE.Vector2(...v)));
+    const cu=new THREE.ExtrudeGeometry(cuneo,{depth:.022,bevelEnabled:false});for(const s of [-1,1]){const o=mesh(q,cu,st,s*.13+.011,0,0);o.rotation.y=-PI/2;}B(q,.24,.012,.05,st,0,.03,.07);B(q,.24,.05,.012,st,0,.05,-.09);
+    const b=new THREE.Group();b.position.set(0,.093,-.002);b.rotation.x=.38;q.add(b);const ag=M('#c6cace',{roughness:.4,metalness:.35,emissive:'#1c1d1f'});R(b,.323,.0135,.222,.005,ag,0,0,0);
+    const fa=M('#ffffff',{map:scoccaHP,roughness:.55});mesh(b,new THREE.PlaneGeometry(.317,.217),fa,0,.0072,0,-PI/2).castShadow=false;B(b,.05,.002,.004,nero,0,.0065,.1105);const ce=Cy(b,.005,.005,.27,nero,0,.008,-.109,8);ce.rotation.z=PI/2;
+    const sc=new THREE.Group();sc.position.set(0,.139,-.105);sc.rotation.x=-.2;q.add(sc);R(sc,.323,.215,.006,.004,ag,0,.108,0);B(sc,.317,.208,.0008,nero,0,.108,.0033);schermo('studio-portatile',.302,.189,sc,0,.113,.0042);Cy(sc,.0018,.0018,.001,gr,0,.21,.004,10).rotation.x=PI/2;
+    const lg=mesh(sc,new THREE.PlaneGeometry(.034,.034),marchio(logo('hp','italic 700 150px Arial','#3a3f45')),0,.112,-.0034);lg.rotation.y=PI;lg.castShadow=false}));
   pezzo(g,'Cuffie',()=>{To(g,.075,.009,n,-.1,y+.02,.02,PI/2-.15,0,.3,PI*1.25);for(const s of [-1,1]){const o=Cy(g,.036,.036,.028,n,-.1+s*.07,y+.036,.055,16);o.rotation.z=PI/2-.3*s}});
   pezzo(g,'Borraccia verde',()=>{const v=M('#6f8268',{roughness:.45});Cy(g,.036,.036,.2,v,-.32,y+.1,-.06,20);Cy(g,.02,.034,.03,v,-.32,y+.215,-.06,20);Cy(g,.021,.021,.03,n,-.32,y+.245,-.06,16);To(g,.014,.004,n,-.32,y+.268,-.06)});
   pezzo(g,'Scatola dorata',()=>B(g,.27,.11,.19,M('#a58a4c',{roughness:.45,metalness:.25,emissive:'#241c08'}),-.58,y+.055,-.18));
-  echoDot(g,-.24,y,-.2)}
+  echoDot(g,-.24,y,-.2);
+  // il Dell personale, chiuso. spec/studio.md 16
+  conScheda('studio-dell',()=>pezzo(g,'Portatile Dell',()=>{const q=new THREE.Group();q.position.set(-.6,y,.17);q.rotation.y=.07;g.add(q);const c=M('#8b8f94',{roughness:.42,metalness:.4,emissive:'#15161a'}),so=M('#5d6165',{roughness:.5,metalness:.3});
+    for(const x of [-1,1])for(const z of [-1,1])B(q,.05,.003,.012,n,x*.13,.0015,z*.105);R(q,.379,.0095,.25,.0045,so,0,.0075,0);R(q,.38,.0075,.251,.0036,c,0,.0162,0);B(q,.374,.0015,.245,nero,0,.0123,0);
+    for(const x of [-1,1]){const o=Cy(q,.0062,.0062,.05,so,x*.12,.0115,-.123,10);o.rotation.z=PI/2}
+    for(const [x,z,l] of [[-.1905,-.07,.014],[-.1905,-.045,.013],[.1905,-.06,.013],[.1905,.02,.022]])B(q,.0012,.0045,l,nero,x*.9985,.0076,z);B(q,.03,.0012,.0014,M('#f2f2ee',{emissive:'#8a8a84'}),0,.006,.1252);
+    mesh(q,new THREE.PlaneGeometry(.05,.05),marchio(logo('DELL','700 74px Arial')),0,.0204,0,-PI/2).castShadow=false}))}
  {const g=posa('cestino-studio',1,L-28,24),m=M('#e8e8e6',{roughness:.5,transparent:true,opacity:.8,side:THREE.DoubleSide});mesh(g,new THREE.CylinderGeometry(.13,.1,.3,20,1,true),m,0,.155,0);Cy(g,.1,.1,.01,m,0,.008,0,20);To(g,.13,.006,candido,0,.305,0,PI/2)}
  // --- sedia da ufficio nera
  {const g=posa('sedia-ufficio',1,L-SL/2,SP+42,PI),n=M('#1b1b1d',{roughness:.55}),pl=M('#111113',{roughness:.4});for(let i=0;i<5;i++){const a=i*PI*2/5+.3,x=Math.cos(a)*.29,z=Math.sin(a)*.29;Asta(g,[0,.1,0],[x,.07,z],.018,pl);Sf(g,.03,pl,x,.03,z)}Cy(g,.026,.026,.32,pl,0,.26,0);R(g,.48,.09,.47,.04,n,0,.46,0);const s=R(g,.45,.52,.075,.035,n,0,.83,-.235);s.rotation.x=-.12;B(g,.05,.3,.02,pl,0,.6,-.25,-.12);
@@ -2856,7 +2928,8 @@ const INFO={
   'divano-studio':['Divano grigio',{'Posti':'due','Tessuto':'tela grigio tortora','Misure':'170 × 100 cm','Altezze':'seduta 45, braccioli 58, schienale 90','Seduta':'profonda 55 cm'}],
   'scrivania-studio':['Scrivania bianca',{'Misure':'180 × 80 cm, alta 73','Sopra':'monitor Dell P2419H da 24 pollici, portatile, tastiera, tappetino'}],
   'studio-monitor':['Monitor',{'Marca e modello':'Dell P2419H','Schermo':'24 pollici','Sopra':'findomestic.it'}],
-  'studio-portatile':['Portatile',{'Dove':'sul supporto, accanto al monitor','Sopra':'sfondo Findomestic'}],
+  'studio-dell':['Portatile Dell',{'Modello':'Dell Inspiron 5579, personale','Misure':'38 × 25 cm, chiuso alto 2'}],
+  'studio-portatile':['Portatile HP',{'Uso':'lavoro','Dove':'sul supporto, accanto al monitor','Sopra':'sfondo Findomestic'}],
   'cestino-studio':['Cestino bianco',{'Dove':'sotto la scrivania'}],
   'sedia-ufficio':['Sedia da ufficio',{'Colore':'nera, con braccioli'}],
   'panca-studio':['Panca per gli addominali',{'Misure':'140 × 40 cm'}],
@@ -2950,7 +3023,7 @@ const INFO={
   'tavolino-bagno':['Mobiletto a tre ripiani',{'Misure':'circa 60 × 34 × 82 cm, stimate dal video'}],
   'lettiera':['Lettiera coperta',{'Posizione':'stimata dal video'}],
   'cassa-bagno':['Cassapanca del bagno',{'Dove':'davanti al termosifone','Misure':'circa 86 × 36 × 44 cm, stimate dal video'}],
-  'scala-asciugamani':['Scala portasciugamani',{'Misure':'stimata dal video'}],
+  'scala-asciugamani':['Scala portasciugamani',{'Materiale':'legno vecchio, un piolo e cinque gradini','Misure':'50 × 42 cm, alta 196 (stimate dal video)'}],
   'portarotolo':['Portarotolo con scopino',{'Posizione':'stimata dal video'}],
   'tappeto-bagno':['Tappeto',{'Misure':'circa 105 × 57 cm, stimate dal video'}],
   'quadro-bagno-montagna':['Quadro',{'Soggetto':'strada tra le rocce con figure e monti','Misure':'32 × 37,5 cm con la cornice','Da terra':'159 cm, 9 sopra i mattoncini'}],

@@ -1,0 +1,12 @@
+// spec/studio.md 15-16, spec/bagno.md 5, spec/corridoio.md 8
+import {apri} from './comune.mjs';
+const {pg,check,done}=await apri();
+const m=await pg.evaluate(()=>{const {movable,THREE,scene}=__t;scene.updateMatrixWorld(true);const mis=(l)=>{const b=new THREE.Box3();l.forEach(o=>b.expandByObject(o));const v=b.getSize(new THREE.Vector3());return {w:[v.x,v.y,v.z].map(q=>Math.round(q*100)),min:b.min,max:b.max}},info=k=>{const l=[];scene.traverse(o=>{if(o.isMesh&&o.userData.info===k&&!o.userData.fuso)l.push(o)});return l},g=n=>movable.find(o=>o.userData.name===n);
+ const ok=o=>{let t=0,b=true;o.traverse(m=>{if(!m.isMesh)return;const G=m.geometry;t+=(G.index||G.attributes.position).count/3;for(const k of ['position','normal','uv'])if(G.attributes[k]&&![...G.attributes[k].array].every(Number.isFinite))b=false});return {t,b}};
+ const ro=g('robot'),sc=g('scala-asciugamani'),sd=movable.find(o=>/scrivania-studio/.test(o.userData.name));const L=sc.children.concat(...sc.children.map(c=>c.children)).find(m=>m.isMesh&&!m.geometry.index&&m.geometry.attributes.position.count>400),Q=L.geometry.attributes.position.array;let vol=0;for(let i=0;i<Q.length;i+=9)vol+=(Q[i]*(Q[i+4]*Q[i+8]-Q[i+5]*Q[i+7])-Q[i+1]*(Q[i+3]*Q[i+8]-Q[i+5]*Q[i+6])+Q[i+2]*(Q[i+3]*Q[i+7]-Q[i+4]*Q[i+6]))/6;return {vol,dell:mis(info('studio-dell')),hp:info('studio-portatile').length,tappeto:0,ro:{...ok(ro),...mis([ro])},sc:{...ok(sc),...mis([sc])},pezzi:[...__piccoli(sc),...__piccoli(sd)].map(p=>p.nome)}});
+check('16 Dell chiuso, circa 38 x 25 x 2',m.dell.w[1]===2&&Math.min(m.dell.w[0],m.dell.w[2])>=25&&Math.max(m.dell.w[0],m.dell.w[2])<=42,JSON.stringify(m.dell));
+check('16 poggia sulla scrivania',Math.abs(m.dell.min.y-.73)<.003,m.dell.min.y);check('15-16 HP e Dell sono due pezzi',m.hp>0&&m.pezzi.includes('Portatile')&&m.pezzi.includes('Portatile Dell'),m.pezzi.join());
+check('8 robot alto 9,7 circa, base compresa',m.ro.w[1]===10,JSON.stringify(m.ro));check('8 robot poggia a terra',m.ro.min.y>-.001&&m.ro.min.y<.004,m.ro.min.y);check('8 robot e scala leggeri e senza buchi',m.ro.b&&m.sc.b&&m.ro.t<2500&&m.sc.t<2500,`${m.ro.t} ${m.sc.t}`);
+check('5 scala alta circa 196',Math.abs(m.sc.w[1]-197)<=2,JSON.stringify(m.sc.w));check('5 tre asciugamani che si tolgono',m.pezzi.filter(n=>/^Asciugamano/.test(n)).length===3,m.pezzi.join());
+check('5 il legno della scala è pieno, facce verso fuori',m.vol>.01&&m.vol<.03,m.vol);
+await done();

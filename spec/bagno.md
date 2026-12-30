@@ -4,7 +4,7 @@
 2. La porta coincide con quella del corridoio; si passa solo a porta aperta.
 3. Mattoncini rossi 7,5 x 15 fino a 150 cm, nella doccia lo stesso gres del pavimento, doghe in orizzontale, alto 210 dal piatto (218 da terra), sopra bianco; pavimento in gres effetto legno scuro, doghe 16 x 100 lungo A-B.
 4. Finestra a un'anta 81 x 145 con vetro satinato, davanzale a 121 cm; cinghia della tapparella sul muretto.
-5. Ci sono wc, bidet, lavabo, specchio, doccia, termosifone (60 x 80), mobiletto giallo, tavolino, lettiera, scala portasciugamani e portarotolo.
+5. Ci sono wc, bidet, lavabo, specchio, doccia, termosifone (60 x 80), mobiletto giallo, tavolino, lettiera, scala portasciugamani e portarotolo. La scala (30/12, dal video e dalla foto 11 del corridoio) è di legno vecchio: due montanti a tavola scuri, larghi circa 10 cm e spessi 3,5, non perfettamente diritti; in cima un piolo tondo chiaro, sotto cinque gradini a tavoletta di legno chiaro consumato. Tre asciugamani chiari, due a fiori blu e gialli, piegati a cavallo dei gradini, si tolgono uno per uno. Misure 50 x 42 x 196 e numero dei gradini stimati.
 6. Le lampade si accendono e si spengono.
 7. Il bagno è una voce a parte (salotto.html#bagno). Entro 50.000 triangoli.
 8. Doccia: piatto alto 8, vetro fisso largo 120 dal lato del muretto e alto fino a 203 da terra, lato aperto a sinistra (46 cm, verso E-F); gli accappatoi pendono dentro. Il vetro non si attraversa.

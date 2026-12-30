@@ -16,3 +16,5 @@ Entrando dal corridoio: a sinistra la libreria e il divano, in fondo la finestra
 12. Non si disegnano zaini, vestiti, sacchetti, cavi e le cose sparse.
 13. La stanza è nel menu e non è più "in arrivo".
 14. Monitor e portatile hanno lo schermo che si accende e si spegne dalla loro scheda (richiesta di Filippo, 29/12/2026). Il monitor mostra una pagina di findomestic.it, il portatile uno sfondo con il pupazzo e il logo. Partono accesi, la scelta resta salvata sul telefono. Niente persone, offerte o tassi nelle immagini.
+15. Il portatile di lavoro è un HP (Filippo, 30/12/2026): argento, tasti grigio scuro con lettere italiane, senza tastierino, tasto di puntamento, tappetino tattile, logo sul coperchio, sul supporto grigio a cuneo. Modello non noto: la disposizione dei tasti è quella tipica HP da 14 pollici, immaginata nei dettagli.
+16. Il Dell personale di Filippo (Inspiron 5579) sta chiuso sulla scrivania, a sinistra del tappetino. Si sposta, si nasconde e ha la sua scheda. Circa 38 x 25 x 2 cm, posto e colore scelti da noi.
