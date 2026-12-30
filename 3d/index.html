@@ -1867,7 +1867,7 @@ Object.assign(MATERIALI,{'terrazzo-tenda':'data:image/jpeg;base64,/9j/4AAQSkZJRg
     // candeletta
     giro([[.28,0],[.28,2.1],[.12,2.4],[0,2.4]],avorio,u+r*.78+.75,0,v+r*.78+.75,6);
     // griglia di ghisa: anello smussato su quattro piedini, quattro bracci alti che portano la pentola
-    giro([[R-2.1,1.0],[R-2.1,1.5],[R-1.7,1.75],[R-.4,1.75],[R,1.5],[R,1.0]],ghisa,u,0,v,30);
+    giro([[R,1.0],[R,1.5],[R-.4,1.75],[R-1.7,1.75],[R-2.1,1.5],[R-2.1,1.0]],ghisa,u,0,v,30);
     const est=i===2?1.5:2.0,int=i===2?4.6:2.9;
     for(const [x,y] of [[1,0],[-1,0],[0,1],[0,-1]]){const e=R+(y&&i!==2?1.6:est);barra([x*int,y*int],[x*e,y*e],.62,ghisa,3.7,4.6,u,v);barra([x*(R-2.1),y*(R-2.1)],[x*R,y*R],1.15,ghisa,0,3.8,u,v)}});
    // cinque manopole avorio, quadrate e molto arrotondate, con il fianco che si allarga
