@@ -8,7 +8,7 @@ for(const k in prima)check('2 di partenza '+k,prima[k][0]===!['portone','porta-s
 const dentro=(x,z)=>pg.evaluate((x,z)=>__inside(x,z),x,z);
 // tocco vero sul portone
 await view('dentro');
-await pg.evaluate(()=>{const {camera,renderer}=__t;renderer.setAnimationLoop(null);camera.position.set(7.9,1.5,2);camera.rotation.set(0,0,0);camera.fov=70;camera.updateProjectionMatrix();renderer.render(__t.scene,camera)});
+await pg.evaluate(()=>{const {camera,renderer}=__t;renderer.setAnimationLoop(null);__uniti();camera.position.set(7.9,1.5,2);camera.rotation.set(0,0,0);camera.fov=70;camera.updateProjectionMatrix();camera.updateMatrixWorld();for(let i=0;i<4;i++)__alleggerisci();renderer.render(__t.scene,camera)});
 const punto=await pg.evaluate(()=>{const {THREE,camera,scene}=__t;let o;scene.traverse(x=>{if(!o&&x.userData.info==='portone'&&x.children.length&&__porte3d.portone.ante[0][0]===x)o=x});
   const c=new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());c.y=1.5;const v=c.project(camera);return {x:(v.x+1)/2*innerWidth,y:(1-v.y)/2*innerHeight}});
 await pg.touchscreen.tap(punto.x,punto.y);await wait(600);

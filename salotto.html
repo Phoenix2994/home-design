@@ -192,7 +192,7 @@ const ombreSoffitto=new THREE.Group();
 const muroDentro=muro.clone(),muroDentroLato=muro.clone();muroDentro.emissive.set('#b7b7b6');muroDentroLato.emissive.set('#adadac');scene.add(ombreSoffitto);
 const porta=muro.clone();
 // porte: ogni anta gira sul suo cardine; i vani bui si vedono solo a porta aperta. spec/porte.md
-const porte={},anta=(k,o,c,a,ap=false)=>{o.userData.info=k;o.rotation.y=ap?a:c;(porte[k]??={aperta:ap,ante:[],vani:[]}).ante.push([o,c,a])};
+const nonUnire=new Set(),porte={},anta=(k,o,c,a,ap=false)=>{o.userData.info=k;o.rotation.y=ap?a:c;(porte[k]??={aperta:ap,ante:[],vani:[]}).ante.push([o,c,a])};
 const vano=(k,x,z,ry,w,h)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,.9),new THREE.MeshBasicMaterial({color:'#24211d',side:THREE.BackSide}));m.position.set(x-Math.sin(ry)*.47,h/2+.002,z-Math.cos(ry)*.47);m.rotation.y=ry;m.visible=false;scene.add(m);porte[k].vani.push(m);return m};
 window.__porte3d=porte;
 // le lampade vere di casa: accese solo di sera (spec/luci.md)
@@ -2471,56 +2471,49 @@ function appendiQui(e){setRay(e);const q=muroSotto(),Q=DA_APPENDERE[appendo],w=Q
   const t=Math.min(q.a-w-.01,Math.max(q.da+w+.01,0)),y=Math.min(2.5,q.su-h-.01,Math.max(.6,q.giu+h+.01,q.p.y)),k=appendo,vecchio=quadroAppeso(k);if(vecchio)togliOggetto(vecchio);
   const g=creaQuadro({nome:'quadro-'+k,quadro:k,x:q.p.x+q.dir[0]*t,z:q.p.z+q.dir[1]*t,giro:Math.atan2(q.n.x,q.n.z),da:q.da+w+.01-t,a:q.a-w-.01-t});g.position.y=y-1.5;lasciaMuro();furniture.visible=true;$('furn').classList.add('on');ricorda();sposta(g);suggerisci('Appeso. Trascinalo per sistemarlo, poi premi Fatto.')}
 const NOMI_STANZE={salotto:'in salotto',ingresso:'nell’ingresso',corridoio:'in corridoio',camera:'in camera',bagno:'in bagno',cucina:'in cucina',terrazzino:'sul terrazzino',studio:'nello studio'};
-// Panca ad angolo dell'ingresso, solo in un progetto. Origine nell'angolo: x lungo il muro del portone, z lungo quello del salotto. spec/panca-ingresso.md
-function pancaAngolo(g){const A=FM.atlante('cassapanca',{roughness:.42}),uv=(c,u,v)=>FM.uv(A,c,u,v),pari=v=>Math.abs(((v%2)+2)%2-1),LX=1.30,LZ=1.15,P=.40,H=.45,G=new THREE.Group();g.add(G);
- const ottone=M('#b98f45',{metalness:.6,roughness:.32}),scura=M('#1a100b',{roughness:.8});
- // legno lungo x o lungo z: la venatura segue il pezzo
- const asse=(w,h,d,x,y,z)=>{const o=FM.cassa(G,A,w,h,d,x,y,z,'scuro','piano');if(d>w){const p=o.geometry.attributes.position,u=o.geometry.attributes.uv;for(let i=0;i<24;i++){const f=i>>2;u.setXY(i,...(f===2||f===3?uv('piano',p.getZ(i)/d+.5,p.getX(i)/w*.6+.5):uv('scuro',p.getZ(i)/d+.5,.5-p.getY(i)/h)))}}return o};
- // seduta a L e il suo contorno verso la stanza: cornice, fregio intagliato della cassapanca, listello
- FM.griglia(G,A.m,6,1,(i,j)=>[LX*i/6,H,P*j],(i,j)=>uv('piano',pari(i/6*2.1),.15+j*.8));FM.griglia(G,A.m,1,4,(i,j)=>[P*i,H,P+(LZ-P)*j/4],(i,j)=>uv('piano',pari(j/4*1.3+.4),.15+i*.8));
- const angoli=[[0,LZ],[P,LZ],[P,P],[LX,P],[LX,0]],giro=[angoli[0]];for(let i=1;i<angoli.length;i++){const a=angoli[i-1],b=angoli[i],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.09);for(let k=1;k<=n;k++)giro.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}
- FM.bordo(G,A.m,giro,[[-.014,.412],[-.004,.415],[.000,.424],[.004,.432],[.001,.440],[-.005,H]],(l,L,t)=>uv('scuro',pari(l/.5),1-t));
- FM.bordo(G,A.m,giro,[[-.016,.366],[-.014,.412]],(l,L,t)=>uv('fronte',.02+.94*pari(l/.70),.066-.062*t));
- FM.bordo(G,A.m,giro,[[-.022,.352],[-.012,.355],[-.011,.363],[-.016,.366]],(l,L,t)=>uv('scuro',pari(l/.5),1-t));
- // due ripiani per le scarpe, pieni anche nell'angolo; montanti, fianchi con il pannello di radica e zoccolo
- for(const y of [.065,.215]){asse(LX-.03,.02,P-.025,(LX-.03)/2,y,(P-.025)/2);asse(P-.025,.02,LZ-P,(P-.025)/2,y,P-.03+(LZ-P)/2)}
- asse(LX-.06,.065,.02,LX/2,0,P-.075);asse(.02,.065,LZ-P,P-.075,0,P-.06+(LZ-P)/2);
- for(const [x,z] of [[P-.035,P-.035],[.86,P-.035],[P-.035,.79]])asse(.034,.36,.034,x,0,z);
- asse(.028,.36,P-.022,LX-.028,0,(P-.022)/2);asse(P-.022,.36,.028,(P-.022)/2,0,LZ-.028);
- const fianco=(f)=>FM.griglia(G,A.m,1,1,(i,j)=>f(i,j),(i,j)=>uv('fronte',.24+.44*i,j?.93:.09));
- fianco((i,j)=>[LX-.0125,j?.03:.345,.365-.35*i]);fianco((i,j)=>[.015+.35*i,j?.03:.345,LZ-.0125]);
- // due tavole a muro con i ganci di ottone
- for(const lungoX of [true,false]){const da=.05,a=lungoX?LX-.01:LZ-.02,n=a-da,pos=(t,d)=>lungoX?[t,d]:[d,t];
-  {const [x,z]=pos(da+n/2,.010);asse(lungoX?n:.02,.085,lungoX?.02:n,x,1.205,z)}
-  const r=lungoX?[[a,0],[a,.02],[da,.02],[da,0]].reverse():[[0,a],[.02,a],[.02,da],[0,da]],c=[r[0]];for(let i=1;i<4;i++)for(let k=1;k<=4;k++)c.push([r[i-1][0]+(r[i][0]-r[i-1][0])*k/4,r[i-1][1]+(r[i][1]-r[i-1][1])*k/4]);
-  FM.bordo(G,A.m,c,[[0,1.286],[.007,1.289],[.010,1.296],[.006,1.303],[-.018,1.304]],(l,L,t)=>uv('scuro',pari(l/.5),1-t));
-  for(let i=0;i<5;i++){const t=.22+i*(lungoX?.25:.205),q=(d,y)=>{const [x,z]=pos(t,d);return new THREE.Vector3(x,y,z)},metti=(ge,p)=>{const o=new THREE.Mesh(ge,ottone);o.position.copy(p);o.castShadow=true;G.add(o);return o};
-   const b=metti(new THREE.CylinderGeometry(.017,.019,.006,14),q(.023,1.25));if(lungoX)b.rotation.x=Math.PI/2;else b.rotation.z=-Math.PI/2;b.userData.gancio=true;
-   for(const pt of [[[.024,1.254],[.050,1.246],[.072,1.262],[.078,1.288]],[[.024,1.246],[.034,1.222],[.050,1.214],[.058,1.228]]]){metti(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pt.map(p=>q(...p))),8,.0042,6),new THREE.Vector3());metti(new THREE.SphereGeometry(.0085,10,7),q(...pt[3]))}}}
- G.traverse(o=>{if(o.isMesh)o.userData.panca=!o.userData.gancio&&o.material!==ottone});
- for(const o of G.children)if(o.geometry){o.geometry.computeBoundingBox();if(o.geometry.boundingBox.min.y+o.position.y>1)o.userData.panca=false}
- // una giacca appesa: corpo con le pieghe, maniche, collo e chiusura. (0,0) è il gancio, z verso la stanza
- const giacca=(nome,x,z,ry,tinta,lunga,seme)=>pezzo(g,nome,()=>{const o=new THREE.Group();o.position.set(x,1.262,z);o.rotation.y=ry;g.add(o);const m=M(tinta,{roughness:.95,side:THREE.DoubleSide}),filo=M('#2a2622',{roughness:.6});
-  const S=[[.035,.022,-.004],[.075,.045,-.03],[.125,.062,-.065],[.165,.076,-.12],[.180,.086,-.22],[.185,.092,-.36],[.192,.096,-.52],[.198,.092,-.62]],ny=S.length-1,na=28;
-  const punto=(a,j)=>{const [w,d,y]=S[j],p=j/ny,pieghe=1+.10*p*Math.sin(a*7+seme)+.05*p*Math.sin(a*11+seme*2.3);return [Math.cos(a)*w*pieghe,j<3?y:y*lunga/.62,.030+d*.62+Math.sin(a)*d*.62*pieghe]};
-  FM.maglia(o,m,...(()=>{const p=[],t=[],ind=[];for(let j=0;j<=ny;j++)for(let i=0;i<na;i++){p.push(...punto(i/na*Math.PI*2,j));t.push(i/na,j/ny)}for(let j=0;j<ny;j++)for(let i=0;i<na;i++){const a=j*na+i,b=j*na+(i+1)%na;ind.push(a,b,a+na,b,b+na,a+na)}return [p,t,ind]})());
-  for(const s of [-1,1]){const c=new THREE.CatmullRomCurve3([[s*.105,-.055,.062],[s*.180,-.12,.066],[s*.205,-.28,.074],[s*.200,-.44,.088],[s*.194,-.565*Math.min(1,lunga/.6),.098]].map(q=>new THREE.Vector3(...q))),r=[.040,.050,.050,.047,.043,.040,.041];
-   FM.griglia(o,m,10,6,(i,j)=>{const a=i/10*Math.PI*2,q=c.getPoint(j/6),k=r[j]*(1+.07*Math.sin(a*3+j*1.7+seme));return [q.x+Math.cos(a)*k*.85,q.y,q.z+Math.sin(a)*k]},(i,j)=>[i/10,j/6])}
-  FM.griglia(o,m,16,2,(i,j)=>{const a=i/16*Math.PI*2,k=[.046,.060,.064][j];return [Math.cos(a)*k,[.004,-.012,-.040][j]-(Math.sin(a)>0?.022*Math.sin(a):0),.048+Math.sin(a)*k*.62]},(i,j)=>[i/16,j/2]);
-  FM.griglia(o,filo,1,ny-1,(i,j)=>{const q=punto(Math.PI/2,j+1);return [(i-.5)*.007,q[1],q[2]+.002]},(i,j)=>[i,j])});
- const X=Math.PI/2;giacca('Giacca blu',.47,.0,0,'#26324a',.62,1);giacca('Giacca verde',.97,.0,0,'#4a5138',.56,2.6);giacca('Giacca bordeaux',.0,.425,X,'#5e232c',.58,4.1);giacca('Giacca cammello',.0,.835,X,'#a27c4e',.64,5.3);
- // paia di scarpe con la punta verso la stanza
- const scarpe=(nome,x,y,z,ry,tinta,suola,alta=1)=>pezzo(g,nome,()=>{const m=M(tinta,{roughness:.6,side:THREE.DoubleSide}),su=M(suola,{roughness:.8,side:THREE.DoubleSide});for(const s of [-1,1]){const o=new THREE.Group();o.position.set(x+Math.cos(ry)*s*.052,y,z-Math.sin(ry)*s*.052);o.rotation.y=ry;g.add(o);
-   const F=[[0,.018,.060],[.05,.031,.078],[.18,.035,.080],[.32,.034,.076],[.46,.036,.062],[.62,.043,.046],[.78,.045,.039],[.90,.038,.034],[.955,.030,.029],[.985,.018,.021],[1,-.0029,.002]],n=F.length-1,L=.275,zz=q=>-.135+q*L;
-   FM.griglia(o,m,n,8,(i,j)=>{const [q,w,h]=F[i],a=j/8*Math.PI;return [Math.cos(a)*Math.max(0,w),.018+Math.pow(Math.sin(a),.75)*h*(i<5?alta:1),zz(q)]},(i,j)=>[i/n,j/8]);
-   FM.griglia(o,su,n,3,(i,j)=>{const [q,w]=F[i];return [[1,1,-1,-1][j]*(w+.003),[0,.019,.019,0][j],zz(q)]},(i,j)=>[i/n,j/3]);
-   const b=new THREE.Mesh(new THREE.CircleGeometry(1,14),scura);b.scale.set(.021,.040,1);b.rotation.x=-Math.PI/2;b.position.set(0,.0195+.0795*alta,zz(.19));o.add(b)}});
- scarpe('Scarpe marroni',.62,.235,.20,0,'#5a3621','#1d1511');scarpe('Scarpe da ginnastica',1.08,.085,.20,0,'#d9d8d2','#f2f1ec');scarpe('Scarpe nere',.20,.235,.62,X,'#1c1b1c','#0e0e0e');scarpe('Scarpe rosse',.20,.085,.95,X,'#8a2a2a','#ece8e0');
+// Armadio basso e panca scarpiera dell'ingresso, tutti chiusi, solo in un progetto. Origine nell'angolo: x lungo il muro del portone, z lungo quello del salotto. spec/panca-ingresso.md
+function pancaAngolo(g){const A=FM.atlante('cassapanca',{roughness:.42}),uv=(c,u,v)=>FM.uv(A,c,u,v),pari=v=>Math.abs(((v%2)+2)%2-1),LZ=1.10,PA=.60,HA=1.25,LX=1.40,PP=.40,HP_=.45,ottone=M('#b98f45',{metalness:.6,roughness:.32}),buio=M('#120b07',{roughness:.9}),B=(p,w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);p.add(o);return o};
+ // la venatura segue il pezzo, lungo x, z o in verticale
+ const asse=(G,w,h,d,x,y,z)=>{const o=FM.cassa(G,A,w,h,d,x,y,z,'scuro','piano'),p=o.geometry.attributes.position,u=o.geometry.attributes.uv;for(let i=0;i<24;i++){const n=i>>3,a=n===0?p.getZ(i)/d+.5:p.getX(i)/w+.5,b=n===1?p.getZ(i)/d+.5:p.getY(i)/h+.5,su=n!==1&&h>(n===0?d:w),area=n===0?h*d:n===1?w*d:w*h;u.setXY(i,...uv(area>.03?'piano':'scuro',su?b:n===1&&d>w?b:a,su?a:n===1&&d>w?a:b))}return o};
+ const contorno=c=>{const r=[c[0]];for(let i=1;i<c.length;i++){const a=c[i-1],b=c[i],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.09);for(let k=1;k<=n;k++)r.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}return r};
+ // piano, cornice e fregio intagliato della cassapanca attorno al bordo in alto; H è la quota del piano
+ const cappello=(G,c,H)=>{const r=contorno(c);FM.bordo(G,A.m,r,[[-.014,H-.038],[-.004,H-.035],[.000,H-.026],[.004,H-.018],[.001,H-.010],[-.005,H]],(l,L,t)=>uv('scuro',pari(l/.5),1-t));FM.bordo(G,A.m,r,[[-.016,H-.084],[-.014,H-.038]],(l,L,t)=>uv('fronte',.02+.94*pari(l/.70),.066-.062*t));FM.bordo(G,A.m,r,[[-.022,H-.098],[-.012,H-.095],[-.011,H-.087],[-.016,H-.084]],(l,L,t)=>uv('scuro',pari(l/.5),1-t))};
+ // pannello di radica con le cornici in rilievo: una fila di quelli veri della cassapanca. Guarda verso +z
+ const pannello=(G,w,h,x,y,z,da=.04,a=.96)=>{const R=[[0,.012],[.05,.012],[.08,.004],[.13,.010],[.18,0],[.86,0],[.90,.009],[.95,.012],[1,.012]];return FM.griglia(G,A.m,1,R.length-1,(i,j)=>[x-w/2+w*i,y+h-h*R[j][0],z+R[j][1]],(i,j)=>uv('fronte',da+(a-da)*i,.095+.36*R[j][0]))};
+ const pomo=(G,x,y,z)=>{const p=(ge,zz)=>{const o=new THREE.Mesh(ge,ottone);o.position.set(x,y,z+zz);o.castShadow=true;G.add(o);return o};p(new THREE.CylinderGeometry(.019,.021,.005,16),.002).rotation.x=Math.PI/2;p(new THREE.CylinderGeometry(.006,.008,.018,10),.012).rotation.x=Math.PI/2;p(new THREE.SphereGeometry(.014,14,9),.026)};
+ // --- armadio: si costruisce visto da davanti (x da destra dell'angolo verso il salotto rovesciato), poi si gira verso la stanza
+ {const G=new THREE.Group();G.rotation.y=Math.PI/2;G.position.set(0,0,LZ/2);g.add(G);const W=LZ,s_=.03;   // qui x va da -W/2 (lato salotto) a W/2 (angolo), z è la profondità
+  FM.griglia(G,A.m,6,1,(i,j)=>[W*(i/6-.5),HA,PA*j],(i,j)=>uv('piano',pari(i/6*1.9),.1+j*.85));cappello(G,[[-W/2,0],[-W/2,PA],[W/2,PA],[W/2,0]],HA);
+  for(const s of [-1,1]){asse(G,s_,HA-.09,PA-.022,s*(W/2-s_/2-(s<0?.013:0)),0,(PA-.022)/2);asse(G,.045,HA-.09,.024,s*(W/2-.0225),0,PA-.024)}
+  asse(G,W-.06,.07,.03,0,0,PA-.045);B(G,W-.06,.03,PA-.06,M('#2e1b11',{roughness:.95}),0,.085,(PA-.06)/2);asse(G,W-.09,.03,.024,0,HA-.12,PA-.024);B(G,W-.06,HA-.18,.006,buio,0,.10+(HA-.18)/2,.004);
+  // fianco verso il salotto: due pannelli di radica
+  {const F=new THREE.Group();F.rotation.y=-Math.PI/2;F.position.set(-W/2+.013,0,PA/2-.011);G.add(F);for(const y of [.055,.60])pannello(F,.50,.545,0,y,.0005,.22,.76)}
+  // due ante scorrevoli su due binari: quella verso il salotto sta davanti e scorre verso l'angolo
+  const LA=.525,ALT=HA-.12-.10,anta=(x,z)=>{const o=new THREE.Group();o.position.set(x,.10,z);G.add(o);asse(o,LA,ALT,.016,0,0,-.008);for(const s of [-1,1])asse(o,.045,ALT,.012,s*(LA/2-.0225),0,.006);for(let i=0;i<3;i++)pannello(o,LA-.09,ALT/3,0,i*ALT/3,.0005,i%2?.30:.04,i%2?.96:.70);return o};
+  const fissa=anta(.245,PA-.062),mobile=anta(-.245,PA-.034);pomo(fissa,LA/2-.024,ALT*.5,.012);pomo(mobile,-LA/2+.024,ALT*.5,.012);
+  // dentro: asta di ottone e cappotti, si vedono solo quando è aperto
+  const dentro=new THREE.Group();dentro.visible=false;G.add(dentro);{const a=new THREE.Mesh(new THREE.CylinderGeometry(.011,.011,W-.06,12),ottone);a.position.set(0,1.075,PA/2-.03);a.rotation.z=Math.PI/2;dentro.add(a)}
+  const cappotto=(x,tinta,lunga,seme)=>{const o=new THREE.Group();o.position.set(x-.045,1.035,PA/2-.03);o.rotation.y=Math.PI/2;dentro.add(o);const m=M(tinta,{roughness:.95,side:THREE.DoubleSide});
+   const S=[[.035,.022,-.004],[.080,.045,-.03],[.140,.060,-.060],[.190,.070,-.10],[.200,.075,-.22],[.200,.078,-.40],[.205,.080,-.56],[.210,.078,-.66]],ny=S.length-1,na=24;
+   const punto=(a,j)=>{const [w,d,y]=S[j],p=j/ny,k=1+.10*p*Math.sin(a*7+seme)+.05*p*Math.sin(a*11+seme*2.3);return [Math.cos(a)*w*k,j<3?y:y*lunga/.66,.045+Math.sin(a)*d*.6*k]};
+   const p=[],t=[],ind=[];for(let j=0;j<=ny;j++)for(let i=0;i<na;i++){p.push(...punto(i/na*Math.PI*2,j));t.push(i/na,j/ny)}for(let j=0;j<ny;j++)for(let i=0;i<na;i++){const a=j*na+i,b=j*na+(i+1)%na;ind.push(a,b,a+na,b,b+na,a+na)}FM.maglia(o,m,p,t,ind);
+   for(const s of [-1,1]){const c=new THREE.CatmullRomCurve3([[s*.13,-.065,.045],[s*.205,-.13,.048],[s*.222,-.30,.05],[s*.215,-.54,.06]].map(q=>new THREE.Vector3(...q)));FM.griglia(o,m,8,5,(i,j)=>{const a=i/8*Math.PI*2,q=c.getPoint(j/5),k=.044-.001*j;return [q.x+Math.cos(a)*k*.6,q.y,q.z+Math.sin(a)*k]},(i,j)=>[i/8,j/5])}
+   const gr=new THREE.Mesh(new THREE.TorusGeometry(.016,.0022,6,14,Math.PI*1.3),ottone);gr.position.set(0,.040,.045);gr.rotation.z=-.4;gr.rotation.y=Math.PI/2;o.add(gr)};
+  [['#26324a',.66,1],['#4a5138',.60,2.6],['#5e232c',.72,4.1],['#a27c4e',.80,5.3],['#2b2b2e',.74,.4]].forEach(([c,l,s],i)=>cappotto(-.44+i*.095,c,l,s));
+  // la stessa regola delle porte di casa: qui l'angolo dell'anta è quanto è scorsa, da 0 a 1
+  let corsa=0;const guida={rotation:{get y(){return corsa},set y(v){corsa=v;mobile.position.x=-.245+.485*v}}};porte['panca-ingresso']={aperta:false,ante:[[guida,0,1]],vani:[dentro]};
+  nonUnire.add(mobile).add(dentro);g.userData.anta=mobile;g.userData.dentro=dentro}
+ // --- panca scarpiera: dal fronte dell'armadio a 140
+ {const G=new THREE.Group();G.position.set(PA,0,0);g.add(G);const W=LX-PA;
+  FM.griglia(G,A.m,4,1,(i,j)=>[W*i/4,HP_,PP*j],(i,j)=>uv('piano',pari(i/4*1.3+.3),.15+j*.8));cappello(G,[[0,PP],[W,PP],[W,0]],HP_);
+  asse(G,.03,HP_-.09,PP-.022,W-.028,0,(PP-.022)/2);for(const x of [.0225,W/2,W-.0225])asse(G,x===W/2?.03:.045,HP_-.09,.024,x,0,PP-.024);asse(G,W-.05,.065,.03,W/2,0,PP-.040);B(G,W-.04,.29,.006,buio,W/2,.21,PP-.05);
+  for(const s of [0,1]){const w=W/2-.064,x=s?W-.045-w/2-.002:.045+w/2+.002;asse(G,w,.287,.014,x,.068,PP-.030);pannello(G,w-.05,.24,x,.092,PP-.022,s?.30:.04,s?.96:.70);pomo(G,x+(s?-1:1)*(w/2-.014),.212,PP-.023)}
+  {const F=new THREE.Group();F.rotation.y=Math.PI/2;F.position.set(W-.013,0,PP/2-.011);G.add(F);pannello(F,.33,.33,0,.02,.0005,.26,.64)}}
  return g}
 function crea(sp,id){if(sp.quadro)return creaQuadro(sp,id);const g=piece(sp.nome,sp.x??(STANZA==='terrazzino'?X1+5:STANZA==='cucina'?10.4:STANZA==='studio'?CX+2.4:STANZA==='bagno'?9.6:STANZA==='camera'?.2:STANZA==='corridoio'?X0+.74:STANZA==='ingresso'?7.2:2.4),sp.z??(STANZA==='terrazzino'?ZA+1.4:STANZA==='cucina'?1:STANZA==='studio'?z0+1.5:STANZA==='bagno'?7.3:STANZA==='camera'?6.6:STANZA==='corridoio'?z0+2.4:STANZA==='ingresso'?2:2.6));g.userData.spec=sp;g.userData.id=id||'agg'+Date.now();g.userData.casa=g.position.clone();g.userData.giro=0;if(sp.forma==='panca-angolo')return pancaAngolo(g);
   const m=M(sp.colore,{roughness:.6}),w=sp.w/100,d=sp.d/100,h=sp.h/100,y=sp.y/100+h/2;
   if(sp.forma==='cyl'){const c=cyl(.5,.5,h,m,0,y,0,g,40);c.scale.set(w,1,d)}else box(w,h,d,m,0,y,0,g);return g}
-function togliOggetto(o){for(const q of [...mossi])if(q.nodo.parent===o)riporta(q);furniture.remove(o);movable.splice(movable.indexOf(o),1);const d=dietro.findIndex(([q])=>q===o),a=altra.indexOf(o);if(d>=0)dietro.splice(d,1);if(a>=0)altra.splice(a,1)}
+function togliOggetto(o){if(o.userData.anta){delete porte[o.userData.name];nonUnire.delete(o.userData.anta);nonUnire.delete(o.userData.dentro)}for(const q of [...mossi])if(q.nodo.parent===o)riporta(q);furniture.remove(o);movable.splice(movable.indexOf(o),1);const d=dietro.findIndex(([q])=>q===o),a=altra.indexOf(o);if(d>=0)dietro.splice(d,1);if(a>=0)altra.splice(a,1)}
 const stato=()=>({fissi:[...fissoNascosto],colore:ci,tende:curtains.visible,piccoli:statoPiccoli(),mossi:statoMossi(),pezzi:movable.map(o=>({id:o.userData.id,x:+o.position.x.toFixed(3),y:+o.position.y.toFixed(3),z:+o.position.z.toFixed(3),r:+o.rotation.y.toFixed(4),n:!!o.userData.nascosto,spec:o.userData.spec,casa:[...o.userData.casa.toArray(),o.userData.giro].map(v=>+v.toFixed(4))}))});
 // Le misure della casa cambiano, le disposizioni salvate restano (spec/salvataggio.md 7). Posti di partenza delle versioni in cui non si salvava ancora `casa`
 const POSTI_VECCHI={"console#1":[[7.085,0,4.965,0]],"cassapanca#1":[[8.01,0,3.55,0]],"baule#1":[[6.385,0,.28,0]],"cassa-bagno#1":[[12.355,0,7.22,-1.5708]],"tavolino-bagno#1":[[11.2985,0,6.8787,0]],"baule-camera#1":[[-0.0232,0,4.5518,0.5533]],"attestato-1#1":[[11.315,0,3.885,0],[11.315,0,3.905,0]],"attestato-2#1":[[11.735,0,3.885,0],[11.735,0,3.905,0]],"attestato-3#1":[[12.155,0,3.885,0],[12.155,0,3.905,0]],"cestino-studio#1":[[12.295,0,4.125,0],[12.295,0,4.145,0]],"distributore-gatto#1":[[9.18,0,0.172,0]],"divano-studio#1":[[9.385,0,4.395,0],[9.385,0,4.415,0]],"lampada-studio#1":[[10.435,0,6.255,-3.1416]],"leggio-cucina#1":[[9.05,0,2.301,0]],"libreria-studio#1":[[7.491,0,4.85,1.5708],[7.601,0,4.51,1.5708]],"panca-studio#1":[[11.525,0,6.295,-3.1416]],"pattumiera#1":[[13.04,0,1.73,0]],"quadro-balene#1":[[10.755,0,3.885,0],[10.755,0,3.905,0]],"quadro-cuba#1":[[10.305,0,3.885,0],[10.305,0,3.905,0]],"quadro-etna#1":[[9.085,0,3.885,0],[9.085,0,3.905,0]],"quadro-machu#1":[[8.735,0,3.885,0],[8.735,0,3.905,0]],"quadro-mappamondo#1":[[9.695,0,3.885,0],[9.695,0,3.905,0]],"quadro-viandante#1":[[12.575,0,4.345,-1.5708],[12.575,0,4.445,-1.5708]],"scopa#1":[[12.99,0,2.615,0]],"scrivania-studio#1":[[11.665,0,4.291,0],[11.665,0,4.311,0]],"sedia#1":[[3.97,0,3.98,0]],"sedia#2":[[3.97,0,5.92,3.1416]],"sedia#3":[[3.3,0,4.95,1.5708]],"sedia#4":[[4.64,0,4.95,-1.5708]],"sedia-arancione#1":[[9.825,0,6.175,-3.1416]],"sedia-ufficio#1":[[11.675,0,5.105,3.1416],[11.675,0,5.125,3.1416]],"stampa-blast-radius#1":[[9.275,0,6.535,-3.1416]],"stampa-cornice-bianca#1":[[8.815,0,6.535,-3.1416]],"stampa-grognak#1":[[9.645,0,6.535,-3.1416]],"stampa-nuka-cola#1":[[10.015,0,6.535,-3.1416]],"stampa-vault-boy#1":[[10.755,0,6.535,-3.1416]],"stampa-zetani#1":[[10.385,0,6.535,-3.1416]],"tanica#1":[[13.17,0,2.612,0]],"tavolino-terrazzo#1":[[13.54,0,0.42,0]]};
@@ -2594,7 +2587,7 @@ const progetti=()=>leggi('.salvate',{}),NOME_MODO=()=>modo==='oggi'?'Oggi':leggi
 let modo=leggi('.modo',null)??(progetti()[leggi('.scelta','')]?'progetto':'oggi');if(modo==='progetto'&&!progetti()[leggi('.scelta','')])modo='oggi';
 const salvata=()=>modo==='oggi'?leggi('.oggi',null):progetti()[leggi('.scelta','')];
 // Progetti già preparati: si creano solo quando si aprono, partendo da Oggi. spec/panca-ingresso.md
-const PRONTI={'panca-ingresso':{nome:'Panca ingresso',stanza:'ingresso',via:['baule#1'],pezzi:()=>[{id:'panca-ingresso',x:+X0.toFixed(3),y:0,z:+ZA.toFixed(3),r:0,n:false,spec:{nome:'panca-ingresso',forma:'panca-angolo',x:X0,z:ZA,w:130,d:115,h:45,y:0,colore:'#4a2c1c'},casa:[X0,0,ZA,0].map(v=>+v.toFixed(4))}],occhi:()=>{eye.set(X0+2.15,imp.occhi,ZA+2.2);yaw=Math.PI/4;pitch=-.3}}};
+const PRONTI={'panca-ingresso':{nome:'Panca ingresso',stanza:'ingresso',via:['baule#1'],pezzi:()=>[{id:'panca-ingresso',x:+X0.toFixed(3),y:0,z:+ZA.toFixed(3),r:0,n:false,spec:{nome:'panca-ingresso',forma:'panca-angolo',x:X0,z:ZA,w:140,d:110,h:125,y:0,colore:'#4a2c1c'},casa:[X0,0,ZA,0].map(v=>+v.toFixed(4))}],occhi:()=>{eye.set(X0+2.15,imp.occhi,ZA+2.2);yaw=Math.PI/4;pitch=-.3}}};
 function apriPronto(k){const q=PRONTI[k];prima(()=>{const d=progetti();if(!d[q.nome]){const s=structuredClone(leggi('.oggi',null)||partenza());for(const p of partenza().pezzi)if(q.via.includes(p.id)&&!rigaDi(s,p.id))s.pezzi.push(p);for(const p of s.pezzi)if(q.via.includes(p.id))p.n=true;s.pezzi.push(...q.pezzi());d[q.nome]=s;scrivi('.salvate',d)}
   vaiA('progetto',q.nome);furniture.visible=true;$('furn').classList.add('on');if(STANZA!==q.stanza)entraIn(q.stanza);setView('dentro');q.occhi();suggerisci('Sei nel progetto “'+q.nome+'”. Oggi non è cambiata.')},elenco)}
 // dal link: si aspetta di aver letto Oggi online, così il progetto parte da quella giusta
@@ -2857,7 +2850,7 @@ const INFO={
   vetrinetta:['Tavolino vetrinetta',{'Contenuto':'conchiglie','Misure':'73,5 × 51 cm, alto 78 cm'}],
   'tavolino ovale':['Tavolino ovale in vetro',{'Misure':'118 × 79 cm'}],
   pouf:['Pouf',{'Misure':'diametro 33 cm, alto 34 cm'}],
-  'panca-ingresso':['Panca ad angolo',{'Misure':'130 × 115 cm, profonda 40, alta 45','Sotto':'due ripiani per le scarpe','Ganci':'dieci di ottone, a 125 cm da terra','Presa':'resta dietro la panca, a 11 cm dall’angolo'}],
+  'panca-ingresso':['Armadio e panca ad angolo',{'Armadio':'110 × 60 cm, alto 125, due ante scorrevoli','Panca':'80 × 40 cm, alta 45, scarpiera chiusa','Presa':'resta dietro l’armadio, a 11 cm dall’angolo'}],
   baule:['Bauli e valigie',{'Cosa c’è':'baule rosso a doghe, valigia in piedi, due valigie nere','Misure':'baule circa 81 cm, stimate dalla foto'}],cassapanca:['Cassapanca intagliata',{'Sopra':'disco di pietra e pianta','Misure':'circa 142 × 51 × 57 cm, stimate dalla foto'}],
   'specchio-ingresso':['Specchio',{'Cornice':'dorata intagliata','Misure':'80 × 103 cm'}],'albero-gatto':['Albero del gatto',{'Misure':STIMA}],cuccia:['Cuccia su colonnina',{'Misure':STIMA}],
   'termosifone-salotto':['Termosifone',{'Misure':'140 cm, da 17 a 77 cm da terra','Dove':'sotto le finestre'}],'termosifone-ingresso':['Termosifone',{'Misure':'largo 27 cm, da 18 a 105 cm da terra','Dove':'a 8 cm dallo stipite della porta della cucina'}],portone:['Portone d’ingresso',{'Legno':'due ante scure','Larghezza':'circa 120 cm con gli stipiti'}],citofono:['Videocitofono',{'Marca e serie':'Comelit Genius','Ha':'monitor, cornetta, tasti 1 e 2, apriporta'}],
@@ -3105,7 +3098,7 @@ function alleggerisci(){const tutti=tuttiVagliati();
 // i pezzi di uno stesso oggetto si disegnano uniti in poche copie; gli originali restano per tocchi, spostamenti e pezzi da togliere
 const fusi=new THREE.Group();fusi.name='fusi';scene.add(fusi);let fusiVecchi=false;
 const firmaFuso=v=>{let n=0,i=1;v.o.traverse(m=>{if(m.isMesh){let su=true;for(let p=m;p!==v.o;p=p.parent)su&&=p.visible;n+=i*(su?1:0);const c=m.material.color;if(c)n+=(c.r+c.g*2+c.b*3)*.01*i;i++}else if(m.userData.piccolo){const p=m.position;n+=moving&&m===sel?1234.5:p.x*7.1+p.y*11.3+p.z*13.7+m.rotation.y*17.9}});return n};
-const nonUnire=new Set();for(const q of Object.values(lampade))for(const o of q.parti)nonUnire.add(o);for(const q of Object.values(porte))for(const [o] of q.ante)nonUnire.add(o);
+for(const q of Object.values(lampade))for(const o of q.parti)nonUnire.add(o);for(const q of Object.values(porte))for(const [o] of q.ante)nonUnire.add(o);
 const slega=v=>{for(const f of v.fusi||[]){f.removeFromParent();f.geometry.dispose()}v.fusi=null;v.dentroFuso?.forEach(m=>m.layers.set(v.via?1:0));v.dentroFuso=null};
 function fondi(v){slega(v);const {o}=v;v.firma=firmaFuso(v);v.fusi=[];o.updateWorldMatrix(true,true);
   for(let p=o;p;p=p.parent)if(nonUnire.has(p))return;
