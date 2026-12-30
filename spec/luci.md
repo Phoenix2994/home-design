@@ -17,3 +17,4 @@
 15. Luce sotto i pensili della cucina (foto di Filippo): led caldo contro i mattoncini, largo quanto i tre pensili. Si accende dalla scheda dei pensili. Tutte e due seguono anche Buio e Giorno.
 16. L'alone attorno alle barre è un velo sfumato che non riceve tocchi: una sola luce vera per barra.
 17. Studio: la luce da terra con il collo flessibile (`lampada-studio`) si accende e si spegne come le altre.
+18. Cappa della cucina (Filippo, 30/12/2026): due faretti led sotto il bordo davanti, 3500 K dalla scheda Elica, verso i fornelli. Si accendono dalla scheda della cappa e seguono Buio e Giorno. Una sola luce vera per tutti e due; la posizione esatta dei faretti è stimata.

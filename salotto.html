@@ -1855,7 +1855,11 @@ Object.assign(MATERIALI,{'terrazzo-tenda':'data:image/jpeg;base64,/9j/4AAQSkZJRg
    {const k='pensili-cucina',g=furniture.children.find(o=>o.userData.info===k);blocco(g,380.6,382.9,174,323,144.2,145,candido,0);
     const da=g.children.length;blocco(g,380.8,382.7,174.4,322.6,143.1,144.2,M('#fffaf0',{emissive:'#ffe9c4',emissiveIntensity:1.3,roughness:.4}),0);brilla(k,g.children[da]);
     const m=velo(k,g,1.62,.55,'#ffe2b8',.45,.6,.08);m.rotation.y=PI;m.position.set(...q(382.6,245,116.5));for(const o of g.children.slice(da-1))o.userData.diLuce=true;
-    faro(k,g,new THREE.PointLight('#ffdca8',.5,1.9,1.4),350,248,130)}}
+    faro(k,g,new THREE.PointLight('#ffdca8',.5,1.9,1.4),350,248,130)}
+   // cappa: due faretti led da 3500 K sotto il bordo davanti, una sola luce vera verso i fornelli. Si accende dalla scheda della cappa
+   {const k='cappa-cucina',g=furniture.children.find(o=>o.userData.info===k),da=g.children.length;for(const y of [106,151]){cil(g,348,y,162.1,162.5,3.6,3.6,M('#b9bbbd',{metalness:.5,roughness:.35}),24);cil(g,348,y,161.95,162.12,2.9,2.9,M('#fffaf2',{emissive:'#ffe6c8',emissiveIntensity:1.4,roughness:.4}),24);brilla(k,g.children.at(-1))}
+    for(const o of g.children.slice(da))o.userData.diLuce=true;
+    const f=faro(k,g,new THREE.SpotLight('#ffe6c8',2.6,2.4,1.12,.75,1.1),350,128.5,161);f.target.position.set(...q(358,128.5,88));g.add(f.target)}}
   const barattolo=(g,x,y,h,col,alto,r=6)=>{cil(g,x,y,h,h+alto,r,r,vetro,14);if(col)cil(g,x,y,h+.3,h+alto*.55,r-.6,r-.6,M(col,{roughness:.9}),12);cil(g,x,y,h+alto,h+alto+2,r-1,r-1.6,vetro,14);Sf(g,.016,vetro,...q(x,y,h+alto+3.4))};
   // vasi di vetro torniti: profilo [raggio, altezza] in cm
   const tornito=(g,x,y,h,pro,m)=>mesh(g,new THREE.LatheGeometry(pro.map(([r,a])=>new THREE.Vector2(r/100,a/100)),20),m,...q(x,y,h));
@@ -2663,7 +2667,7 @@ function piccoliDi(g){if(g.userData.piccoli)return g.userData.piccoli;
   const tutto=new THREE.Box3();for(const p of parti)tutto.union(p.b);const T=tutto.getSize(new THREE.Vector3());
   // fa parte del mobile ciò che è grande, in assoluto o rispetto al mobile
   const luce=new Set(Object.keys(lampade).filter(k=>k!=='tv').flatMap(k=>lampade[k].parti)),grande=g.userData.name==='letto'?.75:.5;
-  for(const p of parti)p.base=!luce.has(p.m)&&!p.m.userData.pezzo&&(TUTTO_SEGNATO.has(chiaveMobile(g))||Math.max(p.s.x,p.s.y,p.s.z)>grande||p.s.x>T.x*.4&&p.s.z>T.z*.4||p.s.y<.0045&&Math.max(p.s.x,p.s.z)>.03);
+  for(const p of parti)p.base=!!p.m.userData.diLuce||!luce.has(p.m)&&!p.m.userData.pezzo&&(TUTTO_SEGNATO.has(chiaveMobile(g))||Math.max(p.s.x,p.s.y,p.s.z)>grande||p.s.x>T.x*.4&&p.s.z>T.z*.4||p.s.y<.0045&&Math.max(p.s.x,p.s.z)>.03);
   const base=parti.filter(p=>p.base),pic=parti.filter(p=>!p.base&&!p.m.userData.pezzo),su=pic.map((_,i)=>i),trova=i=>{while(su[i]!==i)i=su[i]=su[su[i]];return i};
   const tocca=(a,b)=>a.min.x<b.max.x-.002&&b.min.x<a.max.x-.002&&a.min.z<b.max.z-.002&&b.min.z<a.max.z-.002&&a.min.y<b.max.y+.004&&b.min.y<a.max.y+.004;
   // i pezzi sottili (quadranti, etichette, manici) si attaccano a ciò che sfiorano
@@ -2815,7 +2819,7 @@ const INFO={
   'piano-cottura':['Piano cottura a gas',{'Marca':'Candy (modello da leggere)','Fuochi':'quattro, a gas','Misure':'74 × 51 cm','Dove':'centrato sotto la cappa'}],
   'forno':['Forno',{'Marca e modello':'Candy FCEK826XL/E','Tipo':'elettrico da incasso','Capienza':'circa 68 litri','Classe':'A','Potenza':'3400 W','Se si cambia':'serve la stessa misura da incasso'}],
   'microonde':['Microonde',{'Marca e modello':'Panasonic NN-GT46KB','Tipo':'inverter, con grill','Capienza':'31 litri','Potenza':'circa 1000 W','Misure':'52,5 × 40 cm, alto 31','Se si cambia':'non più grande di questo'}],
-  'cappa-cucina':['Cappa',{'Marca e modello':'Elica Spot Urban Cast Iron A/90','Portata':'da 270 a 630 m³/h','Rumore':'da 52 a 71 dB','Classe':'B','Potenza':'255 W','Luci':'due da 2,5 W','Scarico':'150 mm','Peso':'17,4 kg','Misure':'90 × 45 cm, a 72,5 sopra il piano'}],
+  'cappa-cucina':['Cappa',{'Marca e modello':'Elica Spot Urban Cast Iron A/90','Portata':'da 270 a 630 m³/h','Rumore':'da 52 a 71 dB','Classe':'B','Potenza':'255 W','Luci':'due led da 2,5 W, 3500 K','Scarico':'150 mm','Peso':'17,4 kg','Misure':'90 × 45 cm, a 72,5 sopra il piano'}],
   'pensili-cucina':['Pensili a tre ante',{'Misure':'150 x 72, profondi 33, a 55 sopra il piano (misure di Filippo)','Finitura':'effetto cemento'}],
   'mensole-cucina':['Mensole a giorno',{'Misure':'29 x 12, spesse 4, ricavate dalle foto'}],
   'pensile-microonde':['Pensile sopra il microonde',{'Misure':'circa 60 x 33 x 48, in cima a filo del pensile accanto','Finitura':'effetto cemento'}],
@@ -2966,7 +2970,7 @@ function apriScheda(k,o,seduta){if(o&&mobileDi(o)&&!localStorage.getItem('casa.p
   const Q=s?.quadro&&DA_APPENDERE[s.quadro],[nome,righe]=Q?[Q.nome,{'Misure':`${Q.w} × ${Q.h} cm`.replaceAll('.',','),'Dove':'da appendere, provato '+NOMI_STANZE[o.userData.stanza]}]:INFO[k]||[k,s?{'Misure':`${Math.round(s.w*100)} × ${Math.round(s.d*100)} cm, alto ${Math.round(s.h*100)} cm`}:{}];
   $('infoNome').textContent=nome;const dl=$('infoRighe');dl.replaceChildren();
   for(const [a,b] of Object.entries(righe)){const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=a;d.textContent=b;dl.append(t,d)}
-  daSedere=seduta||null;$('infoSiedi').hidden=!daSedere;if(daSedere)$('infoSiedi').querySelector('span').textContent=POSTI[k]?.sdraiato?'Sdraiati':'Siediti';$('infoSposta').hidden=!mobile;$('infoRuota').hidden=!mobile||!!o.userData.parete;$('infoElimina').hidden=!s;$('infoElimina').querySelector('span').textContent=s?.quadro?'Togli dal muro':'Elimina';$('infoMuro').hidden=!s?.quadro;$('infoOggi').hidden=!diverso(o);$('infoNascondi').hidden=!!s?.quadro||k.startsWith('imp-')||!!porte[k]||(!!lampade[k]&&k!=='pensili-cucina'&&k!=='lampadario'&&k!=='tv'&&k!=='tv-cucina');
+  daSedere=seduta||null;$('infoSiedi').hidden=!daSedere;if(daSedere)$('infoSiedi').querySelector('span').textContent=POSTI[k]?.sdraiato?'Sdraiati':'Siediti';$('infoSposta').hidden=!mobile;$('infoRuota').hidden=!mobile||!!o.userData.parete;$('infoElimina').hidden=!s;$('infoElimina').querySelector('span').textContent=s?.quadro?'Togli dal muro':'Elimina';$('infoMuro').hidden=!s?.quadro;$('infoOggi').hidden=!diverso(o);$('infoNascondi').hidden=!!s?.quadro||k.startsWith('imp-')||!!porte[k]||(!!lampade[k]&&k!=='pensili-cucina'&&k!=='cappa-cucina'&&k!=='lampadario'&&k!=='tv'&&k!=='tv-cucina');
   $('infoLuce').hidden=!lampade[k];if(lampade[k])scriviLuce(k);
   $('infoPorta').hidden=!porte[k];if(porte[k])scriviPorta(k);
   scegli(mobile?o:null);scheda.hidden=false;foglio()}
