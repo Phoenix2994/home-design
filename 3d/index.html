@@ -1843,10 +1843,38 @@ Object.assign(MATERIALI,{'terrazzo-tenda':'data:image/jpeg;base64,/9j/4AAQSkZJRg
    piano(327.5,331,236,321.5);piano(373.5,377.5,236,321.5);piano(331,373.5,236,240);piano(331,373.5,277,281);piano(331,373.5,318,321.5);
    cil(g,375.6,279,90,96,1.9,1.6,cromo);Tubo(g,[[375.6,279,96],[375.6,279,118],[372,279,126],[364,279,126],[360,279,116]].map(p=>q(...p)),.011,cromo,18);asta(g,[375.6,279,96],[375,285,101],.006,cromo)}
   for(const k of ['lavello-cucina'])furniture.children.find(o=>o.userData.info===k).position.y=dB/100;
-  // --- piano cottura a gas 74 x 51, centrato sotto la cappa
-  {const g=cosaK('piano-cottura');blocco(g,327.5,378.5,92,166,90,91.2,lucido);
-   for(const [x,y,r] of [[342,110,5.5],[366,110,4],[342,148,4],[366,148,7]]){cil(g,x,y,91.2,92.4,r,r*.8,nero,14);cil(g,x,y,92.4,93,r*.55,r*.5,antracite,12);for(const [a,b] of [[r+2.5,0],[0,r+2.5]])blocco(g,x-a-.5,x+a+.5,y-b-.5,y+b+.5,92.8,94,nero,0)}
-   for(let i=0;i<4;i++)cil(g,331,110+i*13,91.2,93.2,2,1.7,inox,10)}
+  // --- piano cottura a gas in vetro nero 74 x 51, centrato sotto la cappa: cinque fuochi, dal video di Filippo (spec/piano-cottura.md)
+  // u da sinistra, v dal bordo davanti, h dal vetro (cm), guardandolo dalla stanza
+  {const g=cosaK('piano-cottura'),V2=THREE.Vector2,ghisa=M('#5b5754',{roughness:.6,metalness:.2}),allum=M('#dddbd6',{metalness:.3,roughness:.35}),smalto=M('#232224',{roughness:.4,metalness:.2}),avorio=M('#d9d2ba',{roughness:.3,metalness:.25}),
+    o0=q(327.5,92,91.3).map((c,i)=>i===1?.913:c),dir=(a,b)=>new THREE.Vector3(...q(...a)).sub(new THREE.Vector3(...q(...b))).normalize(),base=new THREE.Matrix4().makeBasis(dir([0,1,0],[0,0,0]),new THREE.Vector3(0,1,0),dir([0,0,0],[1,0,0])).setPosition(...o0),
+    metti=(ge,m,u,h,v)=>mesh(g,ge.translate(u/100,h/100,-v/100).applyMatrix4(base),m),
+    giro=(p,m,u,h,v,n=18)=>metti(new THREE.LatheGeometry(p.map(([r,y])=>new V2(r/100,y/100)),n),m,u,h,v),
+    barra=(a,b,l,m,h0,h1,u,v)=>{const s=[...new Set([a[0],b[0]])].length>1,L=Math.abs(b[0]-a[0])+Math.abs(b[1]-a[1]);return metti(new THREE.BoxGeometry((s?L:l)/100,(h1-h0)/100,(s?l:L)/100),m,u+(a[0]+b[0])/2,(h0+h1)/2,v+(a[1]+b[1])/2)};
+   blocco(g,327.5,378.5,92,166,90,91.2,lucido);
+   // serigrafia sul vetro: simboli e tacche delle manopole, marchio in basso a destra
+   const FU=[[14,38.5,4.6,8.8],[14,17,3.1,8.8],[37,28,6.9,11.8],[60,38.5,4.6,8.8],[60,17,4.6,8.8]],MA=[24.6,30.8,37,43.2,49.4],K=14;
+   {const v=document.createElement('canvas');v.width=74*K;v.height=51*K;const c=v.getContext('2d'),Y=a=>(51-a)*K;c.fillStyle='#0b0b0d';c.fillRect(0,0,v.width,v.height);
+    MA.forEach((u,i)=>{c.fillStyle='#d8d8d4';for(let j=0;j<11;j++){const a=Math.PI*(.62+j*.075),r=2.75*K;c.beginPath();c.arc(u*K+Math.cos(a)*r,Y(4.6)+Math.sin(a)*r,1+j*.17,0,7);c.fill()}
+     // quale fuoco comanda: cinque puntini, uno pieno
+     FU.forEach(([a,b],j)=>{c.beginPath();c.arc(u*K-3.0*K+(a-37)*.26,Y(6.7)-(b-28)*.45,j===i?3.1:1.6,0,7);c.fill()})});
+    c.save();c.transform(1,0,-.28,1,0,0);c.fillStyle='#e6e6e4';c.textBaseline='alphabetic';const x0=64.2*K+.28*Y(4.4);c.font='bold 38px Arial,sans-serif';c.fillText('C',x0,Y(4.4)+3);c.font='bold 25px Arial,sans-serif';c.fillText('ANDY',x0+25,Y(4.4));c.restore();
+    const t=new THREE.CanvasTexture(v);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;const p=new THREE.PlaneGeometry(.732,.502);p.rotateX(-PI/2);const o=metti(p,M('#ffffff',{map:t,roughness:.1,metalness:.25}),37,-.06,25.5);o.castShadow=false}
+   FU.forEach(([u,v,r,R],i)=>{
+    // bruciatore: tazza, corona chiara con le fiammelle, cappellotto; quello al centro ha due corone
+    giro([[r+1.3,0],[r+1.1,.35],[r*.9,.5]],smalto,u,0,v);giro([[r*.86,.4],[r*.9,1.2],[r,1.3],[r,2],[r*.9,2.05]],allum,u,0,v);
+    if(i===2){giro([[r*1.0,2],[r*.99,2.35],[r*.93,2.5],[r*.5,2.5],[r*.46,2.2],[0,2.2]],smalto,u,0,v,26);giro([[2.5,2.2],[2.6,2.9],[2.4,2.95]],allum,u,0,v,14);giro([[2.65,2.9],[2.6,3.2],[2.3,3.35],[0,3.35]],smalto,u,0,v,14)}
+    else giro([[r*1.02,2],[r*1.01,2.35],[r*.92,2.55],[0,2.6]],smalto,u,0,v);
+    // candeletta
+    giro([[.28,0],[.28,2.1],[.12,2.4],[0,2.4]],avorio,u+r*.78+.75,0,v+r*.78+.75,6);
+    // griglia di ghisa: anello smussato su quattro piedini, quattro bracci alti che portano la pentola
+    giro([[R-2.1,1.0],[R-2.1,1.5],[R-1.7,1.75],[R-.4,1.75],[R,1.5],[R,1.0]],ghisa,u,0,v,30);
+    const est=i===2?1.5:2.0,int=i===2?4.6:2.9;
+    for(const [x,y] of [[1,0],[-1,0],[0,1],[0,-1]]){const e=R+(y&&i!==2?1.6:est);barra([x*int,y*int],[x*e,y*e],.62,ghisa,3.7,4.6,u,v);barra([x*(R-2.1),y*(R-2.1)],[x*R,y*R],1.15,ghisa,0,3.8,u,v)}});
+   // cinque manopole avorio, quadrate e molto arrotondate, con il fianco che si allarga
+   for(const u of MA){const ge=new THREE.LatheGeometry([[1.5,0],[1.55,.35],[1.75,.4],[1.78,1.2],[1.6,2.2],[1.45,2.4],[0,2.45]].map(([r,y])=>new V2(r/100,y/100)),20),P=ge.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i),z=P.getZ(i),r=Math.hypot(x,z);if(r<1e-6)continue;const k=1/Math.cbrt(Math.abs(x/r)**3+Math.abs(z/r)**3);P.setXYZ(i,x*k,P.getY(i),z*k)}ge.computeVertexNormals();metti(ge,avorio,u,0,4.8);giro([[1.75,0],[1.75,.25],[1.5,.3]],smalto,u,0,4.8,12)}
+   // riduttore per la moka appoggiato sul fuoco davanti a destra
+   pezzo(g,'Riduttore per la moka',()=>{const rame=M('#a9764c',{metalness:.6,roughness:.42}),s=new THREE.Shape(),L=8.2,W=6.6;s.moveTo(L/100,0);s.lineTo(0,L/100);s.lineTo(-L/100,0);s.lineTo(0,-L/100);s.closePath();const f=new THREE.Path();f.moveTo(W/100,0);f.lineTo(0,-W/100);f.lineTo(-W/100,0);f.lineTo(0,W/100);f.closePath();s.holes.push(f);
+    const e=new THREE.ExtrudeGeometry(s,{depth:.004,bevelEnabled:false});e.rotateX(-PI/2);const o=metti(e,rame,60,4.62,17);for(const [x,y] of [[1,0],[-1,0],[0,1],[0,-1]])barra([x*2.2,y*2.2],[x*7.2,y*7.2],.5,rame,4.62,5.02,60,17);return o})}
   furniture.children.find(o=>o.userData.info==='piano-cottura').position.y=dB/100;
   // --- forno Candy sotto il piano, microonde Panasonic sopra
   {const g=cosaK('forno'),X=7;blocco(g,250+X,310+X,327,386,14,PA-SP,antracite,0);blocco(g,248,325,328,386,0,14,nero,0);blocco(g,250+X,310+X,325,327,14,45.5,chiaro);
@@ -2684,10 +2712,10 @@ for(const id of ['colore','tende'])$(id).addEventListener('click',ricorda);
 
 // Sedersi: si tocca una sedia, oppure "Siediti" passa da una sedia all'altra. Le frecce fanno rialzare.
 // Oggetti piccoli appoggiati sui mobili: si riconoscono da soli, dalle parti che si toccano. spec/oggetti-piccoli.md
-const CON_OGGETTI=new Set(['panca-ingresso','libreria','baule','cassapanca','console','tavolo','vetrina','carrello','tavolino vetro','vetrinetta','tavolino ovale','mobile TV','mobile-finestre','cassettone','letto','baule-camera','tavolino-gong','tavolino-bagno','mobile-giallo','lavabo-bagno','cassa-bagno','giacche','doccia','lettiera','scala-asciugamani','cucina-basi','leggio-cucina','pensile-angolo','mensole-cucina','cappa-cucina','frigo-cucina','lavatrice','lavatoio','motore-clima','davanzale-terrazzo','libreria-studio','mobiletto-studio','scrivania-studio']);
+const CON_OGGETTI=new Set(['piano-cottura','panca-ingresso','libreria','baule','cassapanca','console','tavolo','vetrina','carrello','tavolino vetro','vetrinetta','tavolino ovale','mobile TV','mobile-finestre','cassettone','letto','baule-camera','tavolino-gong','tavolino-bagno','mobile-giallo','lavabo-bagno','cassa-bagno','giacche','doccia','lettiera','scala-asciugamani','cucina-basi','leggio-cucina','pensile-angolo','mensole-cucina','cappa-cucina','frigo-cucina','lavatrice','lavatoio','motore-clima','davanzale-terrazzo','libreria-studio','mobiletto-studio','scrivania-studio']);
 const mobileDi=m=>{let o=m;while(o&&o.parent!==furniture)o=o.parent;return o&&(CON_OGGETTI.has(o.userData.name)||CON_OGGETTI.has(o.userData.info))?o:null};
 // su questi mobili ogni oggetto ha già il suo nome: il resto è struttura e non si toglie
-const TUTTO_SEGNATO=new Set(['carrello','panca-ingresso','libreria','vetrinetta','mobile-finestre']);
+const TUTTO_SEGNATO=new Set(['piano-cottura','carrello','panca-ingresso','libreria','vetrinetta','mobile-finestre']);
 function piccoliDi(g){if(g.userData.piccoli)return g.userData.piccoli;
   g.updateWorldMatrix(true,true);const inv=g.matrixWorld.clone().invert(),parti=[];
   g.traverse(m=>{if(!m.isMesh)return;const con=m.isInstancedMesh?m:m.geometry;con.computeBoundingBox();const b=con.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,m.matrixWorld)),s=b.getSize(new THREE.Vector3());if(s.x+s.y+s.z<1e-6)return;parti.push({m,b,s})});
@@ -2843,7 +2871,7 @@ const INFO={
   'lavastoviglie':['Lavastoviglie',{'Marca e modello':'Candy CDI 1L38','Tipo':'da incasso, a scomparsa','Coperti':'13','Classe':'A+ (vecchia scala)','Programmi':'eco 45°, rapido 29 minuti, partenza ritardata 3/6/9 ore','Acqua':'circa 11,7 litri a lavaggio','Misure':'59,8 × 82 × 55 cm (anta 59,5)','Se si cambia':'serve la stessa misura da incasso'}],
   'cucina-basi':['Basi e piano di quarzo',{'Piano':'quarzo grigio a 88,5 da terra, quello del forno a 110; alzatina 5','Cassetti':'due da 90 sotto il lavello, tre da 90 sotto i fornelli','Basi':'chiare rigate, stimata dal video'}],
   'lavello-cucina':['Lavello doppio',{'Misure':'85,5 x 50, due vasche 37 x 42,5, fonde 19,5','Materiale':'composito nero'}],
-  'piano-cottura':['Piano cottura a gas',{'Marca':'Candy (modello da leggere)','Fuochi':'quattro, a gas','Misure':'74 × 51 cm','Dove':'centrato sotto la cappa'}],
+  'piano-cottura':['Piano cottura a gas',{'Marca':'Candy (modello da leggere)','Fuochi':'cinque a gas, quello grande al centro','Piano':'vetro nero, griglie in ghisa','Misure':'74 × 51 cm','Dove':'centrato sotto la cappa'}],
   'forno':['Forno',{'Marca e modello':'Candy FCEK826XL/E','Tipo':'elettrico da incasso','Capienza':'circa 68 litri','Classe':'A','Potenza':'3400 W','Se si cambia':'serve la stessa misura da incasso'}],
   'microonde':['Microonde',{'Marca e modello':'Panasonic NN-GT46KB','Tipo':'inverter, con grill','Capienza':'31 litri','Potenza':'circa 1000 W','Misure':'52,5 × 40 cm, alto 31','Se si cambia':'non più grande di questo'}],
   'cappa-cucina':['Cappa',{'Marca e modello':'Elica Spot Urban Cast Iron A/90','Portata':'da 270 a 630 m³/h','Rumore':'da 52 a 71 dB','Classe':'B','Potenza':'255 W','Luci':'due led da 2,5 W, 3500 K','Scarico':'150 mm','Peso':'17,4 kg','Misure':'90 × 45 cm, a 72,5 sopra il piano'}],
