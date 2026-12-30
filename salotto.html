@@ -2698,10 +2698,22 @@ $('originale').onclick=()=>{applica(modo==='oggi'?null:leggi('.oggi',null));rico
 document.querySelectorAll('[data-chiudi]').forEach(b=>b.onclick=()=>b.closest('dialog').close(b.dataset.chiudi));
 $('appendi').onclick=()=>{apriStanza(false);$('listaQuadri').replaceChildren(...Object.entries(DA_APPENDERE).map(([k,Q])=>{const b=document.createElement('button'),i=new Image(),d=document.createElement('span'),s=document.createElement('small'),o=quadroAppeso(k);b.type='button';b.dataset.quadro=k;i.src=MATERIALI['appendere-'+k];i.alt='';d.textContent=Q.nome;s.textContent=`${Q.w} × ${Q.h} cm`.replaceAll('.',',')+(o?', appeso '+NOMI_STANZE[o.userData.stanza]:'');d.append(s);b.append(i,d);b.onclick=()=>scegliMuro(k);return b}));$('dQuadri').showModal()};
 $('nonAppendo').onclick=lasciaMuro;$('infoMuro').onclick=()=>scegliMuro(inScheda.o.userData.spec.quadro);
+// spec/aggiungi-oggetto.md: dove mettere un oggetto nuovo. Il posto libero più vicino a quello che si ha davanti, nella stanza in cui si è
+function postoPer(w,d,h,y){const cammina=view!=='alto',k=cammina&&stanzaDi(eye.x,eye.z)||STANZA,dx=-Math.sin(yaw),dz=-Math.cos(yaw),C=NOMI.find(([b])=>b.dataset.entra===k)[1],ax=cammina?eye.x+dx*1.7:C.x,az=cammina?eye.z+dz*1.7:C.z,tutti=[],V=THREE.Vector3;
+  scene.updateMatrixWorld(true);furniture.children.forEach(o=>{if(!o.userData.nascosto)maglie(o,m=>{m.geometry.boundingBox||m.geometry.computeBoundingBox();const b=m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld);if(b.max.y>.05&&b.max.x>ax-5&&b.min.x<ax+5&&b.max.z>az-5&&b.min.z<az+5)tutti.push(b)})});
+  const vicini=tutti.filter(b=>b.max.y>y+.02&&b.min.y<y+h),posti=[];
+  for(let i=-28;i<=28;i++)for(let j=-28;j<=28;j++){const x=ax+i*.15,z=az+j*.15,ang=[[x,z],[x-w/2,z-d/2],[x+w/2,z-d/2],[x-w/2,z+d/2],[x+w/2,z+d/2]];if(!ang.every(([u,v])=>stanzaDi(u,v)===k&&inside(u,v)))continue;
+    let q=Math.hypot(i,j)*.15;if(cammina){const u=x-eye.x,v=z-eye.z,l=Math.hypot(u,v);if(l<.8+Math.max(w,d)/2)continue;if((u*dx+v*dz)/l<.85)q+=4}posti.push([q,x,z])}
+  posti.sort((a,b)=>a[0]-b[0]);const libero=([,x,z])=>!vicini.some(b=>b.max.x>x-w/2-.03&&b.min.x<x+w/2+.03&&b.max.z>z-d/2-.03&&b.min.z<z+d/2+.03),raggio=new THREE.Ray(),qui=new V(),
+    siVede=([,x,z])=>{if(!cammina)return true;const m=new V(x,y+h*.6,z),l=m.distanceTo(eye);raggio.set(eye,m.sub(eye).normalize());return !tutti.some(b=>!b.containsPoint(eye)&&raggio.intersectBox(b,qui)&&qui.distanceTo(eye)<l-Math.max(w,d)/2)};
+  const liberi=posti.filter(libero),p=liberi.slice(0,400).find(siVede)||liberi[0]||posti[0]||[0,ax,az];return {x:p[1],z:p[2],k,cammina}}
 $('aggiungi').onclick=()=>{$('dObj').returnValue='';$('dObj').showModal()};
 $('dObj').onclose=()=>{if($('dObj').returnValue!=='ok')return;const num=(id,a,b)=>Math.min(b,Math.max(a,+$(id).value||a));
-  const g=crea({nome:$('oNome').value.trim()||'Oggetto',forma:$('oForma').value,w:num('oW',1,400),d:num('oD',1,400),h:num('oH',1,300),y:num('oY',0,290),colore:$('oC').value});
-  furniture.visible=true;$('furn').classList.add('on');ricorda();apriStanza(false);apriScheda(g.userData.name,g)};
+  const sp={nome:$('oNome').value.trim()||'Oggetto',forma:$('oForma').value,w:num('oW',1,400),d:num('oD',1,400),h:num('oH',1,300),y:num('oY',0,290),colore:$('oC').value},D=postoPer(sp.w/100,sp.d/100,sp.h/100,sp.y/100),g=crea({...sp,x:+D.x.toFixed(3),z:+D.z.toFixed(3)});
+  furniture.visible=true;$('furn').classList.add('on');ricorda();apriStanza(false);apriScheda(g.userData.name,g);
+  // lo si guarda, un po' sopra la metà dello schermo perché in basso c'è la sua scheda
+  if(D.cammina){const u=D.x-eye.x,v=D.z-eye.z;yaw=Math.atan2(-u,-v);pitch=Math.max(-1,Math.min(1,Math.atan2((sp.y+sp.h/2)/100-eye.y,Math.hypot(u,v))-.22))}
+  suggerisci(`${sp.nome}: messo in ${NOMI_STANZE[D.k]||TITOLI[D.k]}. Con Sposta lo porti dove vuoi.`)};
 $('salva').onclick=()=>modo==='oggi'?chiedi('Oggi è la casa com’è adesso. Vuoi cambiarla?',[['Sì, cambia Oggi',salvaQui],['Salva come progetto',()=>$('salvacome').onclick()]]):salvaQui();
 $('annulla').onclick=()=>{chiudiScheda();fineSposta();applica(salvata()||null);sospeso(false)};
 $('salvacome').onclick=()=>{$('nNome').value=nomeLibero();$('dNome').returnValue='';$('dNome').showModal()};
@@ -3023,7 +3035,7 @@ const scheda=document.getElementById('info');let daSedere=null;
 const chiudiScheda=()=>{scheda.hidden=true;segnaPiccolo(null);if(!moving)sel=null;foglio()};
 let inScheda=null;
 function apriScheda(k,o,seduta){if(o&&mobileDi(o)&&!localStorage.getItem('casa.pressione')){suggerisci('Tieni premuto su un oggetto piccolo per toglierlo.')}inScheda={k,o};segnaPiccolo(null);$('infoNascondi').querySelector('span').textContent='Nascondi';apriStanza(false);const s=o?.userData.spec,mobile=movable.includes(o);
-  const Q=s?.quadro&&DA_APPENDERE[s.quadro],[nome,righe]=Q?[Q.nome,{'Misure':`${Q.w} × ${Q.h} cm`.replaceAll('.',','),'Dove':'da appendere, provato '+NOMI_STANZE[o.userData.stanza]}]:INFO[k]||[k,s?{'Misure':`${Math.round(s.w*100)} × ${Math.round(s.d*100)} cm, alto ${Math.round(s.h*100)} cm`}:{}];
+  const Q=s?.quadro&&DA_APPENDERE[s.quadro],[nome,righe]=Q?[Q.nome,{'Misure':`${Q.w} × ${Q.h} cm`.replaceAll('.',','),'Dove':'da appendere, provato '+NOMI_STANZE[o.userData.stanza]}]:INFO[k]||[k,s?{'Misure':`${Math.round(s.w)} × ${Math.round(s.d)} cm, alto ${Math.round(s.h)} cm`}:{}];
   $('infoNome').textContent=nome;const dl=$('infoRighe');dl.replaceChildren();
   for(const [a,b] of Object.entries(righe)){const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=a;d.textContent=b;dl.append(t,d)}
   daSedere=seduta||null;$('infoSiedi').hidden=!daSedere;if(daSedere)$('infoSiedi').querySelector('span').textContent=POSTI[k]?.sdraiato?'Sdraiati':'Siediti';$('infoSposta').hidden=!mobile;$('infoRuota').hidden=!mobile||!!o.userData.parete;$('infoElimina').hidden=!s;$('infoElimina').querySelector('span').textContent=s?.quadro?'Togli dal muro':'Elimina';$('infoMuro').hidden=!s?.quadro;$('infoOggi').hidden=!diverso(o);$('infoNascondi').hidden=!!s?.quadro||k.startsWith('imp-')||!!porte[k]||(!!lampade[k]&&k!=='pensili-cucina'&&k!=='cappa-cucina'&&k!=='lampadario'&&k!=='tv'&&k!=='tv-cucina');
