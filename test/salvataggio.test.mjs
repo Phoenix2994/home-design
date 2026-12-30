@@ -21,9 +21,9 @@ const chiesto=()=>pg.evaluate(()=>document.querySelector('#dChiedi').open),scegl
 await ruota();await click('#salva');check('3 in Oggi Salva chiede conferma',await chiesto());await scegli('Salva come progetto');check('3 come progetto chiede il nome',await pg.evaluate(()=>document.querySelector('#dNome').open));await click('#dNome [data-chiudi=ok]');
 check('1 dopo Salva la barra sparisce',!await visibile('#nonsalvato')&&!await sospeso());
 await riapri();check('4 la salvata resta',(await tavolo()).giro===.79,JSON.stringify(await tavolo()));
-await ruota();await click('#salva');check('3 in un progetto sovrascrive senza chiedere',!await chiesto()&&!await pg.evaluate(()=>document.querySelector('#dNome').open)&&(await pg.$$eval('#disp option',o=>o.length))===2);
+await ruota();await click('#salva');check('3 in un progetto sovrascrive senza chiedere',!await chiesto()&&!await pg.evaluate(()=>document.querySelector('#dNome').open)&&(await pg.$$eval('#disp option:not([value^="pronto:"])',o=>o.length))===2);
 await riapri();check('3 sovrascritta',(await tavolo()).giro===1.57,JSON.stringify(await tavolo()));
-await ruota();await conNome('B');check('3 Nuovo progetto ne crea un’altra',(await pg.$$eval('#disp option',o=>o.length))===3);
+await ruota();await conNome('B');check('3 Nuovo progetto ne crea un’altra',(await pg.$$eval('#disp option:not([value^="pronto:"])',o=>o.length))===3);
 await pg.select('#disp','Progetto 1').catch(()=>{});await pg.$eval('#disp',e=>{e.value='Progetto 1';e.onchange?.()});await wait(300);
 check('5 Annulla torna all’ultima salvata',await (async()=>{await ruota();await click('#annulla');return (await tavolo()).giro===1.57})());
 await riapri();check('4 vale la scelta dall’elenco',(await tavolo()).giro===1.57,JSON.stringify(await tavolo()));

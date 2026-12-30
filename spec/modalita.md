@@ -9,3 +9,4 @@
 7. "Porta tutto in Oggi" (in Progetti) rende Oggi uguale al progetto, dopo conferma.
 8. In un progetto "Riparti da Oggi" rimette la casa come in Oggi; va poi salvato.
 9. Le disposizioni salvate prima di questa versione diventano progetti con lo stesso nome, e chi ne aveva una aperta la ritrova aperta. Oggi resta l'originale finché non lo si cambia.
+10. Nell’elenco dei progetti, dopo quelli di Filippo, ci sono i progetti "Da provare" già preparati (panca-ingresso.md): diventano progetti suoi solo quando li apre.
