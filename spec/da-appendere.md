@@ -8,4 +8,4 @@
 6. La scheda ha Sposta, Cambia muro e Togli dal muro. Tolto, torna nell'elenco. Ogni quadro sta in un posto solo.
 7. Si salva con la disposizione, come gli altri oggetti. Se le misure della casa cambiano resta a filo del muro.
 8. I quadri si aggiungono in `DA_APPENDERE` (nome e misure in cm) con la foto in `MATERIALI` come `appendere-<nome>`; gli originali arrivano in `quadri-da-appendere/` nei file del progetto.
-9. Con cornice sporgono 2 cm; i fogli senza cornice (`foglio:true`) stanno piatti sul muro. Quadri: tre guerrieri 33,5 x 72, Mario e la tigre 30 x 30 (foglio), Buddha 60 x 80 (foglio), finestrella indiana 35 x 35 (in rilievo, ganesh-finestrella.md).
+9. Con cornice sporgono 2 cm; i fogli senza cornice (`foglio:true`) stanno piatti sul muro. Quadri: tre guerrieri 33,5 x 72, Mario e la tigre 30 x 30 (foglio), Buddha 60 x 80 (foglio).
