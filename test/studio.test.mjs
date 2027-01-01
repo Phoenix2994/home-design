@@ -38,5 +38,5 @@ check('nessun errore',!errori.length,errori.join());
   // altezze: si scende dall'alto su seduta, bracciolo e schienale
   const R=new THREE.Raycaster();R.layers.enable(1);const giu=(x,z)=>{R.set(g.localToWorld(new THREE.Vector3(x,2,z)),new THREE.Vector3(0,-1,0));return Math.round(R.intersectObject(o,true)[0].point.y*100)};
   const buoni=[...o.geometry.attributes.normal.array].every(Number.isFinite);return {w:[v.x,v.z].map(q=>Math.round(q*100)).sort(),h:Math.round(v.y*100),seduta:giu(.33,.2),bracciolo:giu(.76,.3),t,buoni,stoffa:o.material.map.userData.materiale}});
-check('5 divano 170 x 100 x 90',Math.abs(m.w[0]-100)<=3&&Math.abs(m.w[1]-170)<=2&&Math.abs(m.h-90)<=1,JSON.stringify(m));check('5 seduta 45 e braccioli 58',Math.abs(m.seduta-45)<=1&&Math.abs(m.bracciolo-58)<=1,JSON.stringify(m));check('5 tessuto vero, leggero da disegnare',m.stoffa==='studio-divano'&&m.t<16000&&m.buoni,JSON.stringify(m))}
+check('5 divano 170 x 100 x 90',Math.abs(m.w[0]-100)<=3&&Math.abs(m.w[1]-170)<=2&&Math.abs(m.h-90)<=1,JSON.stringify(m));check('5 seduta 45 e braccioli 58',Math.abs(m.seduta-45)<=1&&Math.abs(m.bracciolo-58)<=1,JSON.stringify(m));check('5 tessuto vero, leggero da disegnare',m.stoffa==='studio-divano'&&m.t<16000+3000 /* il gatto che ci dorme, spec/gatto.md */&&m.buoni,JSON.stringify(m))}
 await done();

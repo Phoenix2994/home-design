@@ -44,7 +44,7 @@ check('11 Reset',(await testo('#originale'))==='Reset');
 const gradi=n=>pg.evaluate(n=>{const o=__t.movable.find(o=>o.userData.name===n);return +((o.rotation.y-o.userData.giro)*180/Math.PI).toFixed(1)},n);
 const lista=['distributore-gatto','ciotole-gatto','tappeto-bagno','mobile-giallo','tavolino-bagno','scala-asciugamani','lettiera','cassa-bagno','portarotolo','cassettone','microonde','leggio-cucina'];
 check('8b spostabili',(await pg.evaluate(l=>l.filter(n=>!__t.movable.some(o=>o.userData.name===n)),lista)).length===0);
-const centro=n=>pg.evaluate(n=>{const {THREE,movable}=__t,o=movable.find(o=>o.userData.name===n);o.updateMatrixWorld(true);const c=new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());return [c.x-o.position.x,c.z-o.position.z]},n);
+const centro=n=>pg.evaluate(n=>{const {THREE,movable}=__t,o=movable.find(o=>o.userData.name===n);o.updateMatrixWorld(true);const B=new THREE.Box3();for(const m of o.children)if(!m.userData.gatto)B.expandByObject(m);const c=B.getCenter(new THREE.Vector3());return [c.x-o.position.x,c.z-o.position.z]},n);
 for(const n of ['distributore-gatto','tappeto-bagno']){await pg.evaluate(n=>__sposta(n),n);check('8 barra '+n,await visibile('#giro'));
   const barra=async v=>{await pg.$eval('#gradi',(e,v)=>{e.value=v;e.oninput()},v);return gradi(n)};
   check('8 trenta gradi '+n,await barra(30)===30);check('8 aggancio a 45',await barra(44)===45);await click('#giroPiu');check('8 un grado in più',await gradi(n)===46);
