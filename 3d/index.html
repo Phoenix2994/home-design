@@ -32,9 +32,13 @@
   #disp{flex:1;min-width:0}.aperto #sticks,.aperto #hint{visibility:hidden}
   #modo{position:fixed;z-index:1;top:64px;left:50%;transform:translateX(-50%);display:flex;padding:3px;border-radius:21px;background:rgba(28,30,35,.8);max-width:calc(100vw - 24px)}#modo button{display:flex;align-items:center;gap:6px;min-height:36px;padding:5px 13px;border:0;border-radius:18px;background:none;font-size:14px;white-space:nowrap}#modo button svg{width:17px;height:17px;flex:none}#modo span{overflow:hidden;text-overflow:ellipsis;max-width:46vw}#modo .on{background:#e9ebee;color:#1c1e23}#modo [data-modo=progetto].on{background:#7cc4ff;color:#10202e}#chiediScelte{display:grid;gap:8px;margin-top:14px}#chiediScelte button{padding:11px}#online{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px;font-size:13px}#online svg{width:18px;height:18px;flex:none}#dOnline p{margin:8px 2px;line-height:1.4;font-size:14px}#dOnline a{color:#7cc4ff}#dOnline #nChiave{width:100%;padding:10px;-webkit-text-security:disc}#onlineErrore{color:#ffb4a8}#onlineErrore:empty{display:none}#dChiedi p{margin:4px 2px;line-height:1.4}
   #nonsalvato{position:fixed;z-index:1;top:114px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;white-space:nowrap;background:rgba(28,30,35,.95);border-radius:24px;padding:5px 5px 5px 16px}
-  #fatto{padding:9px 40px;margin-bottom:4px}
-  #giro{display:flex;align-items:center;gap:10px;width:min(92vw,420px);box-sizing:border-box;padding:8px 14px 8px 8px;border-radius:26px;background:rgba(28,30,35,.95)}
-  #giro input{flex:1;min-width:0;height:34px}#giro button{width:38px;height:38px;padding:0;border-radius:50%;font-size:20px;flex:none}#giro output{width:44px;text-align:right;font-variant-numeric:tabular-nums}
+  /* spostando un oggetto la scena resta libera: i comandi stanno in fondo, tra le due leve (spec/pulsanti.md 8) */
+  #muovi{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(12px + var(--leva,120px)/2);translate:0 50%;display:flex;flex-direction:column;gap:8px}#bottom>#muovi{pointer-events:none}#muovi button{pointer-events:auto;width:84px;height:46px;padding:0;border-radius:23px;display:flex;align-items:center;justify-content:center;gap:6px}#muovi svg{width:20px;height:20px}
+  .levegrandi #muovi{flex-direction:row;bottom:calc(24px + var(--leva,120px));translate:none}
+  .sposta #lato,.sposta #modo{visibility:hidden}.sposta #nonsalvato{top:68px}.sposta #hint{position:fixed;top:68px}.sposta:has(#nonsalvato:not([hidden])) #hint{top:122px}
+  .gira #sticks{display:none!important}.gira #muovi{display:none}.gira #giro{margin-bottom:14px}
+  #giro{display:flex;align-items:center;gap:10px;width:min(92vw,420px);box-sizing:border-box;padding:6px 8px;border-radius:26px;background:rgba(28,30,35,.8)}
+  #giro input{flex:1;min-width:0;height:34px}#giro button{width:38px;height:38px;padding:0;border-radius:50%;font-size:20px;flex:none}#giro svg{width:20px;height:20px;vertical-align:middle}#giro output{width:40px;text-align:right;font-variant-numeric:tabular-nums}
   #nonsalvato button{padding:5px 11px}
   #lato{position:fixed;right:8px;top:44%;display:flex;flex-direction:column;gap:12px}#lato>div{width:58px;display:flex;flex-direction:column;align-items:center;gap:3px}
   #lato small{font-size:11.5px;text-shadow:0 1px 3px #000}
@@ -115,8 +119,8 @@
 </div>
 <div id="bottom">
   <div id="hint"></div>
-  <div id="giro" hidden><button id="giroMeno" aria-label="Un grado indietro">−</button><input id="gradi" type="range" min="-180" max="180" step="1" aria-label="Rotazione"><button id="giroPiu" aria-label="Un grado avanti">+</button><output id="giroTesto"></output></div>
-  <button id="fatto" class="on" hidden>Fatto</button>
+  <div id="giro" hidden><button id="giroMeno" aria-label="Un grado indietro">−</button><input id="gradi" type="range" min="-180" max="180" step="1" aria-label="Rotazione"><button id="giroPiu" aria-label="Un grado avanti">+</button><output id="giroTesto"></output><button id="giroFine" class="on" aria-label="Finito di ruotare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button></div>
+  <div id="muovi"><button id="apriGiro" class="vetro" aria-label="Ruota" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 10-2 6M20 5v6h-6"/></svg><span id="giroOra"></span></button><button id="fatto" class="on" hidden>Fatto</button></div>
   <button id="nonAppendo" hidden>Annulla</button>
   <div id="tour" hidden><span id="tourNome"></span><button id="tourPausa" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg><span>Pausa</span></button><button id="tourAvanti" aria-label="Stanza dopo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l9 7-9 7zM18 5v14"/></svg></button><button id="tourFine" aria-label="Chiudi il tour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="sticks"><div id="stick" class="leva"><div id="knob" class="pomello"></div></div><div id="look" class="leva"><div class="pomello"></div></div></div>
@@ -2446,7 +2450,7 @@ let soffittoStudio;
  {const g=posa('sedia-arancione',3,275,36),ar=M('#c2532b',{roughness:.5}),n=M('#26262a',{roughness:.6}),cr=M('#c9ccd0',{metalness:.75,roughness:.25,emissive:'#1f2022'});R(g,.45,.06,.45,.025,n,0,.45,.02);const s=R(g,.44,.5,.035,.015,ar,0,.75,-.2);s.rotation.x=-.16;R(g,.44,.02,.4,.008,ar,0,.415,.01);for(const x of [-1,1])for(const z of [-1,1])Asta(g,[x*.17,.42,z*.17],[x*.21,.01,z*.21],.011,cr);for(const x of [-1,1])Asta(g,[x*.2,.42,-.18],[x*.2,.62,-.2],.01,cr)}
  for(const o of scene.children.slice(s0))o.userData.stanza='studio';for(const o of furniture.children.slice(f0))o.userData.stanza='studio';
 }
-const HINTS={casa:'Tocca una stanza per entrarci. Trascina per ruotare, due dita per zoomare.',alto:'Trascina per ruotare, due dita per zoomare. Le pareti davanti spariscono da sole.',divano:'Il divano contro la parete lunga. Trascina per guardarti intorno.',finestre:'La parete delle finestre.',tv:'La vista da seduti verso la TV.',pranzo:'La zona pranzo vista come nella tua foto. Trascina per guardarti intorno.',dentro:'Leva sinistra per camminare, destra per guardare, due dita per lo zoom.',move:'Trascina per spostare. Per ruotare usa la barra, o gira due dita. Poi premi Fatto.'};
+const HINTS={casa:'Tocca una stanza per entrarci. Trascina per ruotare, due dita per zoomare.',alto:'Trascina per ruotare, due dita per zoomare. Le pareti davanti spariscono da sole.',divano:'Il divano contro la parete lunga. Trascina per guardarti intorno.',finestre:'La parete delle finestre.',tv:'La vista da seduti verso la TV.',pranzo:'La zona pranzo vista come nella tua foto. Trascina per guardarti intorno.',dentro:'Leva sinistra per camminare, destra per guardare, due dita per lo zoom.',move:'Trascina per spostare. Per ruotare tocca il pulsante dei gradi, o gira due dita. Poi premi Fatto.'};
 let tSugg=0;function suggerisci(t,resta){hint.textContent=t;clearTimeout(tSugg);if(!resta)tSugg=setTimeout(()=>hint.textContent='',5000)}
 // joystick: vettore tra -1 e 1 (destra, avanti)
 const joy={x:0,y:0,id:null};
@@ -2466,7 +2470,7 @@ const BASE={sguardo:1,dito:1,passo:1,occhi:1.65,grandezza:120,visibile:1,inverti
 let imp={...BASE};try{Object.assign(imp,JSON.parse(localStorage.getItem('casa.impostazioni')))}catch{}
 const campi=Object.keys(BASE).map(k=>[k,document.getElementById('i'+k[0].toUpperCase()+k.slice(1))]);
 function applicaImp(){for(const [k,e] of campi){if(e.type==='checkbox')e.checked=imp[k];else e.value=imp[k]}
-  const s=document.getElementById('sticks');s.classList.toggle('scambia',imp.scambia);s.style.setProperty('--leva',imp.grandezza+'px');
+  const s=document.getElementById('sticks');s.classList.toggle('scambia',imp.scambia);document.documentElement.style.setProperty('--leva',imp.grandezza+'px');stringi();
   for(const l of s.children)l.style.opacity=imp.visibile;
   document.getElementById('hint').hidden=!imp.suggerimenti;if(view==='dentro'&&!seduto)eye.y=imp.occhi}
 function salvaImp(){applicaImp();try{localStorage.setItem('casa.impostazioni',JSON.stringify(imp))}catch{}}
@@ -2848,15 +2852,19 @@ function apriStanza(si){if(si){chiudiScheda();fineSposta();apriPannello(false);$
 $('stanza').onclick=()=>apriStanza($('edit').hidden);$('stanzaChiudi').onclick=()=>apriStanza(false);
 $('apriDisp').onclick=()=>$('disposizioni').hidden=!$('disposizioni').hidden;
 window.__sposta=n=>sposta(movable.find(o=>o.userData.name===n));
-function sposta(o){chiudiScheda();sel=o;if(o.userData.piccolo){fusiVecchi=true;mosse++}alone.setFromObject(o);moving=true;$('fatto').hidden=false;$('giro').hidden=!!o.userData.parete;leggiGiro();suggerisci(o.userData.parete?'Trascina per spostare, poi premi Fatto.':o.userData.piccolo||daPosare(o)?'Trascina: si appoggia dove punti, su un mobile o per terra. Per ruotare usa la barra. Poi premi Fatto.':HINTS.move)}
+function sposta(o){chiudiScheda();sel=o;if(o.userData.piccolo){fusiVecchi=true;mosse++}alone.setFromObject(o);moving=true;$('fatto').hidden=false;$('apriGiro').hidden=!!o.userData.parete;corpo.add('sposta');ruotando(false);leggiGiro();suggerisci(o.userData.parete?'Trascina per spostare, poi premi Fatto.':o.userData.piccolo||daPosare(o)?'Trascina: si appoggia dove punti, su un mobile o per terra. Con il pulsante dei gradi lo ruoti. Poi premi Fatto.':HINTS.move)}
 // rotazione a piacere: 0 è la posizione di partenza, vicino ai multipli di 45 la barra si aggancia
 const gradiDi=o=>{const g=(o.rotation.y-o.userData.giro)*180/Math.PI;return ((g+180)%360+360)%360-180};
-function leggiGiro(){if(!sel)return;const g=Math.round(gradiDi(sel));$('gradi').value=g;$('giroTesto').textContent=g+'°'}
+function leggiGiro(){if(!sel)return;const g=Math.round(gradiDi(sel));$('gradi').value=g;$('giroTesto').textContent=$('giroOra').textContent=g+'°'}
+function stringi(){document.body.classList.toggle('levegrandi',innerWidth-28-2*imp.grandezza<88)}
+addEventListener('resize',stringi);
+function ruotando(si){$('giro').hidden=!si;corpo.toggle('gira',si)}
+$('apriGiro').onclick=()=>ruotando(true);$('giroFine').onclick=()=>ruotando(false);
 function gira(r){sel.rotation.y=r;leggiGiro()}
 const giraGradi=g=>{if(sel.userData.piccolo){mossi.add(sel.userData.piccolo);mosse++}gira(sel.userData.giro+g*Math.PI/180);ricorda()};
 $('gradi').oninput=()=>{const g=+$('gradi').value,m=Math.round(g/45)*45;giraGradi(Math.abs(g-m)<=2?m:g)};
 for(const [id,d] of [['giroMeno',-1],['giroPiu',1]])$(id).onclick=()=>giraGradi(Math.round(gradiDi(sel))+d);
-function fineSposta(){if(!moving)return;if(sel?.userData.spec?.quadro)riattacca(sel);if(sel?.userData.piccolo){fusiVecchi=true;mosse++}moving=false;drag=null;sel=null;togliGuide();$('fatto').hidden=$('giro').hidden=true;orbit.enabled=view==='alto'}
+function fineSposta(){if(!moving)return;if(sel?.userData.spec?.quadro)riattacca(sel);if(sel?.userData.piccolo){fusiVecchi=true;mosse++}moving=false;drag=null;sel=null;togliGuide();$('fatto').hidden=$('apriGiro').hidden=true;ruotando(false);corpo.remove('sposta');orbit.enabled=view==='alto'}
 $('fatto').onclick=()=>{const o=sel;fineSposta();if(o.userData.piccolo){apriPiccolo(o.userData.piccolo);return}apriScheda(o.userData.name,o)};
 $('mostra').onclick=()=>{movable.forEach(o=>mostrare(o,true));[...fissoNascosto].forEach(k=>nascondiFisso(k,false));rimettiPiccoli();ricorda()};
 $('originale').onclick=()=>{applica(modo==='oggi'?null:leggi('.oggi',null));ricorda()};
@@ -3219,7 +3227,7 @@ $('infoPorta').onclick=()=>{const {k}=inScheda;porte[k].aperta=!porte[k].aperta;
 for(const [id,tipo] of [['vediPrese','presa'],['vediInterruttori','interruttore']])$(id).onclick=()=>{const si=accesi[tipo]=!accesi[tipo];$(id).classList.toggle('on',si);$(id).setAttribute('aria-pressed',si);for(const s of segnali)if(s.userData.segna===tipo)s.visible=si};
 $('infoNascondi').onclick=()=>{const {k,o,piccolo}=inScheda;if(piccolo){togliPiccolo(piccolo);suggerisci('Tolto. Per riaverlo: Annulla, oppure Stanza, Mostra nascosti.')}else if(movable.includes(o))mostrare(o,false);else nascondiFisso(k,true);ricorda();chiudiScheda()};
 $('infoElimina').onclick=()=>{if(inScheda.o.userData.spec.quadro){suggerisci('Tolto dal muro. Lo ritrovi in Stanza, Da appendere.')}togliOggetto(inScheda.o);ricorda();chiudiScheda()};
-const muovi=()=>sposta(inScheda.piccolo?prendi(inScheda.piccolo):inScheda.o);$('infoSposta').onclick=$('infoRuota').onclick=muovi;
+const muovi=()=>sposta(inScheda.piccolo?prendi(inScheda.piccolo):inScheda.o);$('infoSposta').onclick=muovi;$('infoRuota').onclick=()=>{muovi();ruotando(true)};
 $('infoSiedi').onclick=()=>{if(daSedere)siedi(daSedere.o,daSedere.i)};
 const visto=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true};
 // cosa c'è sotto il dito: il primo oggetto visibile che ha un nome
