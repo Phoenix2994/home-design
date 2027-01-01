@@ -14,7 +14,7 @@ const inAlto=await pg.evaluate(()=>[...document.querySelectorAll('button')].filt
 check('1 in alto solo nome e impostazioni',inAlto.join()==='vista,gear',inAlto.join());
 const v=await box('#vista'),g=await box('#gear');check('1 nome al centro, ingranaggio a destra',!!v&&!!g&&Math.abs(v.cx-195)<3&&g.r>370);
 await click('#vista');const scelte=await pg.$$eval('#pannello button',l=>l.filter(b=>b.checkVisibility()).map(b=>b.textContent.trim()));
-check('2 quattro scelte',scelte.join()==='Panoramica,Cammina,Seduto,Tutta la casa',scelte.join());
+check('2 cinque scelte',scelte.join()==='Panoramica,Cammina,Seduto,Tutta la casa,Tour',scelte.join());
 await click('[data-v=alto]');check('2 scelta la vista si chiude',!await visibile('#pannello'));check('3 nome aggiornato',(await testo('#vista'))==='Panoramica');
 await click('#vista');await click('#siedi');check('3 Seduto',(await testo('#vista'))==='Seduto');
 await view('dentro');

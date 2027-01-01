@@ -58,7 +58,12 @@
   dialog input,dialog select{width:55%;box-sizing:border-box}
   dialog input[type=range]{padding:0;border:0}dialog input[type=checkbox]{width:22px;height:22px}
 #listaQuadri{display:grid;gap:8px;margin:12px 0;max-height:60vh;overflow:auto}#listaQuadri button{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:8px 12px}#listaQuadri img{height:84px;max-width:110px;object-fit:contain;border-radius:3px}#listaQuadri small{display:block;opacity:.75;margin-top:3px}
-#tuttaCasa{width:100%;margin-top:8px}#nomi button{position:fixed;left:0;top:0;z-index:1;background:rgba(28,30,35,.86);border-color:#ffffff55;padding:9px 13px;font-size:14px;font-weight:600;white-space:nowrap}
+#larghi{display:flex;gap:7px;margin-top:8px}#larghi button{flex:1}#larghi svg,#tour svg{width:20px;height:20px;vertical-align:-4px;margin-right:7px}
+#sceltaTour>button:not(.chiudi){width:100%;margin-top:12px;padding:13px;border-radius:14px}#sceltaTour p{margin:14px 0 8px;color:#c3c8d0}#tourStanze button{font-size:13.5px;min-height:44px}
+#tour{display:flex;align-items:center;gap:6px;box-sizing:border-box;max-width:calc(100vw - 16px);margin-bottom:14px;padding:6px 6px 6px 16px;border-radius:28px;background:rgba(28,30,35,.92);white-space:nowrap}#tourNome{font-weight:600;overflow:hidden;text-overflow:ellipsis;min-width:0}#tour button{min-height:42px;padding:6px 12px;flex:none}#tour #tourFine{width:42px;padding:0;border-radius:50%}#tour #tourFine svg,#tour #tourAvanti svg{margin:0}
+.intour #sticks{display:none!important}.tourfermo #lato{top:118px}#tourParti:not(:disabled){background:#e9c46a;color:#222}
+.intour #lato,.intour #modo,.intour #gear,.intour #nonsalvato{visibility:hidden}.aperto #tour{visibility:hidden}
+#nomi button{position:fixed;left:0;top:0;z-index:1;background:rgba(28,30,35,.86);border-color:#ffffff55;padding:9px 13px;font-size:14px;font-weight:600;white-space:nowrap}
 #guide{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;fill:none}#guide line{stroke:#e9c46a;stroke-width:2}#guide .asse{stroke-dasharray:7 5}#guide rect{fill:#1c1e23e8;stroke:none}#guide text{fill:#fff;stroke:none;font:600 13px system-ui,sans-serif;text-anchor:middle}
 </style>
 </head>
@@ -71,7 +76,15 @@
 </div>
 <div id="pannello" hidden>
   <div class="griglia"><button data-v="alto" class="on">Panoramica</button><button data-v="dentro">Cammina</button><button id="siedi">Seduto</button></div>
-  <button data-v="casa" id="tuttaCasa">Tutta la casa</button>
+  <div id="larghi"><button data-v="casa" id="tuttaCasa">Tutta la casa</button><button id="tourApri">Tour</button></div>
+</div>
+<div id="sceltaTour" class="foglio" hidden>
+  <button id="tourVia" class="chiudi" aria-label="Chiudi">×</button>
+  <b>Tour</b>
+  <button id="tourTutta" class="on">Tutta la casa</button>
+  <p>Oppure scegli una o più stanze</p>
+  <div id="tourStanze" class="griglia"></div>
+  <button id="tourParti" disabled>Parti</button>
 </div>
 <div id="nomi" hidden></div>
 <div id="modo" role="group" aria-label="Modalità"><button data-modo="oggi">Oggi</button><button data-modo="progetto">Progetto</button></div>
@@ -106,6 +119,7 @@
   <div id="giro" hidden><button id="giroMeno" aria-label="Un grado indietro">−</button><input id="gradi" type="range" min="-180" max="180" step="1" aria-label="Rotazione"><button id="giroPiu" aria-label="Un grado avanti">+</button><output id="giroTesto"></output></div>
   <button id="fatto" class="on" hidden>Fatto</button>
   <button id="nonAppendo" hidden>Annulla</button>
+  <div id="tour" hidden><span id="tourNome"></span><button id="tourPausa" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg><span>Pausa</span></button><button id="tourAvanti" aria-label="Stanza dopo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l9 7-9 7zM18 5v14"/></svg></button><button id="tourFine" aria-label="Chiudi il tour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="sticks"><div id="stick" class="leva"><div id="knob" class="pomello"></div></div><div id="look" class="leva"><div class="pomello"></div></div></div>
 </div>
 <dialog id="dChiedi"><p id="chiediTesto"></p><div id="chiediScelte"></div></dialog>
@@ -2438,7 +2452,8 @@ const apriPannello=si=>{pannello.hidden=!si;bVista.setAttribute('aria-expanded',
 bVista.onclick=()=>apriPannello(pannello.hidden);
 const chiama=t=>{document.getElementById('nomeVista').textContent=t};
 const CASA={c:[5.2,4.7],x:18.6,z:10.6};
-function setView(v){tutta=v==='casa';if(tutta)v='alto';view=v;document.getElementById('nomi').hidden=!tutta;document.getElementById('lato').style.display=tutta?'none':'';if(typeof alQuadro!=='undefined')alQuadro=false;if(typeof scheda!=='undefined'){chiudiScheda();apriStanza(false);fineSposta()}apriPannello(false);chiama(tutta?'Tutta la casa':{alto:'Panoramica',dentro:'Cammina',divano:'Divano',tv:'Dal divano',finestre:'Finestre',pranzo:'Pranzo'}[v]);if(typeof seduto!=='undefined'){seduto=null;document.getElementById('siedi').classList.remove('on')}document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===(tutta?'casa':v)));
+let toccoTour=false;
+function setView(v){window.__fineTour?.();tutta=v==='casa';if(tutta)v='alto';view=v;document.getElementById('nomi').hidden=!tutta;document.getElementById('lato').style.display=tutta?'none':'';if(typeof alQuadro!=='undefined')alQuadro=false;if(typeof scheda!=='undefined'){chiudiScheda();apriStanza(false);fineSposta()}apriPannello(false);chiama(tutta?'Tutta la casa':{alto:'Panoramica',dentro:'Cammina',divano:'Divano',tv:'Dal divano',finestre:'Finestre',pranzo:'Pranzo'}[v]);if(typeof seduto!=='undefined'){seduto=null;document.getElementById('siedi').classList.remove('on')}document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===(tutta?'casa':v)));
   orbit.enabled=v==='alto';document.getElementById('sticks').style.display=v==='alto'?'none':'flex';molla();vista.molla();suggerisci(HINTS[tutta?'casa':v]);
   muretto.visible=v!=='alto';
   if(v==='alto'){const narrow=innerWidth<innerHeight,d=narrow?1.55:1;camera.fov=50;if(tutta){const [q,cx]=CASA.c,a=camera.aspect,t=Math.tan(25*Math.PI/180);if(narrow){const h=Math.max(CASA.x/2/t,CASA.z/2/t/a)*1.17;camera.position.set(q+h*.28,h,cx);orbit.target.set(q+.4,0,cx)}else{const h=Math.max(CASA.z/2/t,CASA.x/2/t/a)*1.3;camera.position.set(q,h,cx+h*.28);orbit.target.set(q,0,cx+.4)}}else if(STANZA==='terrazzino'){camera.position.set(X1+4.7+3.4*d,6*d,ZA+2+1.2*d);orbit.target.set(X1+4.8,.5,ZA+2)}else if(STANZA==='cucina'){camera.position.set(10.6-1.2*d,7*d,1.9+3.6*d);orbit.target.set(10.6,.4,1.9)}else if(STANZA==='studio'){camera.position.set(CX+1.6-1.2*d,7*d,z0+1.3+3.6*d);orbit.target.set(CX+2.6,.4,z0+1.3)}else if(STANZA==='bagno'){camera.position.set(9.9-1.2*d,7.4*d,7.6+3.6*d);orbit.target.set(9.9,.4,7.8)}else if(STANZA==='camera'){camera.position.set(-.4-.6*d,8.5*d,6.8+4.2*d);orbit.target.set(-.4,.4,6.6)}else if(STANZA==='corridoio'){camera.position.set(4.9-.8*d,7*d,5.9+3.5*d);orbit.target.set(4.9,.4,5.9)}else if(STANZA==='ingresso'){camera.position.set(7.25-1.3*d,6.2*d,1.9+3.6*d);orbit.target.set(7.25,.4,1.9)}else{camera.position.set(2.85-2.4*d,10*d,3.1+5.2*d);orbit.target.set(2.85,.4,3.1)}}
@@ -2946,7 +2961,7 @@ function davanti(k,o){let q;o.traverse(m=>{if(!q&&(m.userData.foto||m.userData.f
 function postoVicino(px,py){for(const d of [0,8,14])for(let k=0;k<(d?8:1);k++){const a=k*Math.PI/4;setRay({clientX:px+d*Math.cos(a),clientY:py+d*Math.sin(a)});
   const h=ray.intersectObjects(movable.filter(m=>m.visible),true)[0];if(!h)continue;let o=h.object;while(!movable.includes(o))o=o.parent;
   const P=POSTI[o.userData.name];if(P){o.updateMatrixWorld();const dist=P.p.map(([x,z])=>{const v=nelMondo(o,x,z);return Math.hypot(v.x-h.point.x,v.z-h.point.z)});return {o,i:dist.indexOf(Math.min(...dist))}}}}
-el.addEventListener('pointerup',e=>{if(!tocco||multi||moving||Math.hypot(e.clientX-tocco[0],e.clientY-tocco[1])>12)return;
+el.addEventListener('pointerup',e=>{if(!tocco||multi||moving||toccoTour||Math.hypot(e.clientX-tocco[0],e.clientY-tocco[1])>12)return;
   if(tutta){setRay(e);const k=stanzaToccata();if(k)entraIn(k);return}
   if(appendo){appendiQui(e);return}
   setRay(e);const acceso=ray.intersectObjects(segnali.filter(s=>s.visible))[0];
@@ -3170,7 +3185,7 @@ function toccato(px,py){setRay({clientX:px,clientY:py});const h=ray.intersectObj
 
 // pulsanti con icona e scritta (le × solo icona)
 {const X='<path d="M6 6l12 12M18 6L6 18"/>';
-const ICONE={'#tuttaCasa':['Tutta la casa','<path d="M3 11l9-7 9 7M5 10v10h14V10M12 20v-10M5 15h7"/>'],'[data-v=alto]':['Panoramica','<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>'],
+const ICONE={'#tourApri':['Tour','<path d="M8 5l11 7-11 7z"/>'],'#tuttaCasa':['Tutta la casa','<path d="M3 11l9-7 9 7M5 10v10h14V10M12 20v-10M5 15h7"/>'],'[data-v=alto]':['Panoramica','<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>'],
 '[data-v=dentro]':['Cammina','<circle cx="13" cy="4.5" r="1.8"/><path d="M12 8l-2 6 4 3 1 5M10 14l-3 7M11 9l-4 2v3M13 9l2 3 3 1"/>'],
 '#siedi':['Seduto','<path d="M7 3v10h10M7 13v8M17 13v8M7 9h6"/>'],
 '#annulla':['Annulla','<path d="M9 7L4 12l5 5M4 12h11a5 5 0 010 10"/>'],'#salva':['Salva','<path d="M5 12.5l4.5 4.5L19 7"/>'],
@@ -3310,6 +3325,90 @@ let inRiflesso=false;scene.traverse(m=>{if(m.isReflector){const f=m.onBeforeRend
 window.__uniti=()=>{while(uniti());uniti()};window.__alleggerisci=()=>{uniti();alleggerisci()};
 // se il telefono fatica per un po', si scende un poco di nitidezza (mai sotto 1,5)
 let lento=0,giri=0;const adatta=dt=>{if(dt>.2||document.hidden)return;giri++;lento+=dt>.026?1:0;if(giri<90)return;const r=renderer.getPixelRatio();if(lento>55&&r>1.5)renderer.setPixelRatio(Math.max(1.5,r-.25));giri=lento=0};
+// spec/tour.md: la mappa di dove si può passare, fatta sugli oggetti di adesso (griglia di 10 cm)
+const GT={x0:-4,z0:-2,nx:190,nz:140,p:.1};
+function mappaTour(){const {x0,z0:gz,nx,nz,p}=GT,N=nx*nz,d=new Float32Array(N).fill(9),v=new THREE.Vector3(),era=Object.values(porte).map(q=>[q,q.aperta,q.ante.map(([o])=>o.rotation.y)]);
+  const segna=(x,y,z)=>{if(y<.12||y>1.8)return;const i=Math.floor((x-x0)/p),j=Math.floor((z-gz)/p);if(i>=0&&j>=0&&i<nx&&j<nz)d[j*nx+i]=0};
+  for(const [k,q] of Object.entries(porte))if(passaggi.some(a=>a.k===k)){q.aperta=true;for(const [o,,a] of q.ante)o.rotation.y=a}
+  scene.updateMatrixWorld(true);
+  (function giro(o){if(!o.visible||o===fusi||o===alone||o.userData.piccoloVia)return;if(o.isMesh&&o.geometry.attributes.position){const g=o.geometry,P=g.attributes.position,I=g.index,n=P.count;
+      g.boundingBox??g.computeBoundingBox();const copie=o.isInstancedMesh?0:1,b=new THREE.Box3().copy(g.boundingBox).applyMatrix4(o.matrixWorld);
+      if(copie&&b.max.y>.12&&b.min.y<1.8){const w=new Float32Array(n*3);for(let i=0;i<n;i++){v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);w[i*3]=v.x;w[i*3+1]=v.y;w[i*3+2]=v.z}
+        const t=I?I.count:n;for(let i=0;i<t;i+=3){const a=(I?I.getX(i):i)*3,c=(I?I.getX(i+1):i+1)*3,e=(I?I.getX(i+2):i+2)*3,ux=w[c]-w[a],uy=w[c+1]-w[a+1],uz=w[c+2]-w[a+2],sx=w[e]-w[a],sy=w[e+1]-w[a+1],sz=w[e+2]-w[a+2];
+          const m=Math.max(1,Math.ceil(Math.max(Math.hypot(ux,uy,uz),Math.hypot(sx,sy,sz),Math.hypot(ux-sx,uy-sy,uz-sz))/.08));
+          for(let r=0;r<=m;r++)for(let s=0;s<=m-r;s++)segna(w[a]+(ux*r+sx*s)/m,w[a+1]+(uy*r+sy*s)/m,w[a+2]+(uz*r+sz*s)/m)}}}
+    for(const c of o.children)giro(c)})(scene);
+  // distanza dal primo ostacolo
+  const q=Math.SQRT2*p;for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const k=j*nx+i;if(i)d[k]=Math.min(d[k],d[k-1]+p);if(j){d[k]=Math.min(d[k],d[k-nx]+p);if(i)d[k]=Math.min(d[k],d[k-nx-1]+q);if(i<nx-1)d[k]=Math.min(d[k],d[k-nx+1]+q)}}
+  for(let j=nz-1;j>=0;j--)for(let i=nx-1;i>=0;i--){const k=j*nx+i;if(i<nx-1)d[k]=Math.min(d[k],d[k+1]+p);if(j<nz-1){d[k]=Math.min(d[k],d[k+nx]+p);if(i<nx-1)d[k]=Math.min(d[k],d[k+nx+1]+q);if(i)d[k]=Math.min(d[k],d[k+nx-1]+q)}}
+  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++)if(!inside(x0+(i+.5)*p,gz+(j+.5)*p))d[j*nx+i]=-1;
+  for(const [q,a,r] of era){q.aperta=a;q.ante.forEach(([o],i)=>o.rotation.y=r[i])}scene.updateMatrixWorld(true);
+  return d}
+window.__mappaTour=mappaTour;
+// tappe: dove fermarsi [x,z] e cosa guardare [x,y,z]
+const TAPPE={ingresso:[[[8,.75],[[7.6,1.1,3.8],[5.9,1.5,1.9]]],[[7.1,2.3],[[8.3,.9,3.4],[8.9,1.3,1.7],[6.6,.9,.2]]]],
+ salotto:[[[4.9,2],[[1.6,.8,1.4],[4,1.1,.2]]],[[2.75,2.85],[[1.2,.8,3.5],[0,1.3,1.6],[2.5,.9,5.2]]],[[4.85,3.5],[[4,.8,5],[5.5,1.2,5.1],[2.6,.9,5]]]],
+ cucina:[[[9.95,2.35],[[10.5,.8,1],[8.8,1.3,.8]]],[[11.3,2.5],[[10.6,1,3.8],[9,1.1,2.9],[12.4,1.3,1.3]]]],
+ terrazzino:[[[13.5,1],[[14.3,1,2.2],[13.2,.7,3.2],[14.8,1.3,.6]]]],
+ corridoio:[[[6.5,5.3],[[7.1,.9,5],[5.9,1.4,5.2],[6.3,1.2,7.6]]],[[6,6.95],[[2.4,1.3,6.9],[4.9,1.3,7.5]]]],
+ studio:[[[8.1,5.55],[[11.7,.9,4.3],[7.5,1.4,4.5]]],[[10.6,5.5],[[11.7,.9,4.3],[10.2,1.7,6.5],[9.2,.7,4.3]]]],
+ bagno:[[[8.1,7.05],[[10,1,8]]],[[10.2,7.6],[[12,.9,7.4],[10.6,1.3,6.8],[10,.9,8.9]]]],
+ camera:[[[1.5,6.7],[[-.9,.6,6],[1.2,1.2,5]]],[[-.5,7.5],[[-.4,.9,8.5],[.5,.7,7.8],[.2,.8,4.5]]],[[-1.9,7.5],[[-3,1,6.6],[-.9,.7,6]]]]};
+const ORDINE_TOUR=Object.keys(TAPPE);
+let tour=null;
+const cella=(x,z)=>{const i=Math.floor((x-GT.x0)/GT.p),j=Math.floor((z-GT.z0)/GT.p);return i<0||j<0||i>=GT.nx||j>=GT.nz?-1:j*GT.nx+i};
+const centroCella=k=>[GT.x0+(k%GT.nx+.5)*GT.p,GT.z0+(Math.floor(k/GT.nx)+.5)*GT.p];
+const LARGO_TOUR=.13;
+// strada più corta che sta larga dai mobili (Dijkstra su tutta la casa: dice anche quali celle si raggiungono)
+function dijkstra(d,da){const {nx,nz,p}=GT,N=nx*nz,c=new Float32Array(N).fill(Infinity),prima=new Int32Array(N).fill(-1),secchi=[[da]];c[da]=0;
+  for(let b=0;b<secchi.length;b++){const l=secchi[b];if(!l)continue;for(let h=0;h<l.length;h++){const k=l[h];if(Math.floor(c[k]/p)<b)continue;const i=k%nx;
+    for(let u=-1;u<=1;u++)for(let w=-1;w<=1;w++){if(!u&&!w||i+u<0||i+u>=nx)continue;const n=k+w*nx+u;if(n<0||n>=N||d[n]<LARGO_TOUR)continue;if(u&&w&&(d[k+u]<LARGO_TOUR||d[k+w*nx]<LARGO_TOUR))continue;
+      const t=c[k]+p*(u&&w?Math.SQRT2:1)*(1+Math.max(0,.5-d[n])*8);if(t<c[n]-1e-5){c[n]=t;prima[n]=k;const q=Math.floor(t/p);(secchi[q]??=[]).push(n)}}}}
+  return {c,prima}}
+const vicina=(x,z,ok,r=1.3)=>{let m=-1,best=r;for(let k=0;k<GT.nx*GT.nz;k++){if(!ok(k))continue;const [a,b]=centroCella(k),q=Math.hypot(a-x,b-z);if(q<best){best=q;m=k}}return m};
+function strada(x,z,a){const d=tour.mappa,da=vicina(x,z,k=>d[k]>=LARGO_TOUR);if(da<0)return null;const {c,prima}=dijkstra(d,da),fine=vicina(a[0],a[1],k=>c[k]<Infinity);if(fine<0)return null;
+  let l=[];for(let k=fine;k>=0;k=prima[k])l.unshift(centroCella(k));
+  const fitti=[];l.forEach((q,i)=>{if(i)fitti.push([(q[0]+l[i-1][0])/2,(q[1]+l[i-1][1])/2]);fitti.push(q)});l=[[x,z],...fitti];
+  const libera=(x,z)=>d[cella(x,z)]>=LARGO_TOUR;   // si arrotondano gli angoli finché si resta sul libero
+  for(let g=0;g<160;g++)for(let i=1;i<l.length-1;i++){const u=(l[i-1][0]+l[i+1][0])/2,w=(l[i-1][1]+l[i+1][1])/2;if(libera(u,w)&&[i-1,i+1].every(n=>[.25,.5,.75].every(f=>libera(u+(l[n][0]-u)*f,w+(l[n][1]-w)*f)))||i<3&&!libera(...l[i]))l[i]=[u,w]}
+  const s=[0];for(let i=1;i<l.length;i++)s.push(s[i-1]+Math.hypot(l[i][0]-l[i-1][0],l[i][1]-l[i-1][1]));
+  for(const q of passaggi){if(porte[q.k].aperta)continue;const b=q.box.clone().expandByScalar(.15);if(l.some(([x,z])=>b.containsPoint(new THREE.Vector3(x,1,z)))){porte[q.k].aperta=true;tour.aperte.add(q.k)}}
+  return {l,s,tot:s[s.length-1]}}
+const sulla=(v,t)=>{t=Math.max(0,Math.min(v.tot,t));let i=v.i||1;if(v.s[i-1]>t)i=1;while(i<v.s.length-1&&v.s[i]<t)i++;if(v.l.length<2)return v.l[0];const a=v.l[i-1],b=v.l[i],f=(t-v.s[i-1])/((v.s[i]-v.s[i-1])||1);return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,i]};
+const stanzaQui=()=>{const k=stanzaDi(eye.x,eye.z);if(k&&k!==STANZA)entraIn(k)};
+function barraTour(){const b=$('tour');b.hidden=!tour;corpo.toggle('intour',!!tour&&!tour.pausa);corpo.toggle('tourfermo',!!tour?.pausa);if(!tour)return;const k=tour.stanze[tour.i];
+  $('tourNome').textContent=(k==='camera'?'Camera':TITOLI[k])+(tour.stanze.length>1?' · '+(tour.i+1)+' di '+tour.stanze.length:'');$('tourPausa').lastElementChild.textContent=tour.pausa?'Riprendi':'Pausa';$('tourPausa').querySelector('path').setAttribute('d',tour.pausa?'M8 5l11 7-11 7z':'M9 5v14M15 5v14');$('tourAvanti').hidden=tour.i>=tour.stanze.length-1}
+let sveglio=null;const tieniSveglio=async si=>{try{if(si){const w=await navigator.wakeLock?.request('screen');if(tour&&!tour.pausa)sveglio=w;else w?.release()}else{const w=sveglio;sveglio=null;await w?.release()}}catch{}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tour&&!tour.pausa)tieniSveglio(true)});
+function avviaTour(scelte){const stanze=ORDINE_TOUR.filter(k=>scelte.includes(k));if(!stanze.length)return;fermaTour();const qui=view==='dentro'&&!seduto&&!alQuadro&&stanzaDi(eye.x,eye.z)===stanze[0]&&stanze.length<ORDINE_TOUR.length;
+  if(tutta)entraIn(stanze[0]);setView('dentro');if(!qui){const [[x,z],[g]]=TAPPE[stanze[0]][0];eye.set(x,imp.occhi,z)}
+  tour={stanze,i:0,j:0,via:null,t:0,vel:0,gira:0,alza:0,g:0,fermo:0,pausa:false,aperte:new Set(),mappa:mappaTour()};
+  if(!qui){const [[x,z],[g]]=TAPPE[stanze[0]][0],k=vicina(x,z,k=>tour.mappa[k]>=LARGO_TOUR);if(k>=0){const c=centroCella(k);eye.x=c[0];eye.z=c[1]}yaw=Math.atan2(-(g[0]-eye.x),-(g[2]-eye.z));pitch=-.1}
+  $('sceltaTour').hidden=true;suggerisci('Tocca la scena per fermarti e guardare da solo.');barraTour();tieniSveglio(true)}
+function pausaTour(){if(!tour||tour.pausa)return;tour.pausa=true;tour.vel=tour.gira=tour.alza=0;tieniSveglio(false);stanzaQui();barraTour()}
+function riprendiTour(){if(!tour?.pausa)return;chiudiScheda();apriStanza(false);$('dImp').close();molla();vista.molla();tour.pausa=false;tour.via=null;tour.g=0;tour.fermo=0;tour.mappa=mappaTour();barraTour();tieniSveglio(true)}
+function fermaTour(finito){if(!tour)return;const t=tour;tour=null;for(const k of t.aperte){const p=passaggi.find(p=>p.k===k);if(p.box.distanceToPoint(new THREE.Vector3(eye.x,1,eye.z))>.9)porte[k].aperta=false}
+  tieniSveglio(false);barraTour();if(finito){stanzaQui();suggerisci('Tour finito. Ora puoi camminare da solo.')}}
+function tappaDopo(){tour.via=null;tour.g=tour.fermo=0;if(++tour.j<TAPPE[tour.stanze[tour.i]].length)return;stanzaDopo()}
+function stanzaDopo(){tour.via=null;tour.g=tour.fermo=0;tour.j=0;if(++tour.i>=tour.stanze.length){tour.i--;fermaTour(true);return}barraTour()}
+function giraVerso(x,y,z,dt){const dx=x-eye.x,dz=z-eye.z,e=Math.atan2(-dx,-dz)-yaw,ey=Math.atan2(Math.sin(e),Math.cos(e)),ep=Math.max(-.55,Math.min(.35,Math.atan2(y-eye.y,Math.hypot(dx,dz))))-pitch,lim=(v,m)=>Math.max(-m,Math.min(m,v));
+  const k=Math.min(1,dt*4);tour.gira+=(lim(ey*1.9,1.02)-tour.gira)*k;tour.alza+=(lim(ep*1.9,.5)-tour.alza)*k;yaw+=tour.gira*dt;pitch+=tour.alza*dt;return Math.max(Math.abs(ey),Math.abs(ep))}
+function passoTour(dt){if(!tour||tour.pausa)return;eye.y+=(imp.occhi-eye.y)*Math.min(1,dt*3);
+  const [dove,cose]=TAPPE[tour.stanze[tour.i]][tour.j];
+  if(!tour.via){tour.via=strada(eye.x,eye.z,dove);tour.t=0;if(!tour.via){tappaDopo();return}}
+  const v=tour.via,resta=v.tot-tour.t;
+  if(resta>.01){const q=sulla(v,tour.t+.9),meta=resta<1.1||Math.hypot(q[0]-eye.x,q[1]-eye.z)<.12?cose[0]:[q[0],eye.y-.13,q[1]],e=giraVerso(...meta,dt);
+    const max=.85*imp.passo*Math.max(.12,1-Math.max(0,(resta<1.1?0:e)-.35)/.9),vuole=Math.min(max,.06+resta*1.3);tour.vel+=Math.max(-2*dt,Math.min(.8*dt,vuole-tour.vel));tour.vel=Math.max(0,tour.vel);tour.t=Math.min(v.tot,tour.t+tour.vel*dt);
+    const p=sulla(v,tour.t);v.i=p[2];eye.x=p[0];eye.z=p[1];return}
+  tour.vel=0;const e=giraVerso(...cose[tour.g],dt);if(e<.09)tour.fermo+=dt;if(tour.fermo>1.3){tour.fermo=0;if(++tour.g>=cose.length)tappaDopo()}}
+window.__fineTour=()=>fermaTour();window.__tour={get stato(){return tour},passo:passoTour,avvia:avviaTour,ferma:fermaTour,tappe:TAPPE,ordine:ORDINE_TOUR,get occhi(){return [eye.x,eye.y,eye.z,yaw,pitch]},strada:(a,b)=>{const t=tour;tour={mappa:mappaTour(),aperte:new Set()};const r=strada(...a,b);tour=t;return r}};
+// foglio di scelta e barra
+const scelteTour=new Set(),vociTour=ORDINE_TOUR.map(k=>{const b=document.createElement('button');b.textContent=k==='camera'?'Camera':TITOLI[k];b.dataset.tour=k;b.setAttribute('aria-pressed','false');b.onclick=()=>{scelteTour.has(k)?scelteTour.delete(k):scelteTour.add(k);b.classList.toggle('on',scelteTour.has(k));b.setAttribute('aria-pressed',scelteTour.has(k));$('tourParti').disabled=!scelteTour.size};$('tourStanze').appendChild(b);return b});
+$('tourApri').onclick=()=>{fermaTour();apriPannello(false);chiudiScheda();apriStanza(false);$('dImp').close();scelteTour.clear();for(const b of vociTour){b.classList.remove('on');b.setAttribute('aria-pressed','false')}$('tourParti').disabled=true;$('sceltaTour').hidden=false};
+$('tourVia').onclick=()=>$('sceltaTour').hidden=true;$('tourTutta').onclick=()=>avviaTour(ORDINE_TOUR);$('tourParti').onclick=()=>avviaTour([...scelteTour]);
+$('tourPausa').onclick=()=>tour?.pausa?riprendiTour():pausaTour();$('tourAvanti').onclick=()=>{if(!tour)return;if(tour.pausa)riprendiTour();stanzaDopo()};$('tourFine').onclick=()=>{fermaTour();stanzaQui()};
+addEventListener('pointerdown',e=>{toccoTour=false;if(e.target.closest?.('#tour'))return;if(!e.target.closest?.('#sceltaTour,#tourApri'))$('sceltaTour').hidden=true;if(tour&&!tour.pausa){toccoTour=true;pausaTour()}},true);
+addEventListener('keydown',e=>{if(tour&&!tour.pausa&&/^(Arrow|[wasdWASD]$)/.test(e.key))pausaTour()},true);
 const clock=new THREE.Clock();applicaImp();setView(location.hash==='#casa'?'casa':imp.vista);try{localStorage.removeItem(CHIAVE+'.ora')}catch{}
 applica(salvata()||null);elenco();sospeso(false);pronti=true;mostraOnline();dalLink(sincronizza());document.getElementById('msg').remove();
 renderer.setAnimationLoop(()=>{const dt0=clock.getDelta(),dt=Math.min(dt0,.05);adatta(dt0);
@@ -3318,7 +3417,7 @@ renderer.setAnimationLoop(()=>{const dt0=clock.getDelta(),dt=Math.min(dt0,.05);a
     if((seduto||alQuadro)&&(f||s)){const a=yaw,x=eye.x,z=eye.z,j={...joy};setView('dentro');Object.assign(joy,j);yaw=a;eye.set(x,imp.occhi,z)}
     const fx=-Math.sin(yaw),fz=-Math.cos(yaw),x=eye.x+(fx*f-fz*s)*1.4*imp.passo*dt,z=eye.z+(fz*f+fx*s)*1.4*imp.passo*dt;if(inside(x,z)){eye.x=x;eye.z=z}
     const m=Math.hypot(vista.x,vista.y);guarda(vista.x*m*1.3*imp.sguardo*dt,vista.y*m*.9*imp.sguardo*(imp.inverti?-1:1)*dt);
-    camera.position.copy(eye);camera.rotation.set(pitch,yaw,0,'YXZ');}
+    passoTour(dt);camera.position.copy(eye);camera.rotation.set(pitch,yaw,0,'YXZ');}
   for(const q of Object.values(porte)){let a=0;for(const [o,c,ap] of q.ante){const t=q.aperta?ap:c;o.rotation.y+=(t-o.rotation.y)*Math.min(1,dt*9);if(Math.abs(t-o.rotation.y)<.01)o.rotation.y=t;a=Math.max(a,Math.abs(o.rotation.y-c))}for(const v of q.vani)v.visible=a>.02||!!v.userData.sempre}
   for(const [o,f] of dietro) o.visible=!o.userData.nascosto&&!(view==='alto'&&f()&&(!o.userData.casa||o.userData.parete||o.position.distanceTo(o.userData.casa)<.3));
   for(const [o,f] of impianti)o.children.forEach(c=>{if(!c.isSprite)c.visible=!(view==='alto'&&f())});

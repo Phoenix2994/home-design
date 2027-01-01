@@ -1,7 +1,7 @@
 # Pulsanti (senza modalità Modifica)
 
 1. In alto solo: indietro, il nome della vista (al centro) e l'ingranaggio; subito sotto l'interruttore Oggi / Progetto (modalita.md).
-2. Toccando il nome si apre un pannello con quattro sole scelte: Panoramica, Cammina, Seduto, Tutta la casa (tutta-la-casa.md). Scegliendone una, o toccando la stanza, si chiude.
+2. Toccando il nome si apre un pannello con cinque sole scelte: Panoramica, Cammina, Seduto, Tutta la casa (tutta-la-casa.md), Tour (tour.md). Scegliendone una, o toccando la stanza, si chiude.
 3. Il nome mostra la vista attuale.
 4. A destra quattro pulsanti tondi: Stanza, Prese, Interruttori, Buio. Non esiste più la modalità Modifica.
 5. In basso solo i joystick (e un suggerimento che sparisce); tra i due si tocca la stanza. La stanza libera è almeno tre quarti dello schermo.
